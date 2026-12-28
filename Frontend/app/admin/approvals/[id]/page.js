@@ -173,10 +173,17 @@ function Review() {
                   Note for rejection (optional, shown to the department)
                   <textarea value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} rows={2} className="mt-1 rounded-md border border-[var(--border-subtle)] px-2 py-1.5 text-sm" />
                 </label>
+                {target?.retired && (
+                  <p className="font-sans text-sm text-charcoal/80">
+                    This setting is retired and no longer used, so this request cannot be approved. It can still be rejected.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => setConfirm('approve')} disabled={inFlight} className="rounded-lg bg-admin-success px-4 py-2 font-sans text-sm font-semibold text-white disabled:opacity-50">
-                    Approve and apply
-                  </button>
+                  {!target?.retired && (
+                    <button type="button" onClick={() => setConfirm('approve')} disabled={inFlight} className="rounded-lg bg-admin-success px-4 py-2 font-sans text-sm font-semibold text-white disabled:opacity-50">
+                      Approve and apply
+                    </button>
+                  )}
                   <button type="button" onClick={() => setConfirm('reject')} disabled={inFlight} className="rounded-lg bg-admin-destructive px-4 py-2 font-sans text-sm font-semibold text-white disabled:opacity-50">
                     Reject
                   </button>

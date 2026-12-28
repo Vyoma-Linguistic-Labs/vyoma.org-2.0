@@ -13,7 +13,7 @@ import { contentAdminRouter } from '../content/content.admin.routes.js';
 import { contentRouter } from '../content/content.routes.js';
 import { ChangeRequestModel } from './changeRequest.model.js';
 import { recoverInterruptedApprovals } from './approval.service.js';
-import { readTargetState, targetVersion } from './approvalTargets.js';
+import { readTargetState, targetVersion, proposalFingerprint, activeTargetKeyFor } from './approvalTargets.js';
 import { recoverInterruptedRevisions, OPERATION_LEASE_MS } from '../content/contentConcurrency.js';
 import { ContentModel } from '../content/content.model.js';
 import { SiteSettingsModel } from '../settings/setting.model.js';
@@ -87,6 +87,26 @@ async function newRequest(who, targetKey, value) {
   const res = await call(who, 'POST', '/admin/approval-requests', { targetKey, proposedValue: value });
   assert.equal(res.status, 201, JSON.stringify(res.body));
   return res.body.data;
+}
+
+// A request for the retired contact inbox target exactly as one was stored
+// before the target was retired. The API no longer creates these; existing
+// records must stay readable, rejectable and cancellable.
+async function legacyInboxRequest(who, value) {
+  const targetKey = 'marketing.contact-inbox-email';
+  const baseVersion = targetVersion(targetKey, (await readTargetState(targetKey)).current);
+  const doc = await ChangeRequestModel.create({
+    targetKey,
+    department: 'marketing',
+    requestedBy: USERS[who].id,
+    requestedByEmail: USERS[who].email,
+    proposedValue: value,
+    baseVersion,
+    proposalFingerprint: proposalFingerprint({ targetKey, proposedValue: value, baseVersion }),
+    status: 'pending',
+    activeTargetKey: activeTargetKeyFor(targetKey),
+  });
+  return JSON.parse(JSON.stringify(doc.toObject()));
 }
 const approve = (id, fp) => call('super', 'POST', `/admin/approval-requests/${id}/approve`, { proposalFingerprint: fp });
 const settings = () => mongoose.connection.collection('sitesettings').findOne({});
@@ -237,7 +257,9 @@ test('an active (leased) application is never reset by recovery, even with sever
 
 test('concurrent and repeated recovery workers settle each interrupted approval exactly once', async () => {
   const a = await newRequest('finance', 'finance.finance-contact-email', 'a@example.test');
-  const b = await newRequest('marketing', 'marketing.contact-inbox-email', SECRET);
+  // A legacy request for the retired target that was mid-apply when the
+  // process stopped is still settled from durable evidence only.
+  const b = await legacyInboxRequest('marketing', SECRET);
   const c = await newRequest('finance', 'finance.donation-bank-details', { indiaBankName: 'New' });
   const past = new Date(Date.now() - 1000);
   for (const [id, op] of [[a._id, 'op-a'], [b._id, 'op-b'], [c._id, 'op-c']]) {
