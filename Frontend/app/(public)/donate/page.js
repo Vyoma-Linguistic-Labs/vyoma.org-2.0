@@ -88,7 +88,7 @@ export default async function DonatePage({ searchParams }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_70%)]"
         />
-        <div className="relative mx-auto max-w-[1240px]">
+        <div className="relative mx-auto max-w-[740px]">
           <div className="mb-2 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-vyoma-blue/15 bg-white/80 px-3.5 py-0.5 shadow-xs backdrop-blur-sm">
             <span className="font-sans text-sm font-medium text-vyoma-blue-deep sm:text-[15px]">{HERO.verse}</span>
             <span aria-hidden="true" className="text-vyoma-blue/25">·</span>
