@@ -52,7 +52,7 @@ export function HeroCarousel({ slides }) {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-10 sm:px-8 sm:py-12 lg:py-14">
+    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-7 sm:px-8 sm:py-9 lg:py-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-sky-mist),transparent_65%)]"
@@ -62,30 +62,30 @@ export function HeroCarousel({ slides }) {
         className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-gradient-to-tr from-sky-mist/90 to-transparent blur-3xl"
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-9 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
+      <div className="relative mx-auto grid max-w-[1080px] grid-cols-1 items-center gap-7 lg:grid-cols-[1fr_1.15fr] lg:gap-10">
         <div className="min-w-0">
-          <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/85 px-3.5 py-1 font-sans text-xs font-bold uppercase tracking-eyebrow text-teal shadow-sm backdrop-blur-sm">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/85 px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-eyebrow text-teal shadow-sm backdrop-blur-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>Saṃskṛta · Saṃskṛti · Saṃskāra</span>
           </div>
 
           <h1
             key={currentIdx}
-            className="break-words font-display text-3xl font-semibold leading-[1.12] tracking-tight text-vyoma-blue-deep transition-opacity duration-500 sm:text-4xl lg:text-[46px]"
+            className="break-words font-display text-3xl font-semibold leading-[1.12] tracking-tight text-vyoma-blue-deep transition-opacity duration-500 sm:text-4xl lg:text-[40px]"
           >
             {slide.heading}
           </h1>
 
           <div
             aria-hidden="true"
-            className="mt-4 h-1 w-14 rounded-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
+            className="mt-3.5 h-1 w-12 rounded-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
           />
 
-          <p className="mt-4 max-w-[540px] break-words font-sans text-base leading-relaxed text-charcoal/80 sm:text-lg">
+          <p className="mt-3.5 max-w-[480px] break-words font-sans text-base leading-relaxed text-charcoal/80">
             {slide.body}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             {slide.cta?.label && (
               <Button
                 href={slide.cta.href}
@@ -106,20 +106,6 @@ export function HeroCarousel({ slides }) {
             >
               Support Vyoma
             </Button>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] pt-4 font-sans text-xs font-medium text-charcoal/75">
-            <span className="inline-flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-teal" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              80G Tax Exempt (India)
-            </span>
-            <span aria-hidden="true" className="text-charcoal/25">•</span>
-            <span>FCRA Approved</span>
-            <span aria-hidden="true" className="text-charcoal/25">•</span>
-            <span>100% Free Global Access</span>
           </div>
         </div>
 
