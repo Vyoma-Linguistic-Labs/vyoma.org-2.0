@@ -1,6 +1,5 @@
 import { getPressCoverage } from '@/services/mediaService';
 import { PageHero } from '@/components/sections/PageHero';
-import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { MediaCta } from '@/components/sections/media/MediaCta';
 import { PressCard } from '@/components/sections/media/PressCard';
 import { RadioAudioSection } from '@/components/sections/media/RadioAudioSection';
@@ -30,18 +29,49 @@ export default async function PressPage() {
         body="Vyoma's work in the words of others, across newspapers, radio, and magazines."
       />
 
-      <section className="bg-sky-mist px-4 py-12 sm:px-8">
-        <div className="mx-auto max-w-[1100px]">
-          <div className="mb-8 text-center font-sans text-eyebrow font-bold uppercase tracking-eyebrow text-charcoal">
-            As featured in
+      <section className="border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-5 sm:px-8 sm:py-6">
+        <div className="mx-auto flex max-w-[960px] flex-col items-center gap-3">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+            <span>As Featured In</span>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
-            {publications.map((pub) => (
-              <div key={pub} className="h-[70px] rounded-md bg-white">
-                <ImagePlaceholder caption={pub} />
+          {publications?.length > 0 && (
+            <div className="sponsor-marquee w-full overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)] motion-reduce:[mask-image:none]">
+              <div className="sponsor-marquee-track flex items-center gap-3.5 px-4 sm:px-6 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:px-0">
+                {publications.map((pub, idx) => {
+                  const name = typeof pub === 'string' ? pub : pub?.name || pub?.title || '';
+                  const logoUrl = typeof pub === 'object' ? pub?.logo?.url || pub?.image?.url : null;
+                  if (!name) return null;
+                  return (
+                    <div
+                      key={`${name}-${idx}`}
+                      className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-full border border-vyoma-blue/15 bg-white px-4 shadow-xs transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card motion-reduce:hover:translate-y-0"
+                    >
+                      {logoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={logoUrl} alt={name} className="h-5 w-auto max-w-[80px] object-contain" />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-mist text-vyoma-blue"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                            <path d="M18 14h-8" />
+                            <path d="M15 18h-5" />
+                            <path d="M10 6h8v4h-8V6Z" />
+                          </svg>
+                        </span>
+                      )}
+                      <span className="whitespace-nowrap font-display text-sm font-semibold text-vyoma-blue-deep">
+                        {name}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
