@@ -22,35 +22,117 @@ export default async function CareersPage() {
   const { CAREER_ROLES: ROLES_ALL, CAREER_STEPS: STEPS_ALL } = await getJoinUsContent();
   const CAREER_ROLES = toContentArray(ROLES_ALL);
   const CAREER_STEPS = toActiveContentArray(STEPS_ALL);
+  const activeRoles = CAREER_ROLES.filter((r) => r.active !== false);
+  const deptCount = new Set(activeRoles.map((r) => r.dept).filter(Boolean)).size;
+  const stepGridClass =
+    CAREER_STEPS.length >= 4
+      ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4'
+      : 'grid grid-cols-1 gap-5 md:grid-cols-3';
 
   return (
     <div className="font-sans">
       <PageHero
+        compact
         eyebrow="Work @ Vyoma"
-        eyebrowSize="text-[16px]"
+        eyebrowSize="text-[14px]"
         title="Build free Sanskrit education at scale."
-        body="Would you like to work with a purpose-driven team building free Sanskrit education at scale? Explore our open roles."
-        maxWidth="max-w-[720px]"
-      />
+        body="Join a purpose-driven team combining deep traditional scholarship with modern technology and operations."
+        maxWidth="max-w-[680px]"
+      >
+        <div className="mx-auto mt-2.5 grid max-w-[580px] grid-cols-2 gap-1.5 text-left sm:grid-cols-4">
+          <a
+            href="#open-roles"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+          >
+            <div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Openings</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Active Roles</div>
+            </div>
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+              {activeRoles.length}
+            </div>
+          </a>
+
+          <a
+            href="#open-roles"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+          >
+            <div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Teams</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Departments</div>
+            </div>
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+              {deptCount}
+            </div>
+          </a>
+
+          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
+            <div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Campus</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Bengaluru On-site</div>
+            </div>
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+          </div>
+
+          <a
+            href="#hiring-process"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card"
+          >
+            <div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Process</div>
+              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">How We Hire</div>
+            </div>
+            <span aria-hidden="true" className="text-xs font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
+          </a>
+        </div>
+      </PageHero>
 
       <CareersBoard roles={CAREER_ROLES} />
 
-      <section className="bg-sky-mist px-4 py-8 sm:px-8">
-        <div className="mx-auto max-w-[1000px]">
-          <h2 className="mb-6 font-sans text-h2 font-bold text-vyoma-blue">How we hire</h2>
-          <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="hiring-process" style={{ scrollMarginTop: '125px' }} className="border-t border-[var(--border-subtle)] bg-sky-tint/70 px-4 py-9 sm:px-8">
+        <div className="mx-auto max-w-[1040px]">
+          <div className="mb-6 text-center">
+            <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <span>Candidate Journey</span>
+            </div>
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+              How we hire
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-[540px] font-sans text-sm text-charcoal/75">
+              A transparent, personal hiring process focused on craft, mission alignment, and team fit.
+            </p>
+          </div>
+
+          <div className={stepGridClass}>
             {CAREER_STEPS.map((s) => (
-              <div key={s.n} className="rounded-md border border-[var(--border-subtle)] bg-white px-5 py-[22px]">
-                <div className="mb-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-vyoma-blue font-sans text-[17px] font-bold text-white">
-                  {s.n}
+              <div
+                key={s.n}
+                className="relative flex flex-col overflow-hidden rounded-2xl border border-vyoma-blue/12 bg-white p-5 shadow-card"
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-85"
+                />
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-vyoma-blue font-sans text-sm font-bold text-white shadow-xs">
+                    {s.n}
+                  </span>
+                  <span className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+                    Stage {String(s.n).padStart(2, '0')}
+                  </span>
                 </div>
-                <div className="mb-1.5 font-sans text-[17px] font-bold text-vyoma-blue">{s.t}</div>
-                <p className="m-0 font-sans text-[15px] leading-normal text-charcoal">{s.d}</p>
+                <div className="mb-1.5 font-display text-lg font-semibold text-vyoma-blue-deep">{s.t}</div>
+                <p className="m-0 font-sans text-sm leading-relaxed text-charcoal/80">{s.d}</p>
               </div>
             ))}
           </div>
-          <div className="font-sans text-[15px] font-semibold text-charcoal">
-            Please note: most roles are on-site at our Bengaluru office; work-from-home is not available.
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-vyoma-blue/15 bg-white px-4 py-2.5 text-center font-sans text-xs font-medium text-charcoal/80 shadow-xs sm:text-sm">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-gold" />
+            <span>
+              <strong className="font-semibold text-vyoma-blue-deep">Workplace note:</strong> Most roles are based on-site at our Bengaluru campus; work-from-home is not available.
+            </span>
           </div>
         </div>
       </section>
