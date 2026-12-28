@@ -73,17 +73,17 @@ test('/donate custom hero: uses sky-tint / vyoma-blue-deep / charcoal with #sche
 
 test('/join-us/csr-projects custom hero (embeds a Badge below the body): uses sky-tint / vyoma-blue-deep / charcoal and teal badge', () => {
   const src = read('app', '(public)', 'join-us', 'csr-projects', 'page.js');
-  assert.match(src, /<section className="relative overflow-hidden border-b border-\[var\(--border-subtle\)\] bg-sky-tint px-6 py-12 text-center sm:px-8">/);
-  assert.match(src, /text-vyoma-blue-deep sm:text-h1">CSR Projects<\/h1>/);
-  assert.match(src, /font-sans text-lg leading-relaxed text-charcoal\/80">/);
+  assert.match(src, /<section className="relative overflow-hidden border-b border-\[var\(--border-subtle\)\] bg-sky-tint px-4 py-4 text-center sm:px-6 sm:py-5">/);
+  assert.match(src, /text-vyoma-blue-deep sm:text-\[26px\]">CSR Projects<\/h1>/);
+  assert.match(src, /font-sans text-xs leading-snug text-charcoal\/80 sm:text-\[13px\]">/);
   assert.match(src, /<Badge tone="teal">CSR-registered with MCA/);
 });
 
 test('/search custom hero: corrected to Sky Mist/Vyoma Blue/Charcoal', () => {
   const src = read('app', '(public)', 'search', 'page.js');
-  assert.match(src, /<section className="bg-sky-mist px-8 py-12 text-center">/);
-  assert.match(src, /text-h1 font-bold text-vyoma-blue">Search<\/h1>/);
-  assert.match(src, /max-w-\[620px\] font-sans text-lg text-charcoal/);
+  assert.match(src, /<section className="border-b border-\[var\(--border-subtle\)\] bg-sky-mist px-4 py-5 text-center sm:px-8 sm:py-6">/);
+  assert.match(src, /text-2xl font-bold text-vyoma-blue sm:text-\[28px\]">Search<\/h1>/);
+  assert.match(src, /max-w-\[620px\] font-sans text-sm text-charcoal sm:text-base/);
 });
 
 test('protected sections keep their Vyoma Blue Deep + white text CTA treatment', () => {

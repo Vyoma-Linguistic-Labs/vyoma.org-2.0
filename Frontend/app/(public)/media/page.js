@@ -28,7 +28,7 @@ export default async function MediaPage() {
         body="How Vyoma's work is seen, shared, and remembered, our writing, our press coverage, and moments from the field."
       />
 
-      <section className="bg-white px-6 py-12 sm:px-8">
+      <section className="bg-white px-6 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto grid max-w-[1240px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {MEDIA_SECTIONS.map((s) => (
             <Link

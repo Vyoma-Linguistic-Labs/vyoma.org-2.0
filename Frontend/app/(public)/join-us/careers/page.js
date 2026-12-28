@@ -35,7 +35,7 @@ export default async function CareersPage() {
 
       <CareersBoard roles={CAREER_ROLES} />
 
-      <section className="bg-sky-mist px-4 py-12 sm:px-8">
+      <section className="bg-sky-mist px-4 py-8 sm:px-8">
         <div className="mx-auto max-w-[1000px]">
           <h2 className="mb-6 font-sans text-h2 font-bold text-vyoma-blue">How we hire</h2>
           <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
