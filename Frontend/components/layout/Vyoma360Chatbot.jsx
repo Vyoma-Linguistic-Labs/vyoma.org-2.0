@@ -92,16 +92,13 @@ export function Vyoma360Chatbot() {
           role="dialog"
           aria-modal="false"
           aria-label="Vyoma 360 AI Chatbot"
-          aria-hidden={!open}
+          aria-hidden={!open ? 'true' : undefined}
           className={[
-            'fixed bottom-20 right-4 sm:right-5 z-40 flex flex-col overflow-hidden rounded-2xl',
+            'fixed bottom-20 right-4 sm:right-5 z-40 flex-col overflow-hidden rounded-2xl',
             'w-[min(calc(100vw-2rem),400px)] h-[min(70vh,560px)]',
             'border border-vyoma-blue/20 bg-white',
             'shadow-[0_24px_60px_-15px_rgba(0,30,86,0.35)]',
-            'transition-all duration-200 origin-bottom-right',
-            open
-              ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
-              : 'opacity-0 translate-y-3 scale-95 pointer-events-none',
+            open ? 'flex' : 'hidden',
           ].join(' ')}
         >
           {/* Header */}
