@@ -91,7 +91,7 @@ export function Vyoma360Chatbot() {
           id="vyoma-360-chatbot-panel"
           role="dialog"
           aria-modal="false"
-          aria-label="Vyoma 360 AI Chatbot"
+          aria-label="Vyoma AI Bot"
           aria-hidden={!open ? 'true' : undefined}
           className={[
             'fixed bottom-20 right-4 sm:right-5 z-40 flex-col overflow-hidden rounded-2xl',
@@ -113,7 +113,7 @@ export function Vyoma360Chatbot() {
               </span>
               <div className="min-w-0">
                 <p className="truncate font-serif text-[15px] font-bold leading-tight tracking-tight text-white">
-                  Vyoma 360 AI
+                  Vyoma AI Bot
                 </p>
                 <p className="truncate font-sans text-[11px] font-medium text-sky-mist/90">
                   Sanskrit · Courses · Instant Help
@@ -126,7 +126,7 @@ export function Vyoma360Chatbot() {
                 href={CHATBOT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Open Vyoma 360 AI in a new tab"
+                title="Open Vyoma AI Bot in a new tab"
                 className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 font-sans text-[11px] font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-gold"
               >
                 <span>Open</span>
@@ -135,7 +135,7 @@ export function Vyoma360Chatbot() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close Vyoma 360 Chatbot"
+                aria-label="Close Vyoma AI Bot"
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-gold"
               >
                 <CloseIcon className="h-4 w-4" />
@@ -153,7 +153,7 @@ export function Vyoma360Chatbot() {
                 <span className="inline-flex h-10 w-10 animate-spin rounded-full border-2 border-vyoma-blue/20 border-t-vyoma-blue" />
                 <div>
                   <p className="font-serif text-sm font-semibold text-vyoma-blue-deep">
-                    Connecting to Vyoma 360 AI…
+                    Connecting to Vyoma AI Bot…
                   </p>
                   <p className="mt-1 font-sans text-xs text-charcoal/70">
                     Taking too long?{' '}
@@ -171,7 +171,7 @@ export function Vyoma360Chatbot() {
             )}
 
             <iframe
-              title="Vyoma 360 AI Chatbot"
+              title="Vyoma AI Bot"
               src={CHATBOT_URL}
               onLoad={() => setFrameLoaded(true)}
               allow="clipboard-write; microphone"
@@ -181,7 +181,7 @@ export function Vyoma360Chatbot() {
 
           {/* Footer */}
           <footer className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-white px-3.5 py-2 font-sans text-[11px] text-charcoal/70">
-            <span className="truncate font-medium">Powered by Vyoma 360 AI</span>
+            <span className="truncate font-medium">Powered by Vyoma AI Bot</span>
             <a
               href={CHATBOT_URL}
               target="_blank"
@@ -201,7 +201,7 @@ export function Vyoma360Chatbot() {
         onClick={handleToggle}
         aria-expanded={open}
         aria-controls="vyoma-360-chatbot-panel"
-        aria-label={open ? 'Close Vyoma 360 Chatbot' : 'Open Vyoma 360 AI Chatbot'}
+        aria-label={open ? 'Close Vyoma AI Bot' : 'Open Vyoma AI Bot'}
         className={[
           'fixed bottom-5 right-4 sm:right-5 z-40 inline-flex items-center gap-2.5 rounded-full',
           'bg-gradient-to-r from-vyoma-blue-deep via-vyoma-blue to-vyoma-blue-deep text-white',
@@ -225,7 +225,7 @@ export function Vyoma360Chatbot() {
               </span>
             </span>
             <span className="hidden font-sans text-sm font-semibold tracking-tight sm:inline">
-              Vyoma 360 AI
+              Vyoma AI Bot
             </span>
           </>
         )}
