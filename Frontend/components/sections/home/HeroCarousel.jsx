@@ -52,13 +52,13 @@ export function HeroCarousel({ slides }) {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-4 sm:px-6 sm:py-5 lg:py-6">
+    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-3 sm:px-6 sm:py-3.5 lg:py-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-sky-mist),transparent_65%)]"
       />
 
-      <div className="relative mx-auto grid max-w-[980px] grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_1.08fr] lg:gap-8">
+      <div className="relative mx-auto grid max-w-[1000px] grid-cols-1 items-center gap-5 lg:grid-cols-[0.86fr_1.28fr] lg:gap-7">
         <div className="min-w-0">
           <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/85 px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs backdrop-blur-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
@@ -119,7 +119,7 @@ export function HeroCarousel({ slides }) {
           >
             {/* Main Liquid-Glass Showcase Frame */}
             <div className="group relative rounded-2xl border border-white/95 bg-white/90 p-1.5 shadow-[0_18px_42px_-12px_rgba(0,51,136,0.2),0_4px_12px_rgba(0,113,190,0.08)] ring-1 ring-vyoma-blue/12 backdrop-blur-xl">
-              <div className="relative aspect-[16/9] max-h-[250px] w-full overflow-hidden rounded-xl bg-sky-mist sm:aspect-[2/1]">
+              <div className="relative aspect-[16/10] max-h-[310px] w-full overflow-hidden rounded-xl bg-sky-mist">
                 {slides.map((s, i) => {
                   const isActive = i === currentIdx;
                   return (
@@ -197,7 +197,7 @@ export function HeroCarousel({ slides }) {
             </div>
 
             {/* Trendy Segmented Frosted Dock */}
-            <div className="mt-2.5 flex items-center justify-center">
+            <div className="mt-2 flex items-center justify-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-1 shadow-card ring-1 ring-white backdrop-blur-md">
                 <button
                   type="button"
