@@ -54,12 +54,20 @@ export const APPROVAL_TARGETS = Object.freeze({
   'finance.donation-bank-details': Object.freeze({ department: 'finance', permission: 'settings:finance:change-request', kind: 'settings', field: 'donationBankDetails', resources: ['settings.donationBankDetails'] }),
   'finance.finance-contact-email': Object.freeze({ department: 'finance', permission: 'settings:finance:change-request', kind: 'settings', field: 'financeContactEmail', resources: ['settings.financeContactEmail'] }),
   'finance.bank-transfer-section': Object.freeze({ department: 'finance', permission: 'cms:change-request', kind: 'cms', type: 'pages/donate', sections: ['BANK_TRANSFER'], resources: ['cms.pages/donate.BANK_TRANSFER'] }),
-  'marketing.contact-inbox-email': Object.freeze({ department: 'marketing', permission: 'settings:marketing:change-request', kind: 'settings', field: 'contactInboxEmail', resources: ['settings.contactInboxEmail'] }),
+  // Retired (QA, 28 Dec 2026): public form notifications are routed centrally
+  // (forms/publicFormRouting.js), so Settings.contactInboxEmail no longer
+  // routes any mail. No new request is accepted and no pending one can be
+  // approved; existing requests stay readable, rejectable and cancellable.
+  'marketing.contact-inbox-email': Object.freeze({ department: 'marketing', permission: 'settings:marketing:change-request', kind: 'settings', field: 'contactInboxEmail', resources: ['settings.contactInboxEmail'], retired: true }),
   'hr.privacy-policy': Object.freeze({ department: 'hr', permission: 'cms:change-request', kind: 'cms', type: 'pages/privacy', sections: ['TITLE', 'BODY', 'EFFECTIVE_DATE'], resources: ['cms.pages/privacy.TITLE', 'cms.pages/privacy.BODY', 'cms.pages/privacy.EFFECTIVE_DATE'] }),
   'hr.terms-and-conditions': Object.freeze({ department: 'hr', permission: 'cms:change-request', kind: 'cms', type: 'pages/terms', sections: ['TITLE', 'BODY', 'EFFECTIVE_DATE'], resources: ['cms.pages/terms.TITLE', 'cms.pages/terms.BODY', 'cms.pages/terms.EFFECTIVE_DATE'] }),
   'hr.volunteer-apply-url': Object.freeze({ department: 'hr', permission: 'cms:change-request', kind: 'cms', type: 'pages/join-us', sections: ['VOLUNTEER_APPLY_URL'], resources: ['cms.pages/join-us.VOLUNTEER_APPLY_URL'] }),
   'finance.donation-scheme': Object.freeze({ department: 'finance', permission: 'donation-schemes:manage', kind: 'donation-scheme', keyed: true, resources: ['donations.scheme-fields'] }),
 });
+
+export function isRetiredTarget(targetKey) {
+  return targetFor(targetKey)?.retired === true;
+}
 
 export function targetFor(targetKey) {
   return typeof targetKey === 'string' && Object.prototype.hasOwnProperty.call(APPROVAL_TARGETS, targetKey) ? APPROVAL_TARGETS[targetKey] : null;

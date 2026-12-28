@@ -172,8 +172,10 @@ export async function runSeed() {
   // an admin's later edit is never overwritten by a reseed/restart.
   // financeContactEmail (accounts@vyomalabs.in) mirrors the real, currently-
   // live bank-transfer contact previously hardcoded in donate/page.js.
-  // contactInboxEmail is set per explicit instruction, not the site's
-  // previous hardcoded support@vyomalabs.in. donationBankDetails' account/
+  // contactInboxEmail is the organisational support inbox (never a personal
+  // mailbox); public form notifications are routed by
+  // src/modules/forms/publicFormRouting.js regardless of this stored value.
+  // donationBankDetails' account/
   // bank names were real, live values previously hardcoded in donate/
   // page.js (only the Branch & IFSC/SWIFT lines were ever "provided on
   // request" placeholders) — seeded here so the switch to Settings doesn't
@@ -188,7 +190,7 @@ export async function runSeed() {
   // without the singleton key, is kept as-is and adopted).
   await ensureSiteSettings({
     insertValues: {
-      contactInboxEmail: 'deepalakshmi.vyoma@gmail.com',
+      contactInboxEmail: 'support@vyomalabs.in',
       financeContactEmail: 'accounts@vyomalabs.in',
       donationBankDetails: {
         indiaAccountName: 'Vyoma Linguistic Labs Foundation',

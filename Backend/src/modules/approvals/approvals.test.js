@@ -16,7 +16,7 @@ import { settingsRouter, settingsPublicRouter } from '../settings/settings.route
 import { contentAdminRouter } from '../content/content.admin.routes.js';
 import { contentRouter } from '../content/content.routes.js';
 import { ChangeRequestModel } from './changeRequest.model.js';
-import { APPROVAL_TARGETS } from './approvalTargets.js';
+import { APPROVAL_TARGETS, readTargetState, targetVersion, proposalFingerprint, activeTargetKeyFor } from './approvalTargets.js';
 import { recoverInterruptedApprovals, APPROVAL_LEASE_MS } from './approval.service.js';
 import { CHANGE_CONTROLLED_RESOURCES } from '../auth/departmentScopes.js';
 import { ContentModel } from '../content/content.model.js';
@@ -124,6 +124,26 @@ async function newRequest(who, targetKey, value) {
   return res.body.data;
 }
 
+// A request for the retired contact inbox target exactly as one was stored
+// before the target was retired. The API no longer creates these; existing
+// records must stay readable, rejectable and cancellable.
+async function legacyInboxRequest(who, value) {
+  const targetKey = 'marketing.contact-inbox-email';
+  const baseVersion = targetVersion(targetKey, (await readTargetState(targetKey)).current);
+  const doc = await ChangeRequestModel.create({
+    targetKey,
+    department: 'marketing',
+    requestedBy: USERS[who].id,
+    requestedByEmail: USERS[who].email,
+    proposedValue: value,
+    baseVersion,
+    proposalFingerprint: proposalFingerprint({ targetKey, proposedValue: value, baseVersion }),
+    status: 'pending',
+    activeTargetKey: activeTargetKeyFor(targetKey),
+  });
+  return JSON.parse(JSON.stringify(doc.toObject()));
+}
+
 // --- Targets ----------------------------------------------------------------------------------
 
 test('approval targets cover every change-controlled resource exactly once, with the approved departments', () => {
@@ -186,7 +206,6 @@ test('proposals are validated (without echoing values) and no-op proposals are r
     ['hr', 'hr.volunteer-apply-url', { VOLUNTEER_APPLY_URL: 'http://forms.example/x' }],
     ['hr', 'hr.privacy-policy', { SEO: { title: 'x' } }],
     ['hr', 'hr.privacy-policy', { BODY: 42 }],
-    ['marketing', 'marketing.contact-inbox-email', { $ne: null }],
     ['finance', 'finance.bank-transfer-section', { BANK_TRANSFER: { heading: 'x'.repeat(300 * 1024) } }],
   ]) {
     const res = await create(who, targetKey, value);
@@ -212,7 +231,7 @@ test('only one active request per target; a new one is allowed after it is settl
 test('departments see only their department\'s requests for targets their permissions cover; out-of-scope ids are indistinguishable from missing', async () => {
   const bank = await newRequest('finance', 'finance.donation-bank-details', { indiaBankName: 'X' });
   const section = await newRequest('finance', 'finance.bank-transfer-section', { BANK_TRANSFER: { heading: 'New heading' } });
-  const inbox = await newRequest('marketing', 'marketing.contact-inbox-email', SECRET_EMAIL);
+  const inbox = await legacyInboxRequest('marketing', SECRET_EMAIL);
   const legal = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v2</p>' });
   const ids = (res) => res.body.data.map((r) => r._id).sort();
   assert.deepEqual(ids(await call('finance2', 'GET', '/admin/approval-requests')), [bank._id, section._id].sort(), 'department colleagues see department requests');
@@ -276,17 +295,76 @@ test('Super Admin approval applies only the reviewed bank detail fields and reco
   assert.equal((await requestDoc(r._id)).activeTargetKey, undefined);
 });
 
-test('finance contact email and contact inbox changes take effect only through Super Admin approval', async () => {
+test('finance contact email changes take effect only through Super Admin approval; the retired contact inbox never changes', async () => {
   assert.equal((await call('finance', 'PUT', '/admin/settings', { financeContactEmail: 'direct@example.test' })).status, 403);
   assert.equal((await call('marketing', 'PUT', '/admin/settings', { contactInboxEmail: 'direct@example.test' })).status, 403);
   const fin = await newRequest('finance', 'finance.finance-contact-email', 'new-finance@example.test');
-  const inbox = await newRequest('marketing', 'marketing.contact-inbox-email', SECRET_EMAIL);
-  assert.equal((await settings()).contactInboxEmail, SETTINGS.contactInboxEmail, 'pending requests change nothing');
+  const inbox = await legacyInboxRequest('marketing', SECRET_EMAIL);
+  assert.equal((await settings()).financeContactEmail, SETTINGS.financeContactEmail, 'pending requests change nothing');
   assert.equal((await approve('super', fin._id, fin.proposalFingerprint)).status, 200);
-  assert.equal((await approve('super2', inbox._id, inbox.proposalFingerprint)).status, 200);
+  const refused = await approve('super2', inbox._id, inbox.proposalFingerprint);
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.code, 'TARGET_RETIRED');
   const s = await settings();
   assert.equal(s.financeContactEmail, 'new-finance@example.test');
-  assert.equal(s.contactInboxEmail, SECRET_EMAIL);
+  assert.equal(s.contactInboxEmail, SETTINGS.contactInboxEmail);
+});
+
+// --- Retired target (marketing.contact-inbox-email) ----------------------------------------------------
+
+test('a new request for the retired contact inbox target is refused (410), stores nothing and audits nothing', async () => {
+  const before = { requests: await ChangeRequestModel.countDocuments(), audit: await AuditLogModel.countDocuments() };
+  const res = await create('marketing', 'marketing.contact-inbox-email', 'new-inbox@example.test');
+  assert.equal(res.status, 410);
+  assert.equal(res.body.code, 'TARGET_RETIRED');
+  assert.equal(res.body.message, 'This setting is no longer changed through approval requests.');
+  assert.ok(!JSON.stringify(res.body).includes('new-inbox@example.test'), 'proposed value is not echoed');
+  assert.equal(await ChangeRequestModel.countDocuments(), before.requests, 'no request record');
+  assert.equal(await AuditLogModel.countDocuments(), before.audit, 'no audit entry');
+  assert.equal((await settings()).contactInboxEmail, SETTINGS.contactInboxEmail);
+  // A caller without the target's permission still gets the unchanged 403.
+  const forbidden = await create('finance', 'marketing.contact-inbox-email', 'x@example.test');
+  assert.equal(forbidden.status, 403);
+  assert.equal(forbidden.body.code, 'TARGET_FORBIDDEN');
+});
+
+test('an existing retired request stays readable and rejectable, can never be approved, and never changes Settings', async () => {
+  const inbox = await legacyInboxRequest('marketing', SECRET_EMAIL);
+  const mine = await call('marketing', 'GET', `/admin/approval-requests/${inbox._id}`);
+  assert.equal(mine.status, 200);
+  assert.equal(mine.body.data.targetKey, 'marketing.contact-inbox-email');
+  assert.equal((await call('super', 'GET', `/admin/approval-requests/${inbox._id}`)).status, 200);
+  assert.ok((await call('super', 'GET', '/admin/approval-requests?status=pending')).body.data.some((r) => r._id === inbox._id));
+
+  const auditBefore = await AuditLogModel.countDocuments();
+  const refused = await approve('super', inbox._id, inbox.proposalFingerprint);
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.code, 'TARGET_RETIRED');
+  const doc = await requestDoc(inbox._id);
+  assert.equal(doc.status, 'pending', 'never claimed');
+  assert.equal(doc.applyOperationId, undefined);
+  assert.equal(await AuditLogModel.countDocuments(), auditBefore, 'a refused approval leaves no trace');
+  assert.equal((await settings()).contactInboxEmail, SETTINGS.contactInboxEmail);
+
+  const rej = await reject('super', inbox._id, inbox.proposalFingerprint, 'Retired setting.');
+  assert.equal(rej.status, 200);
+  assert.equal(rej.body.data.status, 'rejected');
+  assert.equal((await settings()).contactInboxEmail, SETTINGS.contactInboxEmail);
+  assert.equal(await AuditLogModel.countDocuments({ action: 'approval.rejected' }), 1);
+});
+
+test('an existing retired request can be cancelled by its requester', async () => {
+  const inbox = await legacyInboxRequest('marketing', SECRET_EMAIL);
+  const res = await cancel('marketing', inbox._id);
+  assert.equal(res.status, 200);
+  assert.equal((await requestDoc(inbox._id)).status, 'cancelled');
+  assert.equal((await settings()).contactInboxEmail, SETTINGS.contactInboxEmail);
+});
+
+test('only the contact inbox target is retired; every other target still accepts requests', async () => {
+  assert.deepEqual(Object.entries(APPROVAL_TARGETS).filter(([, t]) => t.retired).map(([k]) => k), ['marketing.contact-inbox-email']);
+  assert.equal((await create('finance', 'finance.finance-contact-email', 'active@example.test')).status, 201);
+  assert.equal((await create('hr', 'hr.privacy-policy', { BODY: '<p>active</p>' })).status, 201);
 });
 
 test('rejection changes nothing; self-approval and invalid transitions are refused; final records never change', async () => {
@@ -523,14 +601,14 @@ test('interrupted applications are settled only from durable evidence, never fro
 // --- Audit -------------------------------------------------------------------------------------------------
 
 test('audit entries record actor, request, target and outcome for every step, never the proposed value', async () => {
-  const a = await newRequest('marketing', 'marketing.contact-inbox-email', SECRET_EMAIL);
+  const a = await newRequest('finance', 'finance.finance-contact-email', SECRET_EMAIL);
   await approve('super', a._id, a.proposalFingerprint);
-  const b = await newRequest('marketing', 'marketing.contact-inbox-email', 'other@example.test');
+  const b = await newRequest('finance', 'finance.finance-contact-email', 'other@example.test');
   await reject('super', b._id, b.proposalFingerprint);
-  const c = await newRequest('marketing', 'marketing.contact-inbox-email', 'third@example.test');
-  await cancel('marketing', c._id);
-  const d = await newRequest('marketing', 'marketing.contact-inbox-email', 'fourth@example.test');
-  await call('admin', 'PUT', '/admin/settings', { contactInboxEmail: 'admin@example.test' });
+  const c = await newRequest('finance', 'finance.finance-contact-email', 'third@example.test');
+  await cancel('finance', c._id);
+  const d = await newRequest('finance', 'finance.finance-contact-email', 'fourth@example.test');
+  await call('admin', 'PUT', '/admin/settings', { financeContactEmail: 'admin@example.test' });
   await approve('super', d._id, d.proposalFingerprint);
   const entries = await AuditLogModel.find({ action: /^approval\./ }).lean();
   const actions = new Set(entries.map((e) => e.action));

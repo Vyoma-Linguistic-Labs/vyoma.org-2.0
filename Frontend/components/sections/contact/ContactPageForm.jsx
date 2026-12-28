@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import { submitForm } from '@/services/formService';
+import { describeSubmissionError } from '@/lib/formSubmissionErrors.mjs';
 import { resolveContactSuccessContent } from '@/components/forms/contactSuccessContent.mjs';
 import { trackContactPageSuccess } from '@/components/analytics/formTracking.mjs';
 
@@ -100,8 +101,18 @@ export function ContactPageForm({ reasons }) {
       trackContactPageSuccess(values.reason, result);
       setSentReason(values.reason);
       setSent(true);
-    } catch {
-      setSubmitError('Something went wrong. Please try again.');
+    } catch (err) {
+      // Recognised API error codes get a specific message, and rejected
+      // fields are marked with this form's own wording; anything else keeps
+      // the fixed generic message. The server's own text is never shown,
+      // and the entered values stay in the (uncontrolled) fields for a retry.
+      const failure = describeSubmissionError(err, {
+        name: ['name', 'Please enter a valid name without numbers or special characters.'],
+        email: ['email', 'Enter a valid email address.'],
+        message: ['message', `Please enter a message of up to ${MESSAGE_MAX_LENGTH} characters.`],
+      }, { fallback: 'Something went wrong. Please try again.' });
+      if (Object.keys(failure.fieldErrors).length) setFieldErrors((prev) => ({ ...prev, ...failure.fieldErrors }));
+      setSubmitError(failure.message);
     } finally {
       setPending(false);
     }
