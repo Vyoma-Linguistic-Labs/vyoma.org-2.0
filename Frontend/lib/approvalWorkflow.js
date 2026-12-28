@@ -14,7 +14,10 @@ export const APPROVAL_TARGETS = Object.freeze([
   { key: 'finance.donation-bank-details', department: 'finance', permission: 'settings:finance:change-request', label: 'Donation bank details', kind: 'settings', field: 'donationBankDetails' },
   { key: 'finance.finance-contact-email', department: 'finance', permission: 'settings:finance:change-request', label: 'Finance contact email', kind: 'settings', field: 'financeContactEmail' },
   { key: 'finance.bank-transfer-section', department: 'finance', permission: 'cms:change-request', label: 'Donate page: bank transfer section', kind: 'cms', type: 'pages/donate', sections: ['BANK_TRANSFER'] },
-  { key: 'marketing.contact-inbox-email', department: 'marketing', permission: 'settings:marketing:change-request', label: 'Contact form inbox email', kind: 'settings', field: 'contactInboxEmail' },
+  // Retired: the stored contact inbox no longer routes public form mail
+  // (lib/publicFormNotification.mjs), so no new request is offered. Kept so
+  // existing requests still display, filter and can be reviewed.
+  { key: 'marketing.contact-inbox-email', department: 'marketing', permission: 'settings:marketing:change-request', label: 'Contact form inbox email (retired)', kind: 'settings', field: 'contactInboxEmail', retired: true },
   { key: 'hr.privacy-policy', department: 'hr', permission: 'cms:change-request', label: 'Privacy Policy', kind: 'cms', type: 'pages/privacy', sections: ['TITLE', 'BODY', 'EFFECTIVE_DATE'] },
   { key: 'hr.terms-and-conditions', department: 'hr', permission: 'cms:change-request', label: 'Terms and Conditions', kind: 'cms', type: 'pages/terms', sections: ['TITLE', 'BODY', 'EFFECTIVE_DATE'] },
   { key: 'hr.volunteer-apply-url', department: 'hr', permission: 'cms:change-request', label: 'Volunteer application URL', kind: 'cms', type: 'pages/join-us', sections: ['VOLUNTEER_APPLY_URL'] },
@@ -27,7 +30,7 @@ export function targetByKey(key) {
 
 export function targetsFor(profile, department) {
   if (profile?.department !== department) return [];
-  return APPROVAL_TARGETS.filter((t) => t.department === department && hasPermission(profile, t.permission));
+  return APPROVAL_TARGETS.filter((t) => !t.retired && t.department === department && hasPermission(profile, t.permission));
 }
 
 // The editable starting point for a proposal: the current value when the
