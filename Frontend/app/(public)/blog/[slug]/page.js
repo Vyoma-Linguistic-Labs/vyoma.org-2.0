@@ -125,12 +125,16 @@ export default async function BlogPostPage({ params }) {
             )}
           </div>
           {post.featuredImage?.url ? (
-            <div className="aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-sm">
-              <SmartImage src={post.featuredImage.url} alt={post.featuredImage.alt || post.title} priority fit="auto" />
+            <div className="my-6 rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/45 p-3 sm:p-5">
+              <div className="mx-auto aspect-[16/9] max-h-[340px] w-full max-w-[640px] overflow-hidden rounded-xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-white shadow-sm">
+                <SmartImage src={post.featuredImage.url} alt={post.featuredImage.alt || post.title} priority fit="auto" />
+              </div>
             </div>
           ) : inlineHeroImage?.url ? (
-            <div className="aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-sm">
-              <SmartImage src={inlineHeroImage.url} alt={inlineHeroImage.alt || post.title} priority fit="auto" />
+            <div className="my-6 rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/45 p-3 sm:p-5">
+              <div className="mx-auto aspect-[16/9] max-h-[340px] w-full max-w-[640px] overflow-hidden rounded-xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-white shadow-sm">
+                <SmartImage src={inlineHeroImage.url} alt={inlineHeroImage.alt || post.title} priority fit="auto" />
+              </div>
             </div>
           ) : null}
           {/* BLOG-08: the public "By {author} · {date}" line below the
