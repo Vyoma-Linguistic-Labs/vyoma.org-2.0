@@ -1,8 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-const CHATBOT_URL = 'https://cross-platform-chatbot.ai.vyoma.org/';
+const VYOMA_INITIAL_GREETING =
+  "Ram Ram Ram! I am your Vyoma digital receptionist. I can help you explore Vyoma's public projects, resources, and initiatives. How may I help you today?";
+
+const VYOMA_DEFAULT_SUGGESTIONS = [
+  'What is Vyoma?',
+  'What projects does Vyoma run?',
+  'How can I contact Vyoma?',
+];
+
+function createInitialMessages() {
+  return [
+    {
+      role: 'assistant',
+      text: VYOMA_INITIAL_GREETING,
+      sources: [],
+    },
+  ];
+}
 
 function ChatBotIcon({ className = 'h-5 w-5' }) {
   return (
@@ -24,7 +41,7 @@ function ChatBotIcon({ className = 'h-5 w-5' }) {
   );
 }
 
-function ExternalLinkIcon({ className = 'h-3.5 w-3.5' }) {
+function SendIcon({ className = 'h-4 w-4' }) {
   return (
     <svg
       viewBox="0 0 20 20"
@@ -36,9 +53,26 @@ function ExternalLinkIcon({ className = 'h-3.5 w-3.5' }) {
       className={className}
       aria-hidden="true"
     >
-      <path d="M11.5 4.5h4v4" />
-      <path d="M9 11l6.5-6.5" />
-      <path d="M15 11.5v3a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 14.5v-8A1.5 1.5 0 0 1 5.5 5h3" />
+      <path d="M17 3L9 11" />
+      <path d="M17 3l-5 14-3-6-6-3 14-5Z" />
+    </svg>
+  );
+}
+
+function RefreshIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M16.5 9.5a6.5 6.5 0 1 1-1.7-4.4" />
+      <path d="M16.5 3.5v3.2h-3.2" />
     </svg>
   );
 }
@@ -60,10 +94,142 @@ function CloseIcon({ className = 'h-4 w-4' }) {
   );
 }
 
+function renderInlineTokens(text, keyPrefix) {
+  const tokenRegex =
+    /(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\((?:https?:\/\/|mailto:)[^)\s]+\)|https?:\/\/[^\s)]+)/g;
+  const nodes = [];
+  let lastIndex = 0;
+  let tokenIdx = 0;
+  let match;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    const key = `${keyPrefix}-${tokenIdx++}`;
+
+    if (token.startsWith('**') && token.endsWith('**')) {
+      nodes.push(
+        <strong key={key} className="font-semibold text-vyoma-blue-deep">
+          {renderInlineTokens(token.slice(2, -2), key)}
+        </strong>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      nodes.push(<em key={key}>{renderInlineTokens(token.slice(1, -1), key)}</em>);
+    } else {
+      const mdLink = token.match(/^\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)$/);
+      if (mdLink) {
+        const href = mdLink[2];
+        const isHttp = href.startsWith('http');
+        nodes.push(
+          <a
+            key={key}
+            href={href}
+            target={isHttp ? '_blank' : undefined}
+            rel={isHttp ? 'noopener noreferrer' : undefined}
+            className="font-semibold text-vyoma-blue underline decoration-vyoma-blue/40 underline-offset-2 hover:text-vyoma-blue-deep"
+          >
+            {mdLink[1]}
+          </a>
+        );
+      } else {
+        nodes.push(
+          <a
+            key={key}
+            href={token}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all font-semibold text-vyoma-blue underline decoration-vyoma-blue/40 underline-offset-2 hover:text-vyoma-blue-deep"
+          >
+            {token}
+          </a>
+        );
+      }
+    }
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
+
+function FormattedBotMessage({ text }) {
+  const lines = (text || '').split(/\r?\n/);
+  const blocks = [];
+  let listItems = [];
+  let listKind = 'ul';
+
+  function flushList() {
+    if (!listItems.length) return;
+    const ListTag = listKind === 'ol' ? 'ol' : 'ul';
+    blocks.push(
+      <ListTag
+        key={`list-${blocks.length}`}
+        className={[
+          'space-y-1 pl-4 text-[13px] leading-relaxed',
+          listKind === 'ol' ? 'list-decimal' : 'list-disc',
+        ].join(' ')}
+      >
+        {listItems.map((item, idx) => (
+          <li key={idx}>{renderInlineTokens(item, `li-${blocks.length}-${idx}`)}</li>
+        ))}
+      </ListTag>
+    );
+    listItems = [];
+  }
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].trim();
+    if (!line) {
+      flushList();
+      continue;
+    }
+    const listMatch = line.match(/^(?:([-*])|(\d+)\.)\s+(.+)$/);
+    if (listMatch) {
+      const nextKind = listMatch[2] ? 'ol' : 'ul';
+      if (listItems.length && nextKind !== listKind) {
+        flushList();
+      }
+      listKind = nextKind;
+      listItems.push(listMatch[3]);
+      continue;
+    }
+    flushList();
+    blocks.push(
+      <p key={`p-${blocks.length}`} className="text-[13px] leading-relaxed">
+        {renderInlineTokens(line, `p-${blocks.length}`)}
+      </p>
+    );
+  }
+  flushList();
+
+  return <div className="space-y-2">{blocks.length ? blocks : text}</div>;
+}
+
 export function Vyoma360Chatbot() {
   const [open, setOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
-  const [frameLoaded, setFrameLoaded] = useState(false);
+  const [messages, setMessages] = useState(createInitialMessages);
+  const [suggestions, setSuggestions] = useState(VYOMA_DEFAULT_SUGGESTIONS);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const inputRef = useRef(null);
+  const scrollRef = useRef(null);
+  const sessionIdRef = useRef(null);
+
+  if (!sessionIdRef.current) {
+    sessionIdRef.current =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `vyoma-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  const canSend = useMemo(() => input.trim().length > 0 && !loading, [input, loading]);
+  const hasConversation = messages.length > 1;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -76,129 +242,277 @@ export function Vyoma360Chatbot() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  function handleToggle() {
-    setOpen((prev) => {
-      const next = !prev;
-      if (next) setHasOpened(true);
-      return next;
-    });
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el && open) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages, loading, open]);
+
+  useEffect(() => {
+    if (open) {
+      inputRef.current?.focus();
+    }
+  }, [open]);
+
+  function handleReset() {
+    if (loading) return;
+    setMessages(createInitialMessages());
+    setSuggestions(VYOMA_DEFAULT_SUGGESTIONS);
+    setInput('');
+    setError('');
+    inputRef.current?.focus();
+  }
+
+  async function sendMessage(overrideText) {
+    const question = (typeof overrideText === 'string' ? overrideText : input).trim();
+    if (!question || loading) return;
+
+    const history = messages
+      .filter((m) => m.role === 'user' || m.role === 'assistant')
+      .slice(-6)
+      .map((m) => ({ role: m.role, message: m.text.slice(0, 2000) }));
+
+    setMessages((prev) => [...prev, { role: 'user', text: question, sources: [] }]);
+    setInput('');
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/chatbot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: question,
+          history,
+          session_id: sessionIdRef.current,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.message) {
+        throw new Error(data?.error || 'Unable to get an answer right now. Please try again.');
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: data.message,
+          sources: Array.isArray(data.sources) ? data.sources : [],
+        },
+      ]);
+      if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+        setSuggestions(data.suggestions);
+      }
+    } catch (err) {
+      setError(err?.message || 'Unable to complete your request. Please try again.');
+    } finally {
+      setLoading(false);
+      inputRef.current?.focus();
+    }
   }
 
   return (
     <>
-      {hasOpened && (
-        <section
-          id="vyoma-360-chatbot-panel"
-          role="dialog"
-          aria-modal="false"
-          aria-label="Vyoma AI Bot"
-          aria-hidden={!open ? 'true' : undefined}
-          className={[
-            'fixed bottom-20 right-4 sm:right-5 z-40 flex-col overflow-hidden rounded-2xl',
-            'w-[min(calc(100vw-2rem),400px)] h-[min(70vh,560px)]',
-            'border border-vyoma-blue/20 bg-white',
-            'shadow-[0_24px_60px_-15px_rgba(0,30,86,0.35)]',
-            open ? 'flex' : 'hidden',
-          ].join(' ')}
-        >
-          {/* Header */}
-          <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-vyoma-blue-deep via-vyoma-blue to-vyoma-blue-deep px-4 py-3 text-white">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                <ChatBotIcon className="h-5 w-5 text-white" />
-                <span
-                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-gold ring-2 ring-vyoma-blue-deep"
-                  aria-hidden="true"
-                />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate font-serif text-[15px] font-bold leading-tight tracking-tight text-white">
-                  Vyoma AI Bot
-                </p>
-                <p className="truncate font-sans text-[11px] font-medium text-sky-mist/90">
-                  Sanskrit · Courses · Instant Help
-                </p>
-              </div>
+      <section
+        id="vyoma-360-chatbot-panel"
+        role="dialog"
+        aria-modal="false"
+        aria-label="Vyoma AI Bot"
+        aria-hidden={!open ? 'true' : undefined}
+        className={[
+          'fixed bottom-20 right-4 sm:right-5 z-40 flex-col overflow-hidden rounded-2xl',
+          'w-[min(calc(100vw-2rem),400px)] h-[min(74vh,560px)]',
+          'border border-vyoma-blue/20 bg-white',
+          'shadow-[0_24px_60px_-15px_rgba(0,30,86,0.35)]',
+          open ? 'flex' : 'hidden',
+        ].join(' ')}
+      >
+        {/* Header */}
+        <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-vyoma-blue-deep via-vyoma-blue to-vyoma-blue-deep px-4 py-3 text-white">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
+              <ChatBotIcon className="h-5 w-5 text-white" />
+              <span
+                className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-gold ring-2 ring-vyoma-blue-deep"
+                aria-hidden="true"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-serif text-[15px] font-bold leading-tight tracking-tight text-white">
+                Vyoma AI Bot
+              </p>
+              <p className="truncate font-sans text-[11px] font-medium text-sky-mist/90">
+                Vyoma Public Knowledge Assistant
+              </p>
             </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              <a
-                href={CHATBOT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open Vyoma AI Bot in a new tab"
-                className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-2.5 py-1 font-sans text-[11px] font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-gold"
-              >
-                <span>Open</span>
-                <ExternalLinkIcon className="h-3 w-3" />
-              </a>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close Vyoma AI Bot"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-gold"
-              >
-                <CloseIcon className="h-4 w-4" />
-              </button>
-            </div>
-          </header>
-
-          {/* Embedded Chatbot Frame */}
-          <div className="relative flex-1 bg-sky-mist/35">
-            {!frameLoaded && (
-              <div
-                className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center"
-                aria-live="polite"
-              >
-                <span className="inline-flex h-10 w-10 animate-spin rounded-full border-2 border-vyoma-blue/20 border-t-vyoma-blue" />
-                <div>
-                  <p className="font-serif text-sm font-semibold text-vyoma-blue-deep">
-                    Connecting to Vyoma AI Bot…
-                  </p>
-                  <p className="mt-1 font-sans text-xs text-charcoal/70">
-                    Taking too long?{' '}
-                    <a
-                      href={CHATBOT_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-vyoma-blue underline underline-offset-2 hover:text-vyoma-blue-deep"
-                    >
-                      Open in full view
-                    </a>
-                  </p>
-                </div>
-              </div>
-            )}
-
-            <iframe
-              title="Vyoma AI Bot"
-              src={CHATBOT_URL}
-              onLoad={() => setFrameLoaded(true)}
-              allow="clipboard-write; microphone"
-              className="h-full w-full border-0 bg-white"
-            />
           </div>
 
-          {/* Footer */}
-          <footer className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-white px-3.5 py-2 font-sans text-[11px] text-charcoal/70">
-            <span className="truncate font-medium">Powered by Vyoma AI Bot</span>
-            <a
-              href={CHATBOT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 font-semibold text-vyoma-blue transition-colors hover:text-vyoma-blue-deep"
+          <div className="flex shrink-0 items-center gap-1.5">
+            {hasConversation && (
+              <button
+                type="button"
+                onClick={handleReset}
+                disabled={loading}
+                title="Start a new chat"
+                aria-label="Reset conversation"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-gold"
+              >
+                <RefreshIcon className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close Vyoma AI Bot"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-gold"
             >
-              <span>Launch full chat</span>
-              <ExternalLinkIcon className="h-3 w-3" />
-            </a>
-          </footer>
-        </section>
-      )}
+              <CloseIcon className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Locked Website Scope Strip (Vyoma only) */}
+        <div
+          id="vyoma-scope-bar"
+          className="flex items-center justify-between gap-2 border-b border-vyoma-blue/10 bg-sky-mist/55 px-4 py-2 font-sans"
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal/70">
+            Website scope
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-vyoma-blue-deep shadow-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-600" aria-hidden="true" />
+            <span>Vyoma</span>
+          </span>
+        </div>
+
+        {/* Conversation Feed */}
+        <div
+          ref={scrollRef}
+          aria-live="polite"
+          className="flex-1 space-y-3 overflow-y-auto bg-white px-4 py-3.5 font-sans"
+        >
+          {messages.map((msg, idx) => (
+            <article
+              key={`${msg.role}-${idx}`}
+              className={[
+                'flex flex-col gap-1.5',
+                msg.role === 'user' ? 'items-end' : 'items-start',
+              ].join(' ')}
+            >
+              <div
+                className={[
+                  'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
+                  msg.role === 'user'
+                    ? 'rounded-tr-sm bg-vyoma-blue text-white shadow-xs'
+                    : 'rounded-tl-sm border border-vyoma-blue/15 bg-sky-mist/45 text-charcoal',
+                ].join(' ')}
+              >
+                {msg.role === 'assistant' ? (
+                  <FormattedBotMessage text={msg.text} />
+                ) : (
+                  <p className="whitespace-pre-wrap">{msg.text}</p>
+                )}
+              </div>
+
+              {msg.sources && msg.sources.length > 0 && (
+                <div className="flex max-w-[90%] flex-wrap items-center gap-1.5 pl-1">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal/55">
+                    Sources:
+                  </span>
+                  {msg.sources.map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/20 bg-sky-mist/50 px-2 py-0.5 text-[11px] font-medium text-vyoma-blue-deep transition-colors hover:bg-sky-mist"
+                    >
+                      <span className="max-w-[180px] truncate">{src.title}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))}
+
+          {loading && (
+            <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-vyoma-blue/15 bg-sky-mist/45 px-3.5 py-2 text-xs font-medium text-charcoal/75">
+              <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-vyoma-blue" />
+              <span>Searching public Vyoma information…</span>
+            </div>
+          )}
+        </div>
+
+        {/* Suggested Prompts */}
+        {suggestions.length > 0 && (
+          <div
+            aria-label="Suggested questions"
+            className="flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] bg-sky-mist/25 px-3.5 py-2 font-sans"
+          >
+            {suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                disabled={loading}
+                onClick={() => sendMessage(suggestion)}
+                className="rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-1 text-left text-[11px] font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist/50 disabled:opacity-50"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Composer */}
+        <form
+          autoComplete="off"
+          onSubmit={(event) => {
+            event.preventDefault();
+            sendMessage();
+          }}
+          className="border-t border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans"
+        >
+          <div className="flex items-center gap-2">
+            <label htmlFor="vyoma-bot-input" className="sr-only">
+              Ask a public question about Vyoma
+            </label>
+            <input
+              id="vyoma-bot-input"
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about Vyoma…"
+              maxLength={2000}
+              className="h-9 flex-1 rounded-xl border border-vyoma-blue/20 bg-sky-mist/25 px-3 text-sm text-charcoal placeholder:text-charcoal/50 focus:border-vyoma-blue focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label="Send message"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-vyoma-blue px-3.5 text-xs font-semibold text-white transition-colors hover:bg-vyoma-blue-deep disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span>{loading ? 'Sending' : 'Send'}</span>
+              {!loading && <SendIcon className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+          {error && (
+            <p role="alert" className="mt-1.5 text-[11px] font-medium text-red-600">
+              {error}
+            </p>
+          )}
+          <div className="mt-1.5 flex items-center justify-between text-[10px] text-charcoal/55">
+            <span>Powered by Vyoma AI Bot · Public info only</span>
+          </div>
+        </form>
+      </section>
 
       {/* Floating Launcher Pill */}
       <button
         type="button"
-        onClick={handleToggle}
+        onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-controls="vyoma-360-chatbot-panel"
         aria-label={open ? 'Close Vyoma AI Bot' : 'Open Vyoma AI Bot'}
