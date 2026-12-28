@@ -161,17 +161,17 @@ export default async function CoreTeamPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-1 flex-col px-5 pb-4 pt-2">
-                    <div className="font-display text-[18px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep transition-colors group-hover:text-vyoma-blue">
+                  <div className="flex min-w-0 flex-1 flex-col px-5 pb-4 pt-2">
+                    <div className="font-display text-[17px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep [overflow-wrap:anywhere] transition-colors group-hover:text-vyoma-blue">
                       {p.name}
                     </div>
                     <div className="mt-2">
-                      <span className="inline-flex items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3 py-1 font-sans text-[12px] font-semibold leading-snug text-vyoma-blue">
+                      <span className="inline-flex max-w-full items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3 py-1 font-sans text-[12px] font-semibold leading-snug text-vyoma-blue [overflow-wrap:anywhere]">
                         {p.role}
                       </span>
                     </div>
                     {p.bio && (
-                      <div className="mt-3 flex-1 border-t border-[var(--border-subtle)] pt-3 font-sans text-[13px] italic leading-relaxed text-charcoal/80">
+                      <div className="mt-3 flex-1 border-t border-[var(--border-subtle)] pt-3 font-sans text-[13px] italic leading-relaxed text-charcoal/80 [overflow-wrap:anywhere]">
                         {p.bio}
                       </div>
                     )}

@@ -115,17 +115,17 @@ function PeopleGroup({ id, index, eyebrow, heading, subtitle, people, bg }) {
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col px-6 pb-5 pt-2">
-                  <div className="font-display text-[20px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep transition-colors group-hover:text-vyoma-blue">
+                <div className="flex min-w-0 flex-1 flex-col px-6 pb-5 pt-2">
+                  <div className="font-display text-[19px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep [overflow-wrap:anywhere] transition-colors group-hover:text-vyoma-blue sm:text-[20px]">
                     {p.name}
                   </div>
                   <div className="mt-2">
-                    <span className="inline-flex items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] text-vyoma-blue">
+                    <span className="inline-flex max-w-full items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] text-vyoma-blue [overflow-wrap:anywhere]">
                       {p.role}
                     </span>
                   </div>
                   {p.bio && (
-                    <div className="mt-3.5 flex-1 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-[14px] leading-relaxed text-charcoal/85">
+                    <div className="mt-3.5 flex-1 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-[14px] leading-relaxed text-charcoal/85 [overflow-wrap:anywhere]">
                       {p.bio}
                     </div>
                   )}

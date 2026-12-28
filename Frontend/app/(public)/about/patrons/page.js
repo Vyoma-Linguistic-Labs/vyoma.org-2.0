@@ -184,12 +184,12 @@ export default async function OurPatronsPage() {
             {GOLDEN_WALL.map((p, i) => (
               <div
                 key={i}
-                className="flex min-h-[104px] flex-col items-center justify-center gap-2 rounded-2xl border border-amber-gold/30 border-t-[3px] border-t-amber-gold bg-gradient-to-b from-sky-mist/25 to-white px-5 py-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-hover"
+                className="flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-gold/30 border-t-[3px] border-t-amber-gold bg-gradient-to-b from-sky-mist/25 to-white px-5 py-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-hover"
               >
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-gold/15 font-sans text-[11px] font-bold text-charcoal">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <div className="font-sans text-[15px] font-semibold leading-snug text-vyoma-blue-deep">{p}</div>
+                <div className="max-w-full font-sans text-[15px] font-semibold leading-snug text-vyoma-blue-deep [overflow-wrap:anywhere]">{p}</div>
               </div>
             ))}
           </div>

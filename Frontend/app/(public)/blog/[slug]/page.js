@@ -177,7 +177,11 @@ export default async function BlogPostPage({ params }) {
                 {authors.map((person) => (
                   <div
                     key={person.name}
-                    className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-white p-3.5 shadow-xs"
+                    className={`flex min-w-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-xs ${
+                      authors.length >= 3
+                        ? 'flex-row items-center gap-3.5 text-left sm:flex-col sm:justify-start sm:gap-3 sm:p-5 sm:text-center'
+                        : 'items-center gap-3.5'
+                    }`}
                   >
                     {person.avatarUrl ? (
                       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-vyoma-blue/20 bg-sky-tint shadow-xs">
@@ -199,12 +203,12 @@ export default async function BlogPostPage({ params }) {
                         </svg>
                       </div>
                     )}
-                    <div className="min-w-0">
-                      <div className="font-display text-base font-semibold leading-snug text-vyoma-blue-deep">
+                    <div className="min-w-0 w-full flex-1">
+                      <div className="font-display text-[15px] font-semibold leading-snug text-vyoma-blue-deep [overflow-wrap:anywhere] sm:text-base">
                         {person.name}
                       </div>
                       {person.role && (
-                        <div className="mt-0.5 font-sans text-xs leading-relaxed text-charcoal/75">
+                        <div className="mt-1 font-sans text-xs leading-relaxed text-charcoal/75 [overflow-wrap:anywhere]">
                           {person.role}
                         </div>
                       )}
