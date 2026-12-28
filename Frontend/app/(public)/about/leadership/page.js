@@ -196,42 +196,42 @@ export default async function LeadershipPage() {
         title="The people guiding Vyoma"
         body="Scholars, technologists, and institution-builders shaping Vyoma’s vision, governance, and global mission."
       >
-        <div className="mx-auto mt-4 grid max-w-[920px] grid-cols-2 gap-2.5 text-left lg:grid-cols-4">
+        <div className="mx-auto mt-3 grid max-w-[700px] grid-cols-2 gap-2 text-left sm:grid-cols-4">
           <a
             href="#council-0"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-white/85 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Board</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Management</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">Board</div>
+              <div className="font-sans text-[11px] font-semibold text-charcoal/80">Management</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {boardMembers.length}
             </div>
           </a>
 
           <a
             href="#council-1"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-white/85 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Advisors</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Advisory Council</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">Advisors</div>
+              <div className="font-sans text-[11px] font-semibold text-charcoal/80">Advisory Council</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {advisorMembers.length}
             </div>
           </a>
 
           <a
             href="#council-2"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-white/85 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Committee</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Working Group</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">Committee</div>
+              <div className="font-sans text-[11px] font-semibold text-charcoal/80">Working Group</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {committeeMembers.length}
             </div>
           </a>
@@ -239,13 +239,13 @@ export default async function LeadershipPage() {
           <Link
             href="/about/core-team"
             prefetch={false}
-            className="group flex items-center justify-between gap-2 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Directory</div>
-              <div className="font-sans text-xs font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Core Team</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Directory</div>
+              <div className="font-sans text-[11px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Core Team</div>
             </div>
-            <span aria-hidden="true" className="text-base font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
+            <span aria-hidden="true" className="text-sm font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
           </Link>
         </div>
       </PageHero>

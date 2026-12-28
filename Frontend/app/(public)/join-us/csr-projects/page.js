@@ -27,7 +27,7 @@ export default async function CsrProjectsPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_70%)]"
         />
-        <div className="relative mx-auto max-w-[1240px]">
+        <div className="relative mx-auto max-w-[880px]">
           <h1 className="mx-auto mb-3.5 font-display text-3xl font-semibold leading-[1.12] tracking-tight text-vyoma-blue-deep sm:text-h1">CSR Projects</h1>
           <p className="mx-auto mb-4 max-w-[700px] font-sans text-lg leading-relaxed text-charcoal/80">
             Partner with Vyoma on measurable CSR impact in Sanskrit education and India&apos;s knowledge systems.

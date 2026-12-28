@@ -50,55 +50,55 @@ export default async function OurPatronsPage() {
         title="Our Patrons"
         body="Generous patrons, families, and partners keeping authentic Sanskrit learning free and accessible worldwide."
       >
-        <div className="mx-auto mt-4 grid max-w-[920px] grid-cols-2 gap-2.5 text-left lg:grid-cols-4">
+        <div className="mx-auto mt-3 grid max-w-[700px] grid-cols-2 gap-2 text-left sm:grid-cols-4">
           <a
             href="#patron-directory"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-white/85 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Patrons</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Honour Roll</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">Patrons</div>
+              <div className="font-sans text-[11px] font-semibold text-charcoal/80">Honour Roll</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {totalPatrons.toLocaleString()}
             </div>
           </a>
 
           <a
             href="#patron-tiers"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-white/85 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Circles</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Patron Tiers</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">Circles</div>
+              <div className="font-sans text-[11px] font-semibold text-charcoal/80">Patron Tiers</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {PATRON_CATEGORIES.length}
             </div>
           </a>
 
           <a
             href="#golden-wall"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-white/85 bg-white/85 px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Golden Wall</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Paripālakāḥ</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">Golden Wall</div>
+              <div className="font-sans text-[11px] font-semibold text-charcoal/80">Paripālakāḥ</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {GOLDEN_WALL.length}
             </div>
           </a>
 
           <a
             href="#matching-partners"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card"
+            className="group flex items-center justify-between gap-2 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3 py-1.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Matching</div>
-              <div className="font-sans text-xs font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Partners</div>
+              <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Matching</div>
+              <div className="font-sans text-[11px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Partners</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {PATRON_MATCHING_PARTNERS.length}
             </div>
           </a>
