@@ -111,23 +111,30 @@ export default async function BlogPostPage({ params }) {
       <ReadingProgressBar targetId="blog-article-container" />
       <script type="application/ld+json" {...jsonLdScriptProps(article)} />
       <script type="application/ld+json" {...jsonLdScriptProps(breadcrumb)} />
-      <PageHero eyebrow="Media" eyebrowSize="text-[16px]" title={post.title} body={post.excerpt} maxWidth="max-w-[1100px]" />
+      <PageHero
+        eyebrow={post.categories?.[0] || 'Media'}
+        eyebrowSize="text-[16px]"
+        title={post.title}
+        body={post.excerpt}
+        maxWidth="max-w-[1100px]"
+      />
 
       <section className="bg-sky-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <article
           id="blog-article-container"
           className="mx-auto max-w-[1140px] rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-5 shadow-card sm:p-8 lg:px-14 lg:py-12"
         >
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+            <div className="flex flex-wrap items-center gap-3 font-sans text-xs">
               <Link
                 href="/blog"
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-sky-tint px-3.5 py-1.5 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:bg-sky-mist hover:text-vyoma-blue"
+                className="inline-flex items-center gap-1.5 font-semibold text-vyoma-blue transition-colors hover:text-vyoma-blue-deep"
               >
                 ← All Articles
               </Link>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white px-3 py-1.5 font-sans text-xs font-medium text-charcoal/70">
+              <span aria-hidden="true" className="text-charcoal/25">·</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-charcoal/65">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="10" />
                   <polyline points="12 6 12 12 16 14" />
@@ -142,7 +149,7 @@ export default async function BlogPostPage({ params }) {
                     key={cat}
                     href={`/blog?category=${encodeURIComponent(cat)}`}
                     prefetch={false}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-sky-mist px-3.5 py-1.5 font-sans text-xs font-bold text-vyoma-blue-deep transition-colors hover:bg-vyoma-blue hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-sky-mist px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:bg-vyoma-blue hover:text-white"
                   >
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                     <span>{cat}</span>
@@ -152,16 +159,12 @@ export default async function BlogPostPage({ params }) {
             )}
           </div>
           {post.featuredImage?.url ? (
-            <div className="my-6 rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/45 p-3 sm:p-5">
-              <div className="mx-auto aspect-[16/9] max-h-[340px] w-full max-w-[640px] overflow-hidden rounded-xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-white shadow-sm">
-                <SmartImage src={post.featuredImage.url} alt={post.featuredImage.alt || post.title} priority fit="auto" />
-              </div>
+            <div className="mx-auto my-7 aspect-[16/9] max-h-[360px] w-full max-w-[680px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-md">
+              <SmartImage src={post.featuredImage.url} alt={post.featuredImage.alt || post.title} priority fit="auto" />
             </div>
           ) : inlineHeroImage?.url ? (
-            <div className="my-6 rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/45 p-3 sm:p-5">
-              <div className="mx-auto aspect-[16/9] max-h-[340px] w-full max-w-[640px] overflow-hidden rounded-xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-white shadow-sm">
-                <SmartImage src={inlineHeroImage.url} alt={inlineHeroImage.alt || post.title} priority fit="auto" />
-              </div>
+            <div className="mx-auto my-7 aspect-[16/9] max-h-[360px] w-full max-w-[680px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-md">
+              <SmartImage src={inlineHeroImage.url} alt={inlineHeroImage.alt || post.title} priority fit="auto" />
             </div>
           ) : null}
           {/* BLOG-08: the public "By {author} · {date}" line below the

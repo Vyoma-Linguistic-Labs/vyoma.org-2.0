@@ -257,11 +257,11 @@ export function BlogReaderExperience({ tocItems = [], coverImage = null, title, 
 
   return (
     <div>
-      {/* Reader Comfort Bar (Font size + Zoom Cover + Quick Copy Link) */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-sky-tint/45 px-3.5 py-2">
-        <div className="flex items-center gap-2 font-sans text-xs text-charcoal/75">
-          <span className="font-semibold text-vyoma-blue-deep">Text size:</span>
-          <div className="inline-flex items-center rounded-full border border-vyoma-blue/15 bg-white p-0.5" role="group" aria-label="Adjust reading text size">
+      {/* Minimal editorial reader bar (Font size + Zoom Cover + Copy Link) */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
+        <div className="flex items-center gap-2.5 font-sans text-xs text-charcoal/70">
+          <span className="font-semibold text-vyoma-blue-deep">Text size</span>
+          <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-sky-tint/60 p-0.5" role="group" aria-label="Adjust reading text size">
             {FONT_SCALES.map((opt) => (
               <button
                 key={opt.id}
@@ -269,26 +269,23 @@ export function BlogReaderExperience({ tocItems = [], coverImage = null, title, 
                 title={opt.title}
                 aria-pressed={fontScaleId === opt.id}
                 onClick={() => setFontScaleId(opt.id)}
-                className={`cursor-pointer rounded-full px-2.5 py-0.5 font-sans text-xs font-bold transition-colors ${
+                className={`cursor-pointer rounded-full px-2.5 py-0.5 font-sans text-xs font-semibold transition-colors ${
                   fontScaleId === opt.id
-                    ? 'bg-vyoma-blue text-white'
-                    : 'text-vyoma-blue-deep hover:bg-sky-tint'
+                    ? 'bg-vyoma-blue text-white shadow-xs'
+                    : 'text-vyoma-blue-deep hover:bg-white'
                 }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-          <span className="hidden font-sans text-[11px] font-medium text-charcoal/60 sm:inline">
-            ({currentOpt.px})
-          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {coverImage?.url && (
             <button
               type="button"
               onClick={() => setLightbox({ src: coverImage.url, alt: coverImage.alt || title || 'Cover photo' })}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-1 font-sans text-[11px] font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-tint"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white px-3 py-1 font-sans text-xs font-medium text-charcoal/75 transition-colors hover:border-vyoma-blue/35 hover:text-vyoma-blue-deep"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
@@ -384,7 +381,7 @@ export function BlogReaderExperience({ tocItems = [], coverImage = null, title, 
           ref={bodyWrapRef}
           onClick={handleProseClick}
           data-font-scale={currentOpt.id}
-          className="blog-reader-surface min-w-0"
+          className={`blog-reader-surface min-w-0 ${hasToc ? '' : 'mx-auto max-w-[780px]'}`}
           style={{ '--blog-font-scale': currentOpt.scale }}
         >
           {children}
