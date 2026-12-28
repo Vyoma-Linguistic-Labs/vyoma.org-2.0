@@ -1093,6 +1093,39 @@
     text-decoration-color: var(--color-vyoma-blue-deep);
   }
 
+  .blog-reader-surface .prose-blog:not(.legal-content) {
+    font-size: calc(17px * var(--blog-font-scale, 1));
+    line-height: 1.78;
+  }
+
+  .prose-blog .blog-toc-target {
+    scroll-margin-top: 124px;
+  }
+
+  .prose-blog:not(.legal-content) p.blog-verse-line {
+    margin: 0.75rem auto;
+    max-width: 92%;
+    padding: 0.65rem 1rem;
+    border-left: 3px solid var(--color-amber-gold);
+    border-radius: 0.6rem;
+    background: var(--color-sky-tint);
+    color: var(--color-vyoma-blue-deep);
+    line-height: 1.65;
+  }
+
+  .blog-reader-surface .prose-blog figure:not(:has(table)) img,
+  .blog-reader-surface .prose-blog p > img,
+  .blog-reader-surface .prose-blog table:not(:has(img[src*="Vishwanathan"], img[src*="SKR"], img[src*="Venkat-sir"])) img {
+    cursor: zoom-in;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+  }
+
+  .blog-reader-surface .prose-blog figure:not(:has(table)) img:hover,
+  .blog-reader-surface .prose-blog p > img:hover,
+  .blog-reader-surface .prose-blog table:not(:has(img[src*="Vishwanathan"], img[src*="SKR"], img[src*="Venkat-sir"])) img:hover {
+    transform: scale(1.01);
+  }
+
   /* Prevent long unspaced words, names, or flex/grid children from spilling outside card borders */
   #main-content :where(.grid > *, .flex > :not(img, svg, button)) {
     min-width: 0;
