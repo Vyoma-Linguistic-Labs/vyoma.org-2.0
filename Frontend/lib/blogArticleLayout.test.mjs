@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareBlogArticleContent } from './blogArticleLayout.mjs';
+import {
+  prepareBlogArticleContent,
+  selectRelatedBlogPosts,
+  getAdjacentBlogPosts,
+} from './blogArticleLayout.mjs';
 
 test('extracts normalized multi-author grid out of body into structured authors list', () => {
   const html =
@@ -61,4 +65,42 @@ test('removes duplicate leading figure when inline image serves as hero cover an
   assert.ok(!result.body.includes('Ganesha.png'), 'duplicate leading cover image should be removed from body');
   assert.equal(result.authors[0].name, 'Vyoma Editorial Team');
   assert.equal(result.readTimeMinutes, 2);
+});
+
+test('generates TOC anchors from h2/h3 headings and fallback bold section paragraphs, highlights verses, and extracts courses', () => {
+  const html =
+    '<h2>1. Origins of Sanskrit</h2>' +
+    '<p class="has-text-align-center"><strong>आदित्यस्य नमस्कारान् ये कुर्वन्ति दिने दिने ।</strong></p>' +
+    '<h3>Vedic Roots</h3>' +
+    '<p>Explore <a href="https://www.sanskritfromhome.org/course-details/meaning-of-vishnu-sahasranama-7288">https://www.sanskritfromhome.org/course-details/meaning-of-vishnu-sahasranama-7288</a> today.</p>';
+
+  const res = prepareBlogArticleContent(html);
+  assert.equal(res.tocItems.length, 2);
+  assert.equal(res.tocItems[0].id, '1-origins-of-sanskrit');
+  assert.equal(res.tocItems[1].level, 3);
+  assert.match(res.body, /id="1-origins-of-sanskrit"/);
+  assert.match(res.body, /blog-verse-line/);
+  assert.equal(res.referencedCourses.length, 1);
+  assert.equal(res.referencedCourses[0].title, 'Meaning Of Vishnu Sahasranama');
+
+  const fallbackHtml = '<p><strong>1. Introduction</strong></p><p>Text</p><p><strong>2. Significance</strong></p><p>More</p>';
+  const res2 = prepareBlogArticleContent(fallbackHtml);
+  assert.equal(res2.tocItems.length, 2);
+  assert.equal(res2.tocItems[0].text, '1. Introduction');
+});
+
+test('selectRelatedBlogPosts prioritizes shared categories/tags and getAdjacentBlogPosts returns prev/next', () => {
+  const posts = [
+    { slug: 'a', categories: ['IKS'], tags: ['vedas'] },
+    { slug: 'b', categories: ['Festivals'], tags: [] },
+    { slug: 'c', categories: ['IKS'], tags: ['yoga'] },
+    { slug: 'd', categories: ['Symbolism'], tags: ['vedas'] },
+  ];
+  const related = selectRelatedBlogPosts(posts[0], posts, 2);
+  assert.deepEqual(related.map((p) => p.slug), ['c', 'd']);
+
+  assert.deepEqual(getAdjacentBlogPosts('b', posts), {
+    nextPost: posts[0],
+    prevPost: posts[2],
+  });
 });

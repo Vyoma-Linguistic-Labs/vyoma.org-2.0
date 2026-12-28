@@ -44,41 +44,41 @@ export default async function CoreTeamPage() {
         title="Core Team"
         body="Teachers, technologists, linguists, and coordinators bringing authentic Sanskrit learning to the world every day."
       >
-        <div className="mx-auto mt-4 grid max-w-[920px] grid-cols-2 gap-2.5 text-left lg:grid-cols-4">
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md">
+        <div className="mx-auto mt-2.5 grid max-w-[580px] grid-cols-2 gap-1.5 text-left sm:grid-cols-4">
+          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Contributors</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Staff &amp; Associates</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Contributors</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Staff &amp; Associates</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep">{totalMembers}</div>
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep">{totalMembers}</div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md">
+          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Departments</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Functional Wings</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Departments</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Functional Wings</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep">{CORE_TEAMS.length}</div>
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep">{CORE_TEAMS.length}</div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md">
+          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Disciplines</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Scholars · AI · Seva</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Disciplines</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Scholars · AI · Seva</div>
             </div>
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-amber-gold" />
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
           </div>
 
           <Link
             href="/about/leadership"
             prefetch={false}
-            className="group flex items-center justify-between gap-2 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Governance</div>
-              <div className="font-sans text-xs font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Board &amp; Advisors</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Governance</div>
+              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Board &amp; Advisors</div>
             </div>
-            <span aria-hidden="true" className="text-base font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
+            <span aria-hidden="true" className="text-xs font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
           </Link>
         </div>
       </PageHero>
@@ -161,17 +161,17 @@ export default async function CoreTeamPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-1 flex-col px-5 pb-4 pt-2">
-                    <div className="font-display text-[18px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep transition-colors group-hover:text-vyoma-blue">
+                  <div className="flex min-w-0 flex-1 flex-col px-5 pb-4 pt-2">
+                    <div className="font-display text-[17px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep [overflow-wrap:anywhere] transition-colors group-hover:text-vyoma-blue">
                       {p.name}
                     </div>
                     <div className="mt-2">
-                      <span className="inline-flex items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3 py-1 font-sans text-[12px] font-semibold leading-snug text-vyoma-blue">
+                      <span className="inline-flex max-w-full items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3 py-1 font-sans text-[12px] font-semibold leading-snug text-vyoma-blue [overflow-wrap:anywhere]">
                         {p.role}
                       </span>
                     </div>
                     {p.bio && (
-                      <div className="mt-3 flex-1 border-t border-[var(--border-subtle)] pt-3 font-sans text-[13px] italic leading-relaxed text-charcoal/80">
+                      <div className="mt-3 flex-1 border-t border-[var(--border-subtle)] pt-3 font-sans text-[13px] italic leading-relaxed text-charcoal/80 [overflow-wrap:anywhere]">
                         {p.bio}
                       </div>
                     )}

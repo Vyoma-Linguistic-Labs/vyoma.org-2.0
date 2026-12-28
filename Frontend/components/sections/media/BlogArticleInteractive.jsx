@@ -1,0 +1,428 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+const FONT_SCALES = [
+  { id: 'compact', label: 'A-', scale: 0.88, px: '15px', title: 'Smaller reading text' },
+  { id: 'default', label: 'A', scale: 1, px: '17px', title: 'Default reading text' },
+  { id: 'large', label: 'A+', scale: 1.2, px: '20.4px', title: 'Larger reading text' },
+];
+
+export function ReadingProgressBar({ targetId = 'blog-article-container' }) {
+  const [progress, setProgress] = useState(4);
+
+  useEffect(() => {
+    let frame = null;
+
+    const update = () => {
+      frame = null;
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setProgress(100);
+        return;
+      }
+      const total = Math.max(1, el.offsetHeight - window.innerHeight * 0.5);
+      const passed = Math.max(0, window.innerHeight * 0.35 - rect.top);
+      const pct = Math.min(100, Math.max(4, (passed / total) * 100));
+      setProgress(pct);
+    };
+
+    const onScroll = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
+  }, [targetId]);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 bg-vyoma-blue/15">
+      <div
+        className="h-full bg-gradient-to-r from-vyoma-blue via-sky-accent to-amber-gold transition-[width] duration-100 ease-out"
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  );
+}
+
+function legacyCopyToClipboard(text) {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export function BlogShareBar({ title, canonicalPath, compact = false }) {
+  const [copied, setCopied] = useState(false);
+
+  const getShareUrl = () => {
+    if (typeof window !== 'undefined' && window.location?.href) {
+      return window.location.href;
+    }
+    return `https://vyoma.org${canonicalPath || ''}`;
+  };
+
+  const handleCopy = async () => {
+    const url = getShareUrl();
+    let ok = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      ok = legacyCopyToClipboard(url);
+    }
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
+    }
+  };
+
+  const openShareWindow = (platform) => {
+    const url = encodeURIComponent(getShareUrl());
+    const text = encodeURIComponent(title || 'Vyoma Blog');
+    const targets = {
+      whatsapp: `https://wa.me/?text=${text}%20${url}`,
+      x: `https://twitter.com/intent/tweet?text=${text}&url=${url}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+      email: `mailto:?subject=${text}&body=${url}`,
+    };
+    const dest = targets[platform];
+    if (!dest) return;
+    if (platform === 'email') {
+      window.location.href = dest;
+    } else {
+      window.open(dest, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-tint"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+        <span>{copied ? 'Link Copied!' : 'Copy Link'}</span>
+      </button>
+    );
+  }
+
+  return (
+    <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/55 px-4 py-3.5 sm:px-5">
+      <div className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal" />
+        <span>Share this article</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => openShareWindow('whatsapp')}
+          className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue hover:bg-vyoma-blue hover:text-white"
+        >
+          WhatsApp
+        </button>
+        <button
+          type="button"
+          onClick={() => openShareWindow('linkedin')}
+          className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue hover:bg-vyoma-blue hover:text-white"
+        >
+          LinkedIn
+        </button>
+        <button
+          type="button"
+          onClick={() => openShareWindow('x')}
+          className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue hover:bg-vyoma-blue hover:text-white"
+        >
+          X
+        </button>
+        <button
+          type="button"
+          onClick={() => openShareWindow('email')}
+          className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue hover:bg-vyoma-blue hover:text-white"
+        >
+          Email
+        </button>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="cursor-pointer rounded-full border border-amber-gold/50 bg-white px-3.5 py-1.5 font-sans text-xs font-bold text-vyoma-blue-deep transition-colors hover:bg-amber-gold/15"
+        >
+          {copied ? '✓ Copied!' : 'Copy Link'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function BlogReaderExperience({ tocItems = [], coverImage = null, title, canonicalPath, children }) {
+  const [fontScaleId, setFontScaleId] = useState('default');
+  const [activeId, setActiveId] = useState(tocItems[0]?.id || null);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
+  const bodyWrapRef = useRef(null);
+
+  const currentOpt = FONT_SCALES.find((f) => f.id === fontScaleId) || FONT_SCALES[1];
+  const hasToc = tocItems.length >= 2;
+
+  useEffect(() => {
+    if (!hasToc) return undefined;
+    const targets = tocItems
+      .map((item) => document.getElementById(item.id))
+      .filter(Boolean);
+    if (targets.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target?.id) setActiveId(visible.target.id);
+      },
+      { rootMargin: '-110px 0px -65% 0px', threshold: 0.05 }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [hasToc, tocItems]);
+
+  useEffect(() => {
+    if (!lightbox) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
+
+  const handleProseClick = (e) => {
+    const img = e.target.closest?.('img');
+    const anchor = e.target.closest?.('a');
+    if (img && !img.classList.contains('blog-author-avatar')) {
+      if (anchor) e.preventDefault();
+      const targetSrc = anchor?.getAttribute('href') && /\.(?:png|jpe?g|webp|gif)(?:\?|$)/i.test(anchor.getAttribute('href'))
+        ? anchor.getAttribute('href')
+        : img.getAttribute('src');
+      if (targetSrc) {
+        setLightbox({ src: targetSrc, alt: img.getAttribute('alt') || title || 'Article image' });
+      }
+      return;
+    }
+
+    // Intercept "Click to enlarge" heading inside table image cells
+    if (e.target.closest?.('h6') && e.target.closest('td')) {
+      const cellImg = e.target.closest('td').querySelector('img');
+      if (cellImg) {
+        e.preventDefault();
+        setLightbox({ src: cellImg.getAttribute('src'), alt: cellImg.getAttribute('alt') || title || 'Leaf detail' });
+      }
+    }
+  };
+
+  const scrollToHeading = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    setActiveId(id);
+    setMobileTocOpen(false);
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div>
+      {/* Minimal editorial reader bar (Font size + Zoom Cover + Copy Link) */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
+        <div className="flex items-center gap-2.5 font-sans text-xs text-charcoal/70">
+          <span className="font-semibold text-vyoma-blue-deep">Text size</span>
+          <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-sky-tint/60 p-0.5" role="group" aria-label="Adjust reading text size">
+            {FONT_SCALES.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                title={opt.title}
+                aria-pressed={fontScaleId === opt.id}
+                onClick={() => setFontScaleId(opt.id)}
+                className={`cursor-pointer rounded-full px-2.5 py-0.5 font-sans text-xs font-semibold transition-colors ${
+                  fontScaleId === opt.id
+                    ? 'bg-vyoma-blue text-white shadow-xs'
+                    : 'text-vyoma-blue-deep hover:bg-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {coverImage?.url && (
+            <button
+              type="button"
+              onClick={() => setLightbox({ src: coverImage.url, alt: coverImage.alt || title || 'Cover photo' })}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white px-3 py-1 font-sans text-xs font-medium text-charcoal/75 transition-colors hover:border-vyoma-blue/35 hover:text-vyoma-blue-deep"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+              <span>Zoom cover</span>
+            </button>
+          )}
+          <BlogShareBar title={title} canonicalPath={canonicalPath} compact />
+        </div>
+      </div>
+
+      {/* Mobile Collapsible Table of Contents */}
+      {hasToc && (
+        <div className="mb-5 rounded-xl border border-vyoma-blue/15 bg-sky-tint/55 p-3.5 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileTocOpen((o) => !o)}
+            aria-expanded={mobileTocOpen}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 font-sans text-xs font-bold uppercase tracking-eyebrow text-vyoma-blue-deep"
+          >
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              In This Article ({tocItems.length})
+            </span>
+            <span>{mobileTocOpen ? 'Hide −' : 'Jump to section +'}</span>
+          </button>
+          {mobileTocOpen && (
+            <nav aria-label="Article sections" className="mt-3 border-t border-vyoma-blue/10 pt-2.5">
+              <ul className="space-y-1.5">
+                {tocItems.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => scrollToHeading(item.id)}
+                      className={`w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left font-sans text-xs transition-colors ${
+                        item.level === 3 ? 'pl-5' : ''
+                      } ${
+                        activeId === item.id
+                          ? 'bg-vyoma-blue/10 font-bold text-vyoma-blue'
+                          : 'text-charcoal/80 hover:bg-white'
+                      }`}
+                    >
+                      {item.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      )}
+
+      <div className={hasToc ? 'lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:items-start lg:gap-8' : ''}>
+        {/* Desktop Sticky Table of Contents */}
+        {hasToc && (
+          <aside className="hidden lg:sticky lg:top-[122px] lg:block">
+            <div className="rounded-2xl border border-vyoma-blue/12 bg-sky-tint/50 p-4 shadow-xs">
+              <div className="mb-2.5 flex items-center gap-2 border-b border-vyoma-blue/10 pb-2 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span>In This Article</span>
+              </div>
+              <nav aria-label="Table of contents" className="dropdown-scroll max-h-[60vh] overflow-y-auto pr-1">
+                <ul className="space-y-1">
+                  {tocItems.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => scrollToHeading(item.id)}
+                        className={`w-full cursor-pointer rounded-lg border-l-2 px-2.5 py-1.5 text-left font-sans text-xs leading-snug transition-colors ${
+                          item.level === 3 ? 'pl-4 text-[11.5px]' : ''
+                        } ${
+                          activeId === item.id
+                            ? 'border-l-vyoma-blue bg-white font-bold text-vyoma-blue-deep shadow-xs'
+                            : 'border-l-transparent text-charcoal/75 hover:bg-white/75 hover:text-vyoma-blue'
+                        }`}
+                      >
+                        {item.text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </aside>
+        )}
+
+        {/* Interactive Body Wrapper (font-scale + image lightbox click handler) */}
+        <div
+          id="blog-article-prose"
+          ref={bodyWrapRef}
+          onClick={handleProseClick}
+          data-font-scale={currentOpt.id}
+          className={`blog-reader-surface min-w-0 ${hasToc ? '' : 'mx-auto max-w-[780px]'}`}
+          style={{ '--blog-font-scale': currentOpt.scale }}
+        >
+          {children}
+        </div>
+      </div>
+
+      {/* Click-to-Enlarge Lightbox Modal */}
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Enlarged article image"
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-vyoma-blue-darker/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border border-white/20 bg-white p-3 shadow-hover sm:p-4"
+          >
+            <button
+              type="button"
+              onClick={() => setLightbox(null)}
+              aria-label="Close image preview"
+              className="absolute right-3 top-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-vyoma-blue/20 bg-white font-sans text-lg font-bold text-vyoma-blue-deep shadow-sm hover:bg-sky-mist"
+            >
+              ×
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={lightbox.src}
+              alt={lightbox.alt}
+              className="max-h-[76vh] w-auto max-w-full rounded-xl object-contain"
+            />
+            {lightbox.alt && (
+              <p className="mt-2.5 text-center font-sans text-xs font-medium text-charcoal/80">
+                {lightbox.alt}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -60,7 +60,7 @@ export default async function ImpactPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_70%)]"
         />
-        <div className="relative mx-auto max-w-[1240px]">
+        <div className="relative mx-auto max-w-[740px]">
           <div className="mb-2 flex justify-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/85 px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-eyebrow text-teal shadow-sm backdrop-blur-sm">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal" />

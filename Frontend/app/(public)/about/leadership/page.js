@@ -115,17 +115,17 @@ function PeopleGroup({ id, index, eyebrow, heading, subtitle, people, bg }) {
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col px-6 pb-5 pt-2">
-                  <div className="font-display text-[20px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep transition-colors group-hover:text-vyoma-blue">
+                <div className="flex min-w-0 flex-1 flex-col px-6 pb-5 pt-2">
+                  <div className="font-display text-[19px] font-semibold leading-snug tracking-tight text-vyoma-blue-deep [overflow-wrap:anywhere] transition-colors group-hover:text-vyoma-blue sm:text-[20px]">
                     {p.name}
                   </div>
                   <div className="mt-2">
-                    <span className="inline-flex items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] text-vyoma-blue">
+                    <span className="inline-flex max-w-full items-center justify-center rounded-full border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/75 to-sky-tint px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-[0.04em] text-vyoma-blue [overflow-wrap:anywhere]">
                       {p.role}
                     </span>
                   </div>
                   {p.bio && (
-                    <div className="mt-3.5 flex-1 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-[14px] leading-relaxed text-charcoal/85">
+                    <div className="mt-3.5 flex-1 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-[14px] leading-relaxed text-charcoal/85 [overflow-wrap:anywhere]">
                       {p.bio}
                     </div>
                   )}
@@ -196,42 +196,42 @@ export default async function LeadershipPage() {
         title="The people guiding Vyoma"
         body="Scholars, technologists, and institution-builders shaping Vyoma’s vision, governance, and global mission."
       >
-        <div className="mx-auto mt-4 grid max-w-[920px] grid-cols-2 gap-2.5 text-left lg:grid-cols-4">
+        <div className="mx-auto mt-2.5 grid max-w-[580px] grid-cols-2 gap-1.5 text-left sm:grid-cols-4">
           <a
             href="#council-0"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Board</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Management</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Board</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Management</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {boardMembers.length}
             </div>
           </a>
 
           <a
             href="#council-1"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Advisors</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Advisory Council</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Advisors</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Advisory Council</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {advisorMembers.length}
             </div>
           </a>
 
           <a
             href="#council-2"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Committee</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Working Group</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Committee</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Working Group</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {committeeMembers.length}
             </div>
           </a>
@@ -239,13 +239,13 @@ export default async function LeadershipPage() {
           <Link
             href="/about/core-team"
             prefetch={false}
-            className="group flex items-center justify-between gap-2 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Directory</div>
-              <div className="font-sans text-xs font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Core Team</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Directory</div>
+              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Core Team</div>
             </div>
-            <span aria-hidden="true" className="text-base font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
+            <span aria-hidden="true" className="text-xs font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
           </Link>
         </div>
       </PageHero>

@@ -313,16 +313,26 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-14 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+      <section className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-gradient-to-b from-sky-mist/35 via-white to-white px-6 py-12 sm:px-8 sm:py-14">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_72%)] opacity-50"
+        />
+        <div className="relative mx-auto max-w-[1240px]">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">Testimonials</div>
-              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span>Learner Voices</span>
+              </div>
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
                 What People Are Saying
               </h2>
+              <p className="mt-1.5 max-w-[560px] font-sans text-sm leading-relaxed text-charcoal/75 sm:text-[15px]">
+                Reflections from scholars, physicians, educators, and lifelong Sanskrit learners worldwide.
+              </p>
             </div>
-            <Button href="/media/testimonials" variant="outline" size="md">
+            <Button href="/media/testimonials" variant="outline" size="md" className="bg-white shadow-xs hover:bg-sky-tint">
               Read more testimonials →
             </Button>
           </div>
@@ -330,13 +340,27 @@ export default async function HomePage() {
             {testimonials.map((t) => (
               <article
                 key={t.name}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:border-vyoma-blue/35 hover:shadow-hover motion-reduce:transition-none"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:border-vyoma-blue/35 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7"
               >
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-80 transition-opacity group-hover:opacity-100"
+                />
                 <div>
-                  <svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" className="mb-3 text-vyoma-blue/20" aria-hidden="true">
-                    <path d="M9.5 0C4.3 2.1 1 6.7 1 12.2 1 16.5 3.8 19.5 7.4 19.5c2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L9.5 0Zm12.4 0C16.7 2.1 13.4 6.7 13.4 12.2c0 4.3 2.8 7.3 6.4 7.3 2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L21.9 0Z" />
-                  </svg>
-                  <p className="font-sans text-[15px] leading-relaxed text-charcoal/90">{t.quote}</p>
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-tint text-amber-gold ring-1 ring-vyoma-blue/10">
+                      <svg width="16" height="14" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                        <path d="M9.5 0C4.3 2.1 1 6.7 1 12.2 1 16.5 3.8 19.5 7.4 19.5c2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L9.5 0Zm12.4 0C16.7 2.1 13.4 6.7 13.4 12.2c0 4.3 2.8 7.3 6.4 7.3 2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L21.9 0Z" />
+                      </svg>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint/80 px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+                      <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal" />
+                      <span>Verified Learner</span>
+                    </span>
+                  </div>
+                  <blockquote className="font-sans text-[15px] leading-[1.72] text-charcoal/90">
+                    &ldquo;{t.quote}&rdquo;
+                  </blockquote>
                 </div>
                 <div>
                   <div className="mt-6 flex items-center gap-3.5 border-t border-[var(--border-subtle)] pt-4">
@@ -345,19 +369,19 @@ export default async function HomePage() {
                       <img
                         src={t.image.url}
                         alt={t.image.alt || t.name}
-                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-[var(--border-subtle)]"
+                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-vyoma-blue/15 shadow-xs"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-mist font-display text-sm font-semibold text-vyoma-blue-deep"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-mist to-white font-display text-sm font-semibold text-vyoma-blue-deep ring-2 ring-vyoma-blue/15 shadow-xs"
                       >
                         {getInitials(t.name)}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="font-display text-[15px] font-semibold text-vyoma-blue-deep">{t.name}</div>
-                      <div className="font-sans text-xs leading-snug text-charcoal/75">{t.role}</div>
+                      <div className="font-display text-[15px] font-semibold leading-snug text-vyoma-blue-deep">{t.name}</div>
+                      <div className="mt-0.5 font-sans text-xs leading-snug text-charcoal/70">{t.role}</div>
                     </div>
                   </div>
                   {/* QA Bug 2: shown only for a child testimonial with verified

@@ -52,40 +52,36 @@ export function HeroCarousel({ slides }) {
   };
 
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-10 sm:px-8 sm:py-12 lg:py-14">
+    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-3 sm:px-6 sm:py-3.5 lg:py-4">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-sky-mist),transparent_65%)]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-gradient-to-tr from-sky-mist/90 to-transparent blur-3xl"
-      />
 
-      <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-9 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
+      <div className="relative mx-auto grid max-w-[1000px] grid-cols-1 items-center gap-5 lg:grid-cols-[0.86fr_1.28fr] lg:gap-7">
         <div className="min-w-0">
-          <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/85 px-3.5 py-1 font-sans text-xs font-bold uppercase tracking-eyebrow text-teal shadow-sm backdrop-blur-sm">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/85 px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs backdrop-blur-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>Saṃskṛta · Saṃskṛti · Saṃskāra</span>
           </div>
 
           <h1
             key={currentIdx}
-            className="break-words font-display text-3xl font-semibold leading-[1.12] tracking-tight text-vyoma-blue-deep transition-opacity duration-500 sm:text-4xl lg:text-[46px]"
+            className="break-words font-display text-2xl font-semibold leading-[1.14] tracking-tight text-vyoma-blue-deep transition-opacity duration-500 sm:text-3xl lg:text-[34px]"
           >
             {slide.heading}
           </h1>
 
           <div
             aria-hidden="true"
-            className="mt-4 h-1 w-14 rounded-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
+            className="mt-2.5 h-0.5 w-11 rounded-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
           />
 
-          <p className="mt-4 max-w-[540px] break-words font-sans text-base leading-relaxed text-charcoal/80 sm:text-lg">
+          <p className="mt-2.5 max-w-[440px] break-words font-sans text-sm leading-relaxed text-charcoal/80 sm:text-[15px]">
             {slide.body}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-2.5">
             {slide.cta?.label && (
               <Button
                 href={slide.cta.href}
@@ -107,20 +103,6 @@ export function HeroCarousel({ slides }) {
               Support Vyoma
             </Button>
           </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] pt-4 font-sans text-xs font-medium text-charcoal/75">
-            <span className="inline-flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-teal" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              80G Tax Exempt (India)
-            </span>
-            <span aria-hidden="true" className="text-charcoal/25">•</span>
-            <span>FCRA Approved</span>
-            <span aria-hidden="true" className="text-charcoal/25">•</span>
-            <span>100% Free Global Access</span>
-          </div>
         </div>
 
         <div className="min-w-0">
@@ -135,20 +117,9 @@ export function HeroCarousel({ slides }) {
             }}
             className="relative"
           >
-            {/* Ambient halo behind showcase */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-3 rounded-[30px] bg-gradient-to-tr from-vyoma-blue/20 via-sky-accent/25 to-amber-gold/20 opacity-80 blur-2xl"
-            />
-            {/* Layered card silhouette for physical depth on desktop */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-1 hidden translate-x-2 -translate-y-2 rotate-1 rounded-3xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white/60 shadow-sm md:block"
-            />
-
             {/* Main Liquid-Glass Showcase Frame */}
-            <div className="group relative rounded-3xl border border-white/95 bg-white/85 p-2 shadow-[0_24px_60px_-15px_rgba(0,51,136,0.22),0_4px_16px_rgba(0,113,190,0.08)] ring-1 ring-vyoma-blue/12 backdrop-blur-xl sm:p-2.5">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-sky-mist sm:aspect-[2/1]">
+            <div className="group relative rounded-2xl border border-white/95 bg-white/90 p-1.5 shadow-[0_18px_42px_-12px_rgba(0,51,136,0.2),0_4px_12px_rgba(0,113,190,0.08)] ring-1 ring-vyoma-blue/12 backdrop-blur-xl">
+              <div className="relative aspect-[16/10] max-h-[310px] w-full overflow-hidden rounded-xl bg-sky-mist">
                 {slides.map((s, i) => {
                   const isActive = i === currentIdx;
                   return (
@@ -167,7 +138,7 @@ export function HeroCarousel({ slides }) {
                         caption={`Hero photo ${i + 1}`}
                         shape="rect"
                         fit="cover"
-                        sizes="(max-width: 1024px) 100vw, 680px"
+                        sizes="(max-width: 1024px) 100vw, 560px"
                       />
                     </div>
                   );
@@ -175,7 +146,7 @@ export function HeroCarousel({ slides }) {
 
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-32 bg-gradient-to-t from-vyoma-blue-darker/85 via-vyoma-blue-darker/30 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-24 bg-gradient-to-t from-vyoma-blue-darker/80 via-vyoma-blue-darker/25 to-transparent"
                 />
 
                 {n > 1 && (
@@ -184,9 +155,9 @@ export function HeroCarousel({ slides }) {
                       type="button"
                       onClick={goPrev}
                       aria-label="Previous photo"
-                      className="absolute left-3 top-1/2 z-[2] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-base text-white shadow-card backdrop-blur-md transition-all duration-[var(--duration-fast)] hover:scale-110 hover:border-sky-accent hover:bg-vyoma-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-10 sm:w-10 md:opacity-85 md:group-hover:opacity-100"
+                      className="absolute left-2.5 top-1/2 z-[2] flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-base text-white shadow-card backdrop-blur-md transition-all duration-[var(--duration-fast)] hover:scale-110 hover:border-sky-accent hover:bg-vyoma-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-9 sm:w-9 md:opacity-85 md:group-hover:opacity-100"
                     >
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m15 18-6-6 6-6" />
                       </svg>
                     </button>
@@ -194,9 +165,9 @@ export function HeroCarousel({ slides }) {
                       type="button"
                       onClick={goNext}
                       aria-label="Next photo"
-                      className="absolute right-3 top-1/2 z-[2] flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-base text-white shadow-card backdrop-blur-md transition-all duration-[var(--duration-fast)] hover:scale-110 hover:border-sky-accent hover:bg-vyoma-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-10 sm:w-10 md:opacity-85 md:group-hover:opacity-100"
+                      className="absolute right-2.5 top-1/2 z-[2] flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/45 text-base text-white shadow-card backdrop-blur-md transition-all duration-[var(--duration-fast)] hover:scale-110 hover:border-sky-accent hover:bg-vyoma-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-9 sm:w-9 md:opacity-85 md:group-hover:opacity-100"
                     >
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6" />
                       </svg>
                     </button>
@@ -204,7 +175,7 @@ export function HeroCarousel({ slides }) {
                 )}
 
                 {/* Floating Liquid-Glass HUD Caption Bar */}
-                <div className="absolute inset-x-2.5 bottom-2.5 z-[2] overflow-hidden rounded-2xl border border-white/25 bg-vyoma-blue-darker/60 px-3.5 py-2 text-white shadow-card backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:px-4 sm:py-2.5">
+                <div className="absolute inset-x-2 bottom-2 z-[2] overflow-hidden rounded-xl border border-white/25 bg-vyoma-blue-darker/60 px-3 py-1.5 text-white shadow-card backdrop-blur-xl">
                   <div className="flex min-w-0 items-center gap-2">
                     <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-gold shadow-[0_0_8px_rgba(224,153,0,0.8)]" />
                     <span className="min-w-0 truncate font-sans text-xs font-medium text-white/95 sm:text-[13px]">
@@ -226,8 +197,8 @@ export function HeroCarousel({ slides }) {
             </div>
 
             {/* Trendy Segmented Frosted Dock */}
-            <div className="mt-4 flex items-center justify-center">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3.5 py-1.5 shadow-card ring-1 ring-white backdrop-blur-md">
+            <div className="mt-2 flex items-center justify-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-1 shadow-card ring-1 ring-white backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => setPaused((p) => !p)}
