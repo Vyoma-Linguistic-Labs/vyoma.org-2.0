@@ -2,6 +2,11 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/common/Button';
+import {
+  PUBLIC_FORM_NOTIFICATION_EMAIL,
+  PUBLIC_FORM_NOTIFICATION_LABEL,
+  PUBLIC_FORM_NOTIFICATION_HELP,
+} from '@/lib/publicFormNotification.mjs';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SOCIAL_FIELDS = ['linkedin', 'x', 'youtube', 'instagram', 'facebook'];
@@ -37,9 +42,6 @@ export function SettingsForm({ initial, onSave, saving }) {
 
   const validate = () => {
     const errors = {};
-    if (values.contactInboxEmail && !EMAIL_RE.test(values.contactInboxEmail.trim())) {
-      errors.contactInboxEmail = 'Must be a valid email.';
-    }
     if (values.financeContactEmail && !EMAIL_RE.test(values.financeContactEmail.trim())) {
       errors.financeContactEmail = 'Must be a valid email.';
     }
@@ -55,7 +57,9 @@ export function SettingsForm({ initial, onSave, saving }) {
     // matching the backend's own dot-path merge (Week 2/3-proven: an
     // untouched sibling field is never wiped by a partial PUT).
     const body = {};
-    if (values.contactInboxEmail !== initial.contactInboxEmail) body.contactInboxEmail = values.contactInboxEmail || null;
+    // contactInboxEmail is never submitted: public form notifications are
+    // routed centrally (see lib/publicFormNotification.mjs), so the stored
+    // value is kept as-is and shown read-only below.
     if (values.financeContactEmail !== initial.financeContactEmail) body.financeContactEmail = values.financeContactEmail || null;
     if (values.maintenanceMode !== initial.maintenanceMode) body.maintenanceMode = values.maintenanceMode;
     const changedSocial = Object.fromEntries(
@@ -75,14 +79,21 @@ export function SettingsForm({ initial, onSave, saving }) {
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <div className="rounded-md border border-[var(--border-subtle)] p-4">
         <h2 className="mb-3 font-sans text-sm font-bold text-charcoal">Contact</h2>
-        <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Contact inbox email</label>
+        <label htmlFor="public-form-notification-email" className="mb-1 block font-sans text-xs font-bold text-charcoal/60">
+          {PUBLIC_FORM_NOTIFICATION_LABEL}
+        </label>
         <input
+          id="public-form-notification-email"
           type="email"
-          value={values.contactInboxEmail || ''}
-          onChange={(e) => setField('contactInboxEmail', e.target.value)}
-          className={inputClass}
+          value={PUBLIC_FORM_NOTIFICATION_EMAIL}
+          readOnly
+          aria-readonly="true"
+          aria-describedby="public-form-notification-email-help"
+          className={`${inputClass} cursor-default bg-sky-mist/40`}
         />
-        {fieldErrors.contactInboxEmail && <p className="mt-1 font-sans text-xs text-red-600">{fieldErrors.contactInboxEmail}</p>}
+        <p id="public-form-notification-email-help" className="mt-1.5 font-sans text-xs leading-normal text-charcoal/70">
+          {PUBLIC_FORM_NOTIFICATION_HELP}
+        </p>
       </div>
 
       <div className="rounded-md border border-[var(--border-subtle)] p-4">

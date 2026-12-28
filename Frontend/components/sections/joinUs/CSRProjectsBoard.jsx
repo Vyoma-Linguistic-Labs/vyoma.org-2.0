@@ -5,6 +5,7 @@ import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { submitForm } from '@/services/formService';
+import { describeSubmissionError } from '@/lib/formSubmissionErrors.mjs';
 import { trackCsrEnquirySuccess } from '@/components/analytics/formTracking.mjs';
 
 const FLAGSHIP_NAME = 'SSS Experience Center – Vyoma HQ';
@@ -114,6 +115,7 @@ export function CSRProjectsBoard({ projects: projectsInput }) {
   const [selected, setSelected] = useState('');
   const [fields, setFields] = useState({ name: '', email: '', organisation: '', mobile: '', comment: '' });
   const [status, setStatus] = useState('idle'); // 'idle' | 'submitting' | 'sent' | 'error'
+  const [submitError, setSubmitError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   // QA Bug 18: true from the moment an invalid mobile change (typed or
   // pasted) is rejected, until the user either fully corrects it (a
@@ -253,7 +255,20 @@ export function CSRProjectsBoard({ projects: projectsInput }) {
       setFields({ name: '', email: '', organisation: '', mobile: '', comment: '' });
       setSelected('');
       setMobileRejected(false);
-    } catch {
+    } catch (err) {
+      // Same shared mapping as the Contact forms: recognised API error codes
+      // get a specific message and rejected fields are marked with this
+      // form's own wording; the server's own text is never shown. The
+      // entered values (component state) are kept for a retry.
+      const failure = describeSubmissionError(err, {
+        name: ['name', 'Please enter a valid name without numbers or special characters.'],
+        email: ['email', 'Enter a valid email address.'],
+        organisation: ['organisation', 'Please shorten the organisation name.'],
+        mobile: ['mobile', 'Enter a valid mobile number.'],
+        message: ['comment', `Comment must be ${COMMENT_MAX_LENGTH} characters or fewer.`],
+      }, { fallback: 'Something went wrong — please try again.' });
+      if (Object.keys(failure.fieldErrors).length) setFieldErrors((prev) => ({ ...prev, ...failure.fieldErrors }));
+      setSubmitError(failure.message);
       setStatus('error');
     }
   };
@@ -425,7 +440,7 @@ export function CSRProjectsBoard({ projects: projectsInput }) {
                 )}
               </div>
               {status === 'error' && (
-                <p className="font-sans text-sm text-red-600">Something went wrong — please try again.</p>
+                <p role="alert" className="font-sans text-sm text-red-600">{submitError}</p>
               )}
               <Button variant="solid" type="submit" disabled={status === 'submitting'}>
                 {status === 'submitting' ? 'Sending…' : 'Submit'}
