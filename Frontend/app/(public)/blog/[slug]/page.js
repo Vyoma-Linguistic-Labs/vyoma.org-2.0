@@ -178,7 +178,18 @@ export default async function BlogPostPage({ params }) {
               HTML, the same trust boundary every other admin-authored rich
               text field in this app relies on once it has passed that one
               sanitization point. */}
-          <BlogReaderExperience tocItems={tocItems} title={post.title} canonicalPath={canonicalPath}>
+          <BlogReaderExperience
+            tocItems={tocItems}
+            coverImage={
+              post.featuredImage?.url
+                ? { url: post.featuredImage.url, alt: post.featuredImage.alt || post.title }
+                : inlineHeroImage?.url
+                  ? { url: inlineHeroImage.url, alt: inlineHeroImage.alt || post.title }
+                  : null
+            }
+            title={post.title}
+            canonicalPath={canonicalPath}
+          >
             <div
               className="prose-blog mt-6 font-sans text-[17px] leading-normal text-charcoal"
               dangerouslySetInnerHTML={{ __html: post.body }}

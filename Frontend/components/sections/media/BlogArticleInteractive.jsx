@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 const FONT_SCALES = [
-  { id: 'compact', label: 'A-', scale: 0.94, title: 'Smaller reading text' },
-  { id: 'default', label: 'A', scale: 1, title: 'Default reading text' },
-  { id: 'large', label: 'A+', scale: 1.12, title: 'Larger reading text' },
+  { id: 'compact', label: 'A-', scale: 0.88, px: '15px', title: 'Smaller reading text' },
+  { id: 'default', label: 'A', scale: 1, px: '17px', title: 'Default reading text' },
+  { id: 'large', label: 'A+', scale: 1.2, px: '20.4px', title: 'Larger reading text' },
 ];
 
 export function ReadingProgressBar({ targetId = 'blog-article-container' }) {
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(4);
 
   useEffect(() => {
     let frame = null;
@@ -19,9 +19,14 @@ export function ReadingProgressBar({ targetId = 'blog-article-container' }) {
       const el = document.getElementById(targetId);
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const total = Math.max(1, el.offsetHeight - window.innerHeight * 0.65);
-      const passed = Math.max(0, window.innerHeight * 0.25 - rect.top);
-      const pct = Math.min(100, Math.max(0, (passed / total) * 100));
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setProgress(100);
+        return;
+      }
+      const total = Math.max(1, el.offsetHeight - window.innerHeight * 0.5);
+      const passed = Math.max(0, window.innerHeight * 0.35 - rect.top);
+      const pct = Math.min(100, Math.max(4, (passed / total) * 100));
       setProgress(pct);
     };
 
@@ -41,13 +46,32 @@ export function ReadingProgressBar({ targetId = 'blog-article-container' }) {
   }, [targetId]);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-1 bg-vyoma-blue/15">
       <div
-        className="h-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold transition-[width] duration-75 ease-out"
+        className="h-full bg-gradient-to-r from-vyoma-blue via-sky-accent to-amber-gold transition-[width] duration-100 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>
   );
+}
+
+function legacyCopyToClipboard(text) {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 export function BlogShareBar({ title, canonicalPath, compact = false }) {
@@ -62,12 +86,21 @@ export function BlogShareBar({ title, canonicalPath, compact = false }) {
 
   const handleCopy = async () => {
     const url = getShareUrl();
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        ok = true;
+      }
     } catch {
-      setCopied(false);
+      ok = false;
+    }
+    if (!ok) {
+      ok = legacyCopyToClipboard(url);
+    }
+    if (ok) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2400);
     }
   };
 
@@ -152,14 +185,14 @@ export function BlogShareBar({ title, canonicalPath, compact = false }) {
   );
 }
 
-export function BlogReaderExperience({ tocItems = [], title, canonicalPath, children }) {
+export function BlogReaderExperience({ tocItems = [], coverImage = null, title, canonicalPath, children }) {
   const [fontScaleId, setFontScaleId] = useState('default');
   const [activeId, setActiveId] = useState(tocItems[0]?.id || null);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const bodyWrapRef = useRef(null);
 
-  const currentScale = FONT_SCALES.find((f) => f.id === fontScaleId)?.scale || 1;
+  const currentOpt = FONT_SCALES.find((f) => f.id === fontScaleId) || FONT_SCALES[1];
   const hasToc = tocItems.length >= 2;
 
   useEffect(() => {
@@ -224,9 +257,9 @@ export function BlogReaderExperience({ tocItems = [], title, canonicalPath, chil
 
   return (
     <div>
-      {/* Reader Comfort Bar (Font size + Quick Copy Link) */}
+      {/* Reader Comfort Bar (Font size + Zoom Cover + Quick Copy Link) */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-sky-tint/45 px-3.5 py-2">
-        <div className="flex items-center gap-1.5 font-sans text-xs text-charcoal/75">
+        <div className="flex items-center gap-2 font-sans text-xs text-charcoal/75">
           <span className="font-semibold text-vyoma-blue-deep">Text size:</span>
           <div className="inline-flex items-center rounded-full border border-vyoma-blue/15 bg-white p-0.5" role="group" aria-label="Adjust reading text size">
             {FONT_SCALES.map((opt) => (
@@ -246,11 +279,26 @@ export function BlogReaderExperience({ tocItems = [], title, canonicalPath, chil
               </button>
             ))}
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="hidden font-sans text-[11px] text-charcoal/60 sm:inline">
-            Click any article photo to zoom
+          <span className="hidden font-sans text-[11px] font-medium text-charcoal/60 sm:inline">
+            ({currentOpt.px})
           </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {coverImage?.url && (
+            <button
+              type="button"
+              onClick={() => setLightbox({ src: coverImage.url, alt: coverImage.alt || title || 'Cover photo' })}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-1 font-sans text-[11px] font-semibold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-tint"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+              <span>Zoom cover</span>
+            </button>
+          )}
           <BlogShareBar title={title} canonicalPath={canonicalPath} compact />
         </div>
       </div>
@@ -335,8 +383,9 @@ export function BlogReaderExperience({ tocItems = [], title, canonicalPath, chil
           id="blog-article-prose"
           ref={bodyWrapRef}
           onClick={handleProseClick}
+          data-font-scale={currentOpt.id}
           className="blog-reader-surface min-w-0"
-          style={{ '--blog-font-scale': currentScale }}
+          style={{ '--blog-font-scale': currentOpt.scale }}
         >
           {children}
         </div>

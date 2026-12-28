@@ -1093,11 +1093,6 @@
     text-decoration-color: var(--color-vyoma-blue-deep);
   }
 
-  .blog-reader-surface .prose-blog:not(.legal-content) {
-    font-size: calc(17px * var(--blog-font-scale, 1));
-    line-height: 1.78;
-  }
-
   .prose-blog .blog-toc-target {
     scroll-margin-top: 124px;
   }
@@ -1141,4 +1136,19 @@
       grid-template-columns: minmax(0, 1fr) !important;
     }
   }
+}
+
+/* Unlayered so reader A- / A / A+ scaling cleanly overrides Tailwind utilities (text-[17px], leading-normal). */
+.blog-reader-surface .prose-blog:not(.legal-content),
+.blog-reader-surface .prose-blog:not(.legal-content) :where(p, li, blockquote) {
+  font-size: calc(17px * var(--blog-font-scale, 1));
+  line-height: 1.78;
+}
+
+.blog-reader-surface .prose-blog:not(.legal-content) h2 {
+  font-size: calc(1.5rem * var(--blog-font-scale, 1));
+}
+
+.blog-reader-surface .prose-blog:not(.legal-content) h3 {
+  font-size: calc(1.25rem * var(--blog-font-scale, 1));
 }
