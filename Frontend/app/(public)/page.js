@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getHomeContent } from '@/services/pageService';
+import { getTestimonials } from '@/services/mediaService';
 import { StatCard } from '@/components/common/StatCard';
 import { TopicPill } from '@/components/common/TopicPill';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { HeroCarousel } from '@/components/sections/home/HeroCarousel';
+import { HomeTestimonialsGrid } from '@/components/sections/home/HomeTestimonialsGrid';
 import { ContactCta } from '@/components/sections/CtaButtons';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
@@ -144,13 +146,27 @@ const ACTIVITY_META = {
 };
 
 export default async function HomePage() {
+  const [homeContent, mediaTestimonials] = await Promise.all([
+    getHomeContent(),
+    getTestimonials().catch(() => ({ featured: [], all: [] })),
+  ]);
   const { HERO_SLIDES, STATS, TOPICS, COMPLIANCE_STRIP, HOME_ACTIVITIES, HOME_TESTIMONIALS, CSR, SPONSORS } =
-    await getHomeContent();
+    homeContent;
 
   const stats = active(STATS);
   const topics = active(TOPICS);
   const activities = active(HOME_ACTIVITIES);
-  const testimonials = active(HOME_TESTIMONIALS);
+  const seenTestimonials = new Set();
+  const testimonials = [
+    ...active(HOME_TESTIMONIALS),
+    ...active(mediaTestimonials?.featured || []).filter((t) => typeof t?.quote === 'string' && t.quote.trim().length > 0),
+    ...active(mediaTestimonials?.all || []).filter((t) => typeof t?.quote === 'string' && t.quote.trim().length > 0),
+  ].filter((t) => {
+    const key = String(t?.name || '').trim().toLowerCase();
+    if (!key || seenTestimonials.has(key)) return false;
+    seenTestimonials.add(key);
+    return true;
+  });
   const rawSponsors = active(SPONSORS);
   const seenSponsors = new Set();
   const sponsors = rawSponsors.filter((s) => {
@@ -326,8 +342,8 @@ export default async function HomePage() {
               Read more testimonials →
             </Button>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((t) => (
+          <HomeTestimonialsGrid
+            cards={testimonials.map((t) => (
               <article
                 key={t.name}
                 className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:border-vyoma-blue/35 hover:shadow-hover motion-reduce:transition-none"
@@ -366,7 +382,7 @@ export default async function HomePage() {
                 </div>
               </article>
             ))}
-          </div>
+          />
         </div>
       </section>
 
