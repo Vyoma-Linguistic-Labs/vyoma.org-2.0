@@ -106,46 +106,83 @@ function ResourcesTableInner({ categories, rows }) {
         />
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse font-sans text-[15px]">
-          <thead>
-            <tr className="bg-sky-mist text-left">
-              <th className="p-3 font-bold text-charcoal">Sl.No</th>
-              <th className="p-3 font-bold text-charcoal">Title</th>
-              <th className="p-3 font-bold text-charcoal">Description</th>
-              {/* RESP-01: Visit was wrapping mid-word ("Visi"/"t →") on
-                  narrow mobile widths (360-440px) because this column had
-                  no minimum width and could get squeezed down by the
-                  wider Title/Description columns next to it, combined
-                  with the sitewide `a { overflow-wrap: anywhere }` base
-                  rule (needed elsewhere for long unbroken URLs) breaking
-                  this short link text too once its column got that
-                  narrow. min-w-[90px] keeps the column from shrinking
-                  past a safe width; whitespace-nowrap on the link itself
-                  (below) is the actual guarantee it never wraps. Sl.No/
-                  Title/Description/table layout are untouched. */}
-              <th className="min-w-[90px] p-3 font-bold text-charcoal">Link</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((r, i) => (
-              <tr key={r.title} className="border-t border-[var(--border-subtle)]">
-                <td className="p-3 text-charcoal">{startIndex + i + 1}</td>
-                <td className="p-3 font-semibold text-vyoma-blue">{r.title}</td>
-                <td className="p-3 text-charcoal">{r.desc}</td>
-                <td className="p-3" onClick={(e) => trackResourceClick(e)}>
-                  <a href={r.link} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-bold text-vyoma-blue">
-                    Visit →
-                  </a>
-                </td>
+      {/* Mobile card list (prevents 4-column table squeeze & Link clipping) */}
+      <div className="space-y-3 md:hidden">
+        {visible.map((r, i) => (
+          <article
+            key={`${r.title}-mobile`}
+            className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-xs"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <span className="inline-flex shrink-0 items-center rounded-md bg-sky-mist px-2 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue tabular-nums">
+                #{startIndex + i + 1}
+              </span>
+              <a
+                href={r.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => trackResourceClick(e)}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-vyoma-blue/10 px-3 py-1 font-sans text-xs font-bold text-vyoma-blue transition-colors hover:bg-vyoma-blue hover:text-white"
+              >
+                <span>Visit</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <h3 className="mt-2.5 break-words font-sans text-[15px] font-semibold leading-snug text-vyoma-blue-deep">
+              {r.title}
+            </h3>
+            {r.desc && (
+              <p className="mt-1 break-words font-sans text-sm leading-relaxed text-charcoal/80">
+                {r.desc}
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop 4-column table */}
+      <div className="hidden md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse font-sans text-[15px]">
+            <thead>
+              <tr className="bg-sky-mist text-left">
+                <th className="p-3 font-bold text-charcoal">Sl.No</th>
+                <th className="p-3 font-bold text-charcoal">Title</th>
+                <th className="p-3 font-bold text-charcoal">Description</th>
+                {/* RESP-01: Visit was wrapping mid-word ("Visi"/"t →") on
+                    narrow mobile widths (360-440px) because this column had
+                    no minimum width and could get squeezed down by the
+                    wider Title/Description columns next to it, combined
+                    with the sitewide `a { overflow-wrap: anywhere }` base
+                    rule (needed elsewhere for long unbroken URLs) breaking
+                    this short link text too once its column got that
+                    narrow. min-w-[90px] keeps the column from shrinking
+                    past a safe width; whitespace-nowrap on the link itself
+                    (below) is the actual guarantee it never wraps. Sl.No/
+                    Title/Description/table layout are untouched. */}
+                <th className="min-w-[90px] p-3 font-bold text-charcoal">Link</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {visible.map((r, i) => (
+                <tr key={r.title} className="border-t border-[var(--border-subtle)]">
+                  <td className="p-3 text-charcoal">{startIndex + i + 1}</td>
+                  <td className="p-3 font-semibold text-vyoma-blue">{r.title}</td>
+                  <td className="p-3 text-charcoal">{r.desc}</td>
+                  <td className="p-3" onClick={(e) => trackResourceClick(e)}>
+                    <a href={r.link} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-bold text-vyoma-blue">
+                      Visit →
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {showPagination && (
-        <div className="mt-4 flex items-center justify-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => setPage(currentPage - 1)}

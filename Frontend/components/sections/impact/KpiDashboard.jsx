@@ -42,8 +42,28 @@ function KpiBars({ bars }) {
   const max = Math.max(...bars.map((b) => b.v), 1);
   return (
     <div>
-      <div className="mb-7 font-display text-lg font-semibold text-vyoma-blue-deep">The people &amp; work behind Vyoma</div>
-      <div className="flex h-[130px] items-end gap-4">
+      <div className="mb-4 font-display text-lg font-semibold text-vyoma-blue-deep sm:mb-7">
+        The people &amp; work behind Vyoma
+      </div>
+      {/* Mobile: horizontal bars so labels never wrap mid-word */}
+      <div className="space-y-3 sm:hidden">
+        {bars.map((b, i) => (
+          <div key={b.label} className="space-y-1">
+            <div className="flex items-center justify-between gap-2 font-sans text-xs">
+              <span className="font-medium text-charcoal/85">{b.label}</span>
+              <span className="font-semibold text-vyoma-blue-deep tabular-nums">{b.v}</span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-sky-mist">
+              <div
+                className={`h-full rounded-full ${i % 2 === 0 ? 'bg-vyoma-blue' : 'bg-amber-gold'}`}
+                style={{ width: `${Math.max(8, Math.round((b.v / max) * 100))}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* Tablet/Desktop: vertical bars */}
+      <div className="hidden h-[130px] items-end gap-4 sm:flex">
         {bars.map((b, i) => (
           <div key={b.label} className="flex flex-1 flex-col items-center gap-2">
             <div className="font-sans text-xs font-semibold text-charcoal tabular-nums">{b.v}</div>
@@ -51,7 +71,7 @@ function KpiBars({ bars }) {
               className={`w-full max-w-[34px] rounded-t-[5px] ${i % 2 === 0 ? 'bg-vyoma-blue' : 'bg-amber-gold'}`}
               style={{ height: Math.max(6, (b.v / max) * 104) }}
             />
-            <div className="font-sans text-xs text-charcoal/75">{b.label}</div>
+            <div className="text-center font-sans text-xs text-charcoal/75">{b.label}</div>
           </div>
         ))}
       </div>
