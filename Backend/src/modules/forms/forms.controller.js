@@ -1,6 +1,6 @@
 import { FormSubmissionModel } from './formSubmission.model.js';
 import { NewsletterWelcomeKeyModel } from './newsletterWelcomeKey.model.js';
-import { findSiteSettings } from '../settings/siteSettingsStore.js';
+import { resolvePublicFormRecipient, resolvePublicFormReplyTo } from './publicFormRouting.js';
 import { sendMail } from '../../services/mailer.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import {
@@ -76,18 +76,6 @@ export function isValidMobileNumber(raw) {
 // ContactPageForm.jsx, CSRProjectsBoard.jsx) — the message/comment textareas
 // specifically are capped tighter than the generic per-field 5000 guard above.
 const MESSAGE_MAX_LENGTH = 2000;
-
-// Confirmed business detail: support@vyomalabs.in is the correct fallback
-// contact inbox — used only when Settings.contactInboxEmail is blank/unset,
-// never hardcoded as the primary recipient (Settings stays the
-// configurable source of truth, per the admin-editable field it already
-// has for exactly this).
-const FALLBACK_CONTACT_INBOX = 'support@vyomalabs.in';
-
-async function resolveNotificationRecipient() {
-  const settings = await findSiteSettings({ select: 'contactInboxEmail' });
-  return settings?.contactInboxEmail?.trim() || FALLBACK_CONTACT_INBOX;
-}
 
 // LLD Section 8.1/14: required fields, email format, length limits, basic
 // sanitization. Not tied to one exact per-formKey shape — both the site-wide
@@ -193,8 +181,12 @@ export async function submitFormHandler(req, res, next) {
       // an escaped copy of the submitted values -- the `values` object
       // already stored on `submission` above is untouched either way.
       const { subject, html, text } = buildFormNotificationEmail(formKey, values, submission.createdAt);
+      // Recipient: publicFormRouting.js (support@vyomalabs.in, never a
+      // stored setting). Reply-To: the submitter, so staff can answer
+      // directly; the sender account itself is unchanged.
       const result = await sendMail({
-        to: await resolveNotificationRecipient(),
+        to: resolvePublicFormRecipient(),
+        replyTo: resolvePublicFormReplyTo(formKey, values),
         subject,
         html,
         text,

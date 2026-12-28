@@ -4,7 +4,7 @@ import { OPERATION_LEASE_MS, settleRevisionForOperation } from '../content/conte
 import { ChangeRequestModel } from './changeRequest.model.js';
 import {
   APPROVAL_TARGETS,
-  targetFor,
+  targetFor, isRetiredTarget,
   validateProposal,
   readTargetState,
   targetVersion,
@@ -55,6 +55,11 @@ export async function createChangeRequest({ user, department, targetKey, targetR
   const target = targetFor(targetKey);
   if (!target || target.department !== department || !(user.permissions || []).includes(target.permission)) {
     throw new ApiError(403, 'TARGET_FORBIDDEN', 'Your role cannot request changes to this target.');
+  }
+  // Checked after the permission check, so a caller without access still
+  // learns nothing about the target. Nothing is stored or audited.
+  if (isRetiredTarget(targetKey)) {
+    throw new ApiError(410, 'TARGET_RETIRED', 'This setting is no longer changed through approval requests.');
   }
   if (!isValidTargetRef(targetKey, targetRef)) {
     throw new ApiError(422, 'VALIDATION_ERROR', target.keyed ? 'targetRef (an existing scheme slug) is required.' : 'targetRef is not accepted for this target.');
@@ -241,6 +246,11 @@ export async function approveChangeRequest({ reviewer, id, fingerprint, req }) {
   // expires) invalidates every write of this attempt.
   const pendingRequest = await ChangeRequestModel.findById(_id, { targetKey: 1, targetRef: 1 }).lean();
   if (!pendingRequest) throw notFound();
+  // A request for a retired target is never claimed or applied: it keeps its
+  // status, record and history, and can still be rejected or cancelled.
+  if (isRetiredTarget(pendingRequest.targetKey)) {
+    throw new ApiError(409, 'TARGET_RETIRED', 'This request is for a retired setting. It can be rejected or cancelled, but not approved.');
+  }
   const targetFenceEpoch = (await readTargetState(pendingRequest.targetKey, pendingRequest.targetRef)).fenceEpoch;
   const now = new Date();
   const claimed = await ChangeRequestModel.findOneAndUpdate(

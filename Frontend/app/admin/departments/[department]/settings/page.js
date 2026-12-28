@@ -8,11 +8,18 @@ import { apiErrorMessage, humanizeKey } from '@/lib/departmentFormat';
 import { StateBlock } from '@/components/admin/ui/StateBlock';
 import { Card } from '@/components/admin/ui/Card';
 import { DepartmentFrame, useDepartmentParam } from '@/components/admin/departments/DepartmentFrame';
+import {
+  PUBLIC_FORM_NOTIFICATION_EMAIL,
+  PUBLIC_FORM_NOTIFICATION_LABEL,
+  PUBLIC_FORM_NOTIFICATION_HELP,
+} from '@/lib/publicFormNotification.mjs';
 
 // Department settings: GET /admin/settings returns only this role's readable
 // fields. Social links (Marketing) are the only directly writable field;
-// bank details, the finance contact and the contact inbox change only
-// through an approved change request. The server enforces all of this.
+// bank details and the finance contact change only through an approved
+// change request. The server enforces all of this. The stored contact inbox
+// no longer routes any mail, so it is replaced by the centrally managed
+// public form notification email, shown read-only with no change request.
 const SOCIAL_KEYS = ['linkedin', 'x', 'youtube', 'instagram', 'facebook'];
 
 function ReadOnlyValue({ value }) {
@@ -72,7 +79,7 @@ function Settings() {
     }
   };
 
-  const approvalFields = Object.keys(settings || {}).filter((k) => k !== 'socialLinks');
+  const approvalFields = Object.keys(settings || {}).filter((k) => k !== 'socialLinks' && k !== 'contactInboxEmail');
 
   return (
     <StateBlock loading={loading} error={error} empty={settings && !Object.keys(settings).length} emptyMessage="Your role has no settings fields.">
@@ -93,6 +100,12 @@ function Settings() {
               )}
             </Card>
           ))}
+          {'contactInboxEmail' in settings && (
+            <Card title={PUBLIC_FORM_NOTIFICATION_LABEL}>
+              <ReadOnlyValue value={PUBLIC_FORM_NOTIFICATION_EMAIL} />
+              <p className="mt-3 font-sans text-xs text-charcoal/75">{PUBLIC_FORM_NOTIFICATION_HELP}</p>
+            </Card>
+          )}
           {'socialLinks' in settings && (
             <Card title="Social links">
               <form onSubmit={saveLinks} className="flex flex-col gap-3">

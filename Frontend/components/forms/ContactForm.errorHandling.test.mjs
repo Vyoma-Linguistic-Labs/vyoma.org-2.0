@@ -27,13 +27,18 @@ function handleSubmitBody(src) {
 
 test('handleSubmit catches a failed submitForm() call (no longer only try/finally)', () => {
   const body = handleSubmitBody(source);
-  assert.match(body, /catch\s*\{/, 'expected a catch block around submitForm()');
+  assert.match(body, /catch \(err\) \{/, 'expected a catch block around submitForm()');
   assert.match(body, /finally\s*\{\s*setPending\(false\);\s*\}/, 'the existing finally { setPending(false); } must be preserved unchanged');
 });
 
 test('a failed submission shows a fixed, generic message -- never the caught error\'s own .message (which may carry server/network detail)', () => {
   const body = handleSubmitBody(source);
-  assert.match(body, /setSubmitError\('Something went wrong\. Please try again\.'\)/);
+  // Unrecognised failures keep the fixed generic message; recognised API
+  // error codes are mapped by lib/formSubmissionErrors.mjs to messages this
+  // frontend owns (see formSubmissionErrors.test.mjs).
+  assert.match(body, /describeSubmissionError\(err, \{/);
+  assert.match(body, /\{ fallback: 'Something went wrong\. Please try again\.' \}/);
+  assert.match(body, /setSubmitError\(failure\.message\);/);
   assert.doesNotMatch(body, /err\.message|error\.message/, 'the caught error object\'s own .message must never be forwarded to the UI');
 });
 

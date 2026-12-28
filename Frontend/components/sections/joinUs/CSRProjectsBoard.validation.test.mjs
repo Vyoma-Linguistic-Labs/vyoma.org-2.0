@@ -62,7 +62,9 @@ test('handleSubmit is unchanged -- still re-validates and sets fieldErrors from 
   assert.match(body, /setFields\(\{ name: '', email: '', organisation: '', mobile: '', comment: '' \}\);/);
   assert.match(body, /setSelected\(''\);/);
   assert.match(body, /setMobileRejected\(false\);/, 'the successful-submission reset must also clear the rejected-input state (QA Bug 18 follow-up)');
-  assert.match(body, /catch \{\s*\n\s*setStatus\('error'\);/);
+  // A failed submission still ends in the error state; the shown message now
+  // comes from the shared mapping (lib/formSubmissionErrors.mjs).
+  assert.match(body, /catch \(err\) \{[\s\S]*setSubmitError\(failure\.message\);\s*\n\s*setStatus\('error'\);/);
 });
 
 // --- QA Bug 18: Mobile Number validation --------------------------------
