@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { GlobalModals } from '@/components/layout/GlobalModals';
 import { Vyoma360Chatbot } from '@/components/layout/Vyoma360Chatbot';
+import { MobileAppBar } from '@/components/layout/MobileAppBar';
 import { AnalyticsTag } from '@/components/analytics/AnalyticsTag';
 import { AnalyticsConsentBanner } from '@/components/analytics/AnalyticsConsentBanner';
 
@@ -32,6 +33,8 @@ export default async function PublicLayout({ children }) {
       <Header />
       <main id="main-content" className="overflow-x-clip">{children}</main>
       <Footer />
+      <div aria-hidden="true" className="h-[72px] bg-vyoma-blue-darker md:hidden" />
+      <MobileAppBar />
       <GlobalModals />
       <Vyoma360Chatbot />
       {/* Public website only (never the admin area, never draft previews).

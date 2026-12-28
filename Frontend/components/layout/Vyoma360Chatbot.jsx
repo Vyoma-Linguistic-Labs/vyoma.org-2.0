@@ -232,6 +232,16 @@ export function Vyoma360Chatbot() {
   const hasConversation = messages.length > 1;
 
   useEffect(() => {
+    window.dispatchEvent(new CustomEvent('vyoma:chatbot-state', { detail: { open } }));
+  }, [open]);
+
+  useEffect(() => {
+    const onToggleEvent = () => setOpen((prev) => !prev);
+    window.addEventListener('vyoma:toggle-chatbot', onToggleEvent);
+    return () => window.removeEventListener('vyoma:toggle-chatbot', onToggleEvent);
+  }, []);
+
+  useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -321,8 +331,8 @@ export function Vyoma360Chatbot() {
         aria-label="Vyoma AI Bot"
         aria-hidden={!open ? 'true' : undefined}
         className={[
-          'fixed bottom-20 right-4 sm:right-5 z-40 flex-col overflow-hidden rounded-2xl',
-          'w-[min(calc(100vw-2rem),400px)] h-[min(74vh,560px)]',
+          'fixed bottom-[78px] inset-x-3 mx-auto max-w-[400px] sm:inset-x-auto sm:mx-0 sm:right-5 md:bottom-20 z-40 flex-col overflow-hidden rounded-2xl',
+          'sm:w-[min(calc(100vw-2.5rem),400px)] h-[min(calc(100dvh-6.5rem),540px)] md:h-[min(74vh,560px)]',
           'border border-vyoma-blue/20 bg-white',
           'shadow-[0_24px_60px_-15px_rgba(0,30,86,0.35)]',
           open ? 'flex' : 'hidden',
@@ -509,7 +519,7 @@ export function Vyoma360Chatbot() {
         </form>
       </section>
 
-      {/* Floating Launcher Pill */}
+      {/* Desktop Floating Launcher Pill (on mobile, AI Bot lives inside MobileAppBar) */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -517,7 +527,7 @@ export function Vyoma360Chatbot() {
         aria-controls="vyoma-360-chatbot-panel"
         aria-label={open ? 'Close Vyoma AI Bot' : 'Open Vyoma AI Bot'}
         className={[
-          'fixed bottom-5 right-4 sm:right-5 z-40 inline-flex items-center gap-2.5 rounded-full',
+          'fixed bottom-5 right-4 sm:right-5 z-40 hidden md:inline-flex items-center gap-2.5 rounded-full',
           'bg-gradient-to-r from-vyoma-blue-deep via-vyoma-blue to-vyoma-blue-deep text-white',
           'border border-white/25 shadow-[0_12px_30px_-8px_rgba(0,30,86,0.5)]',
           'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-8px_rgba(0,30,86,0.55)]',
