@@ -87,10 +87,10 @@ export default async function BlogPostPage({ params }) {
     <div className="font-sans">
       <script type="application/ld+json" {...jsonLdScriptProps(article)} />
       <script type="application/ld+json" {...jsonLdScriptProps(breadcrumb)} />
-      <PageHero eyebrow="Media" eyebrowSize="text-[16px]" title={post.title} body={post.excerpt} maxWidth="max-w-[840px]" />
+      <PageHero eyebrow="Media" eyebrowSize="text-[16px]" title={post.title} body={post.excerpt} maxWidth="max-w-[1100px]" />
 
       <section className="bg-sky-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <article className="mx-auto max-w-[840px] rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-5 shadow-card sm:p-8 lg:p-10">
+        <article className="mx-auto max-w-[1140px] rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-5 shadow-card sm:p-8 lg:px-14 lg:py-12">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
@@ -125,11 +125,11 @@ export default async function BlogPostPage({ params }) {
             )}
           </div>
           {post.featuredImage?.url ? (
-            <div className="aspect-[16/9] max-h-[440px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-sm">
+            <div className="aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-sm">
               <SmartImage src={post.featuredImage.url} alt={post.featuredImage.alt || post.title} priority fit="auto" />
             </div>
           ) : inlineHeroImage?.url ? (
-            <div className="aspect-[16/9] max-h-[440px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-sm">
+            <div className="aspect-[16/9] max-h-[520px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-sm">
               <SmartImage src={inlineHeroImage.url} alt={inlineHeroImage.alt || post.title} priority fit="auto" />
             </div>
           ) : null}
