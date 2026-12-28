@@ -340,26 +340,6 @@ export default async function BlogPostPage({ params }) {
             </nav>
           )}
 
-          <div className="relative mt-8 overflow-hidden rounded-2xl border border-vyoma-blue-deep/20 bg-gradient-to-r from-vyoma-blue-darker via-vyoma-blue-deep to-vyoma-blue p-5 text-white shadow-card sm:p-7">
-            <div className="relative grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                  <span>Stay Connected</span>
-                </div>
-                <h2 className="mt-2.5 font-display text-xl font-semibold text-white sm:text-2xl">
-                  Enjoyed this article? Get new Sanskrit essays in your inbox
-                </h2>
-                <p className="mt-1.5 font-sans text-sm leading-relaxed text-white/85">
-                  Receive weekly stories on Indian Knowledge Systems, upcoming workshops, and Vyoma updates.
-                </p>
-              </div>
-              <div>
-                <NewsletterSubscribeForm variant="banner" />
-              </div>
-            </div>
-          </div>
-
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
             <Link
               href="/blog"
@@ -406,6 +386,26 @@ export default async function BlogPostPage({ params }) {
             </div>
           </div>
         )}
+
+        <div className="relative mx-auto mt-10 max-w-[1140px] overflow-hidden rounded-2xl border border-vyoma-blue-deep/20 bg-gradient-to-r from-vyoma-blue-darker via-vyoma-blue-deep to-vyoma-blue p-5 text-white shadow-card sm:p-7">
+          <div className="relative grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span>Stay Connected</span>
+              </div>
+              <h2 className="mt-2.5 font-display text-xl font-semibold text-white sm:text-2xl">
+                Enjoyed this article? Get new Sanskrit essays in your inbox
+              </h2>
+              <p className="mt-1.5 font-sans text-sm leading-relaxed text-white/85">
+                Receive weekly stories on Indian Knowledge Systems, upcoming workshops, and Vyoma updates.
+              </p>
+            </div>
+            <div>
+              <NewsletterSubscribeForm variant="banner" />
+            </div>
+          </div>
+        </div>
       </section>
 
       <MediaCta />
