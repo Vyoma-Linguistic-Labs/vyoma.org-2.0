@@ -200,7 +200,8 @@ test('PUT /admin/content on success records a content.draft_saved audit log entr
 
 test('PUT /admin/content for pages/privacy sanitizes data.BODY at draft-save time, stripping disallowed tags while preserving allowed content', async () => {
   const token = await adminToken('put-legal-sanitize');
-  const { res, body } = await saveDraft(token, 'pages/privacy', { BODY: '<script>alert(1)</script><p>Legal text</p>' });
+  // TITLE and at least 200 characters of text are required for legal pages (legalContent.js).
+  const { res, body } = await saveDraft(token, 'pages/privacy', { TITLE: 'Privacy Policy', BODY: `<script>alert(1)</script><p>Legal text</p><p>Legal text long enough to satisfy the minimum legal page length rule enforced on draft save, publish and restore for the Privacy Policy and Terms and Conditions pages. Legal text long enough to satisfy the minimum legal page length rule enforced on draft save, publish and restore for the Privacy Policy and Terms and Conditions pages.</p>` });
   assert.equal(res.status, 200);
   assert.doesNotMatch(body.data.draftData.BODY, /<script/i, 'the legal-body sanitizer must actually be wired into the draft-save path');
   assert.match(body.data.draftData.BODY, /<p>Legal text<\/p>/);

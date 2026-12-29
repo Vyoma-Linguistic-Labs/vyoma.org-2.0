@@ -213,9 +213,9 @@ export function AdminAuthProvider({ children }) {
   }, [endIfInactive, markSessionEstablished, sharedRefresh]);
 
   // Same one-retry-on-401 contract, for file downloads (CSV, PDF).
-  const apiFetchBlob = useCallback(async (path) => {
+  const apiFetchBlob = useCallback(async (path, options) => {
     try {
-      return await authedFetchBlob(path, accessTokenRef.current);
+      return await authedFetchBlob(path, accessTokenRef.current, options);
     } catch (err) {
       endIfInactive(err);
       if (err.status !== 401) throw err;
@@ -227,7 +227,7 @@ export function AdminAuthProvider({ children }) {
       accessTokenRef.current = session.accessToken;
       setUser(session.user);
       markSessionEstablished();
-      return authedFetchBlob(path, accessTokenRef.current);
+      return authedFetchBlob(path, accessTokenRef.current, options);
     }
   }, [endIfInactive, clearLocalSession, markSessionEstablished, sharedRefresh]);
 

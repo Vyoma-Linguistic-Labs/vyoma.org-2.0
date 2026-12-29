@@ -4,6 +4,7 @@ import { SiteSettingsModel } from '../settings/setting.model.js';
 import { ensureSiteSettings, findSiteSettings, siteSettingsTargetFilter } from '../settings/siteSettingsStore.js';
 import { ContentModel } from '../content/content.model.js';
 import { sanitizeLegalBody } from '../content/sanitizeLegalBody.js';
+import { LEGAL_CONTENT_TYPES, legalFieldError, validateLegalContent } from '../content/legalContent.js';
 import {
   publishWithRevision,
   operationPipelineSet,
@@ -171,6 +172,11 @@ export function validateProposal(targetKey, proposed) {
           if (typeof v !== 'string' || v.length > 300) return fail(`${key} must be text of up to 300 characters`);
           value[key] = v;
         }
+        // The same legal rules as direct CMS edits (blank/near-empty body
+        // after sanitization, blank or over-long title/effective date).
+        // Runs at submission and again immediately before approval applies.
+        const legalError = legalFieldError(key, value[key]);
+        if (legalError) return fail(legalError.replace(/\.$/, ''));
       }
       return { ok: true, value };
     }
@@ -284,7 +290,8 @@ export async function releaseRequestEvidence(request) {
 const MAX_APPLY_ATTEMPTS = 3;
 
 // Applies an approved proposal only while the target still has the reviewed
-// base version. Returns 'applied' or 'stale'. Throws on unexpected errors
+// base version. Returns 'applied', 'stale' or (Privacy/Terms only) 'invalid'
+// when the resulting document would be blank or invalid; nothing is written then. Throws on unexpected errors
 // (nothing is partially applied: each path is a single conditional write,
 // CMS revisions are written first and removed if the write does not match).
 export async function applyProposal(request) {
@@ -351,6 +358,11 @@ export async function applyProposal(request) {
     if (!doc) return 'stale';
     const published = isPlainObject(doc.data) ? doc.data : {};
     const nextData = { ...published, ...proposedValue };
+    // Privacy/Terms: the merged document that would go live must pass the
+    // same validation as a direct publish (defence in depth: each proposed
+    // section was already validated at submission and re-validated before
+    // this attempt was applied).
+    if (LEGAL_CONTENT_TYPES.has(target.type) && validateLegalContent(nextData)) return 'invalid';
     const conditions = [
       { $eq: [{ $ifNull: ['$data', null] }, { $literal: doc.data ?? null }] },
       { $eq: [{ $ifNull: ['$status', null] }, { $literal: doc.status ?? null }] },

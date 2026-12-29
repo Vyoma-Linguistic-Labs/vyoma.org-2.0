@@ -31,7 +31,9 @@ const USERS = {
 };
 const SECRET = 'confidential-proposal@example.test';
 const SETTINGS = { contactInboxEmail: 'inbox@example.test', financeContactEmail: 'finance@example.test', donationBankDetails: { indiaBankName: 'Bank' }, socialLinks: {}, maintenanceMode: false };
-const PRIVACY = { TITLE: 'Privacy', BODY: '<p>v1</p>', EFFECTIVE_DATE: '2025-01-01', SEO: { title: 'Privacy' } };
+// Legal bodies must have at least 200 characters of text (content/legalContent.js).
+const LEGAL_FILLER = 'Legal text long enough to satisfy the minimum legal page length rule enforced on draft save, publish and restore for the Privacy Policy and Terms and Conditions pages. Legal text long enough to satisfy the minimum legal page length rule enforced on draft save, publish and restore for the Privacy Policy and Terms and Conditions pages.';
+const PRIVACY = { TITLE: 'Privacy', BODY: `<p>v1 ${LEGAL_FILLER}</p>`, EFFECTIVE_DATE: '2025-01-01', SEO: { title: 'Privacy' } };
 
 // A gated test must FAIL (not hang) if the gated write is never reached,
 // e.g. when the code under test refuses before writing.
@@ -276,7 +278,7 @@ test('concurrent and repeated recovery workers settle each interrupted approval 
 });
 
 test('server restart during a CMS approval, after the revision insert and before the content write: nothing published, revision abandoned, approval retryable', async (t) => {
-  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v2</p>' });
+  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>v2 ${LEGAL_FILLER}</p>` });
   // Every content write fails (including the fence), so the outcome cannot
   // be confirmed: the attempt stays leased for recovery, never guessed.
   const stop = t.mock.method(ContentModel.collection, 'updateOne', async () => { throw new Error('simulated process stop'); });
@@ -284,7 +286,7 @@ test('server restart during a CMS approval, after the revision insert and before
   stop.mock.restore();
   assert.equal(failed.status, 503);
   assert.equal(failed.body.code, 'APPROVAL_APPLY_UNRESOLVED');
-  assert.equal((await mongoose.connection.collection('contents').findOne({ type: 'pages/privacy' })).data.BODY, '<p>v1</p>');
+  assert.equal((await mongoose.connection.collection('contents').findOne({ type: 'pages/privacy' })).data.BODY, `<p>v1 ${LEGAL_FILLER}</p>`);
   assert.equal((await requestDoc(r._id)).status, 'applying');
   const later = new Date(Date.now() + OPERATION_LEASE_MS + 1000);
   const revs = await recoverInterruptedRevisions({ now: later });
@@ -295,19 +297,19 @@ test('server restart during a CMS approval, after the revision insert and before
   const listed = (await call('super', 'GET', '/admin/content/revisions?type=pages/privacy')).body.data;
   assert.equal(listed.length, 1, 'only the completed approval revision is listed');
   assert.equal(listed[0].details.requestId, r._id);
-  assert.equal((await mongoose.connection.collection('contents').findOne({ type: 'pages/privacy' })).data.BODY, '<p>v2</p>');
+  assert.equal((await mongoose.connection.collection('contents').findOne({ type: 'pages/privacy' })).data.BODY, `<p>v2 ${LEGAL_FILLER}</p>`);
 });
 
 test('server restart during a CMS approval, after the content write and before finalisation: recovery commits the revision and approves the request', async () => {
-  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v3</p>' });
+  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>v3 ${LEGAL_FILLER}</p>` });
   const op = 'op-cms-landed';
   const past = new Date(Date.now() - 1000);
   await ChangeRequestModel.updateOne({ _id: r._id }, { $set: { status: 'applying', applyOperationId: op, leaseExpiresAt: past } });
   await mongoose.connection.collection('contentrevisions').insertOne({
-    contentType: 'pages/privacy', version: 1, data: { ...PRIVACY, BODY: '<p>v3</p>' }, action: 'publish', state: 'pending', operationId: op, leaseExpiresAt: past,
+    contentType: 'pages/privacy', version: 1, data: { ...PRIVACY, BODY: `<p>v3 ${LEGAL_FILLER}</p>` }, action: 'publish', state: 'pending', operationId: op, leaseExpiresAt: past,
     details: { scope: 'approval', requestId: r._id },
   });
-  await mongoose.connection.collection('contents').updateOne({ type: 'pages/privacy' }, { $set: { 'data.BODY': '<p>v3</p>' }, $push: { recentOperationIds: op } });
+  await mongoose.connection.collection('contents').updateOne({ type: 'pages/privacy' }, { $set: { 'data.BODY': `<p>v3 ${LEGAL_FILLER}</p>` }, $push: { recentOperationIds: op } });
   assert.deepEqual((await recoverInterruptedRevisions()).map((x) => x.state), ['committed']);
   assert.deepEqual(await recoverInterruptedApprovals(), [{ id: r._id, status: 'approved' }]);
   const listed = (await call('super', 'GET', '/admin/content/revisions?type=pages/privacy')).body.data;
@@ -315,7 +317,7 @@ test('server restart during a CMS approval, after the content write and before f
 });
 
 test('RCV-002: a CMS approval interrupted after publishing but before finalisation keeps its evidence, so recovery approves it (never stale)', async (t) => {
-  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v4</p>' });
+  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>v4 ${LEGAL_FILLER}</p>` });
   const original = ChangeRequestModel.findOneAndUpdate.bind(ChangeRequestModel);
   t.mock.method(ChangeRequestModel, 'findOneAndUpdate', (filter, ...rest) => {
     if (filter?.status === 'applying' && filter?.applyOperationId) throw new Error('simulated process stop before finalisation');
@@ -327,7 +329,7 @@ test('RCV-002: a CMS approval interrupted after publishing but before finalisati
   const interrupted = await requestDoc(r._id);
   assert.equal(interrupted.status, 'applying');
   const content = await mongoose.connection.collection('contents').findOne({ type: 'pages/privacy' });
-  assert.equal(content.data.BODY, '<p>v4</p>', 'published before the stop');
+  assert.equal(content.data.BODY, `<p>v4 ${LEGAL_FILLER}</p>`, 'published before the stop');
   assert.deepEqual(content.recentOperationIds, [interrupted.applyOperationId], 'evidence retained until the request is final');
   await expire(r._id);
   assert.deepEqual(await recoverInterruptedApprovals(), [{ id: r._id, status: 'approved' }]);
