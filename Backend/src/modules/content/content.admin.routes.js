@@ -8,6 +8,8 @@ import {
   unpublishContent,
   listRevisions,
   restoreRevision,
+  sanitizeLegalContent,
+  exportLegalPdf,
 } from './content.admin.controller.js';
 import { requirePermission, requireAnyPermission } from '../../middleware/requireRole.js';
 import {
@@ -51,3 +53,6 @@ contentAdminRouter.post('/publish', requireAnyPermission(...CMS_PUBLISH_PERMISSI
 contentAdminRouter.post('/unpublish', requirePermission('content:write'), unpublishContent);
 contentAdminRouter.get('/revisions', requireAnyPermission(...CMS_READ_PERMISSIONS), dispatchCms('read', listRevisions, listRevisionsForDepartment));
 contentAdminRouter.post('/revisions/restore', requirePermission('content:write'), restoreRevision);
+// Privacy/Terms editor helpers (no database access; core content permission only).
+contentAdminRouter.post('/legal/sanitize', requirePermission('content:read'), sanitizeLegalContent);
+contentAdminRouter.post('/legal/pdf', requirePermission('content:read'), exportLegalPdf);

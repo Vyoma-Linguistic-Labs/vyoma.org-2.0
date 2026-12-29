@@ -365,7 +365,9 @@ test('approval-controlled sections are never published by a department, even whe
   const bank = await publish('finance', 'pages/donate');
   assert.equal(bank.status, 400);
   assert.deepEqual((await rawDoc('pages/donate')).data.BANK_TRANSFER, { heading: 'Bank' });
-  await put('admin', { type: 'pages/privacy', data: { ...SEED['pages/privacy'], BODY: '<p>pending legal</p>' } });
+  // A realistic legal draft (at least 200 characters of text, legalContent.js), so a change really is pending.
+  const pendingLegal = await put('admin', { type: 'pages/privacy', data: { ...SEED['pages/privacy'], BODY: `<p>pending legal ${'policy wording '.repeat(20)}</p>` } });
+  assert.equal(pendingLegal.status, 200);
   assert.equal((await publish('hr', 'pages/privacy')).status, 400);
   assert.equal((await rawDoc('pages/privacy')).data.BODY, '<p>v1</p>');
 });
