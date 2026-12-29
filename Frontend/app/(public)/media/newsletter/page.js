@@ -6,7 +6,8 @@ import { MediaCta } from '@/components/sections/media/MediaCta';
 import { NewsletterArchiveClient } from '@/components/sections/media/NewsletterArchiveClient';
 import { NewsletterSubscribeForm } from '@/components/sections/media/NewsletterSubscribeForm';
 import { pageMetadata } from '@/lib/seo';
-import { isPdfUrl, downloadUrlFor } from '@/lib/documentLinks';
+import { downloadUrlFor } from '@/lib/documentLinks';
+import { newsletterArchiveView, issueDownloadPdf } from '@/lib/newsletterArchive.mjs';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
 // (DNS failure, transient outage) cannot fail `next build` — see
@@ -22,7 +23,9 @@ export const metadata = pageMetadata({
 
 export default async function NewsletterPage() {
   const { latest = {}, archive = [], special = [] } = await getNewsletterIssues();
-  const regularIssuesCount = archive.reduce((sum, g) => sum + (g.issues?.length || 0), 0);
+  // Archive = every regular issue except the one featured as Latest; the
+  // count and year range come from those issues (never hardcoded).
+  const archiveView = newsletterArchiveView({ latest, archive });
 
   return (
     <div className="font-sans">
@@ -50,7 +53,10 @@ export default async function NewsletterPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-xs font-bold text-vyoma-blue-deep shadow-sm">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-vyoma-blue" />
-                <span>{regularIssuesCount} Archive Issues (2011–2025)</span>
+                <span>
+                  {archiveView.count} Archive {archiveView.count === 1 ? 'Issue' : 'Issues'}
+                  {archiveView.range ? ` (${archiveView.range})` : ''}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-xs font-semibold text-teal shadow-sm">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
@@ -101,7 +107,7 @@ export default async function NewsletterPage() {
                     <Button variant="solid" href={latest.url} target="_blank" rel="noopener noreferrer">
                       Read online
                     </Button>
-                    {isPdfUrl(latest.url) && (
+                    {issueDownloadPdf(latest) && (
                       // A plain <a>, not <Button href=...> — Button's href goes
                       // through next/link, which does client-side route
                       // interception; that breaks a real file download (this
@@ -110,7 +116,7 @@ export default async function NewsletterPage() {
                       // Content-Disposition response). Same reasoning already
                       // applied in DocBlocks.jsx's Download link.
                       <a
-                        href={downloadUrlFor(latest.url)}
+                        href={downloadUrlFor(issueDownloadPdf(latest))}
                         className="font-sans text-[15px] font-bold text-vyoma-blue underline-offset-2 hover:underline"
                       >
                         Download PDF
@@ -180,14 +186,14 @@ export default async function NewsletterPage() {
           <div className="mb-8 text-center">
             <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-              <span>2011 – 2025 Chronicle</span>
+              <span>{archiveView.range ? `${archiveView.range.replace('–', ' – ')} Chronicle` : 'Chronicle'}</span>
             </div>
             <h2 className="font-display text-h2 font-semibold text-vyoma-blue-deep">Browse the Archive</h2>
             <p className="mx-auto mt-1.5 max-w-[540px] font-sans text-sm text-charcoal/80">
               Explore every milestone issue by year, including our commemorative 7-year and 10-year special editions.
             </p>
           </div>
-          <NewsletterArchiveClient archive={archive} special={special} />
+          <NewsletterArchiveClient archive={archiveView.groups} special={special} />
         </div>
       </section>
 

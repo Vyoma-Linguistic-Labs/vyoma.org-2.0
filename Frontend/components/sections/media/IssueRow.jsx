@@ -1,4 +1,5 @@
-import { isPdfUrl, downloadUrlFor } from '@/lib/documentLinks';
+import { downloadUrlFor } from '@/lib/documentLinks';
+import { issueDownloadPdf } from '@/lib/newsletterArchive.mjs';
 import { SmartImage } from '@/components/common/SmartImage';
 
 // `url` is optional — absent/blank means this issue has no known PDF or
@@ -37,7 +38,8 @@ function EditionIcon() {
   );
 }
 
-export function IssueRow({ label, title, url, cover, special = false }) {
+export function IssueRow({ label, title, url, pdfUrl, cover, special = false }) {
+  const downloadPdf = issueDownloadPdf({ url, pdfUrl });
   return (
     <article className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-vyoma-blue/15 bg-white p-5 shadow-[0_8px_24px_-12px_rgba(0,51,136,0.14)] transition-all duration-300 ease-[var(--ease-standard)] hover:-translate-y-1 hover:border-vyoma-blue/40 hover:shadow-[0_18px_38px_-14px_rgba(0,51,136,0.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <div>
@@ -88,9 +90,9 @@ export function IssueRow({ label, title, url, cover, special = false }) {
               <span>Read online</span>
               <span aria-hidden="true">↗</span>
             </a>
-            {isPdfUrl(url) && (
+            {downloadPdf && (
               <a
-                href={downloadUrlFor(url)}
+                href={downloadUrlFor(downloadPdf)}
                 className="inline-flex items-center gap-1 rounded-pill border border-vyoma-blue/25 bg-sky-tint px-3.5 py-1.5 font-sans text-xs font-bold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
               >
                 <span>Download ↓</span>
@@ -98,8 +100,11 @@ export function IssueRow({ label, title, url, cover, special = false }) {
             )}
           </div>
         ) : (
+          // No digital copy exists for this issue (e.g. Vol. 1, Dec 2011 has
+          // only a cover image in the source): say so instead of a caption
+          // that reads like a missing button.
           <span className="font-sans text-xs font-medium text-charcoal/60">
-            {special ? 'Commemorative Special Edition' : 'Vyoma Newsletter Archive'}
+            {special ? 'Commemorative Special Edition' : 'Digital copy not available online'}
           </span>
         )}
         <span
