@@ -58,12 +58,15 @@ test('saves, retrieves, and clears per-article reading memory cleanly', () => {
 
 test('ignores barely-started or finished articles when choosing last resumable article and detects completion', () => {
   const storage = createMemoryStorage();
-  saveArticleMemory({ slug: 'a', title: 'A', scrollY: 420, pct: 35, updatedAt: 1000 }, storage);
-  saveArticleMemory({ slug: 'b', title: 'B', scrollY: 50, pct: 2, updatedAt: 2000 }, storage);
+  saveArticleMemory({ slug: 'a', title: 'A', scrollY: 420, pct: 35, blockIndex: 4, blockText: 'Living language', blockOffset: 0.25, updatedAt: 1000 }, storage);
+  saveArticleMemory({ slug: 'b', title: 'B', scrollY: 20, pct: 0, updatedAt: 2000 }, storage);
   saveArticleMemory({ slug: 'c', title: 'C', scrollY: 3200, pct: 99, updatedAt: 3000 }, storage);
 
   const last = getLastResumableArticle(storage);
   assert.equal(last.slug, 'a');
+  assert.equal(last.blockIndex, 4);
+  assert.equal(last.blockText, 'Living language');
+  assert.equal(last.blockOffset, 0.25);
   assert.equal(isArticleCompleted('c', storage), true);
   assert.equal(isArticleCompleted('a', storage), false);
 });

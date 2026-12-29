@@ -53,7 +53,8 @@ export function isResumableArticleMemory(entry) {
   if (!entry || typeof entry.slug !== 'string' || !entry.slug.trim()) return false;
   const scrollY = Number(entry.scrollY) || 0;
   const pct = Number(entry.pct) || 0;
-  return scrollY >= 150 && pct >= 5 && pct < 98;
+  const hasBlockAnchor = Number.isInteger(entry.blockIndex) && entry.blockIndex >= 0;
+  return (scrollY >= 60 || hasBlockAnchor) && pct >= 1 && pct < 98;
 }
 
 export function computeArticleReadMetrics({ scrollY = 0, containerTop = 0, containerHeight = 0, viewportHeight = 800 }) {
@@ -108,6 +109,9 @@ export function saveArticleMemory(entry, explicitStorage) {
     scrollY: Math.max(0, Math.round(Number(entry.scrollY) || 0)),
     pct: Math.min(100, Math.max(0, Math.round(Number(entry.pct) || 0))),
     sectionTitle: typeof entry.sectionTitle === 'string' ? entry.sectionTitle.trim() : '',
+    blockIndex: Number.isInteger(entry.blockIndex) ? entry.blockIndex : -1,
+    blockText: typeof entry.blockText === 'string' ? entry.blockText.trim().slice(0, 80) : '',
+    blockOffset: Math.min(1, Math.max(0, Number(entry.blockOffset) || 0)),
     fontScaleId: typeof entry.fontScaleId === 'string' ? entry.fontScaleId : 'default',
     updatedAt: Number(entry.updatedAt) || Date.now(),
   };
@@ -136,6 +140,12 @@ export function saveArticleMemory(entry, explicitStorage) {
   return normalized;
 }
 
+function notifyReadingMemoryChanged() {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('vyoma:blog-reading-memory-changed'));
+  }
+}
+
 export function clearArticleMemory(slug, explicitStorage) {
   if (!slug) return false;
   const existing = readJson(BLOG_READING_MEMORY_KEY, null, explicitStorage);
@@ -152,7 +162,9 @@ export function clearArticleMemory(slug, explicitStorage) {
     lastSlug: remaining[0]?.slug || null,
     articles: nextArticles,
   };
-  return writeJson(BLOG_READING_MEMORY_KEY, nextStore, explicitStorage);
+  const ok = writeJson(BLOG_READING_MEMORY_KEY, nextStore, explicitStorage);
+  if (!explicitStorage) notifyReadingMemoryChanged();
+  return ok;
 }
 
 export function clearAllArticleMemory(explicitStorage) {

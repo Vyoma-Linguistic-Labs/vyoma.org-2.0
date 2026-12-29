@@ -16,6 +16,99 @@ const FONT_SCALES = [
   { id: 'large', label: 'A+', scale: 1.2, px: '20.4px', title: 'Larger reading text' },
 ];
 
+const BLOCK_SELECTOR = 'h1, h2, h3, h4, p, blockquote, li, figure, table';
+
+function normalizeBlockText(value = '') {
+  return String(value || '').replace(/\s+/g, ' ').trim();
+}
+
+function getReadableBlocks(proseRoot) {
+  if (!proseRoot) return [];
+  const raw = Array.from(proseRoot.querySelectorAll(BLOCK_SELECTOR));
+  return raw.filter((el) => {
+    if (el.tagName === 'P' && el.closest('li')) return false;
+    if (el.tagName === 'FIGURE' || el.tagName === 'TABLE') return true;
+    return normalizeBlockText(el.textContent).length > 0;
+  });
+}
+
+function captureReadingAnchor(proseRoot) {
+  const blocks = getReadableBlocks(proseRoot);
+  if (blocks.length === 0) return { blockIndex: -1, blockText: '', blockOffset: 0 };
+
+  const eyeY = 128;
+  let chosenIdx = -1;
+  for (let i = 0; i < blocks.length; i += 1) {
+    const r = blocks[i].getBoundingClientRect();
+    if (r.bottom > 105 && r.top <= eyeY + 48) {
+      chosenIdx = i;
+      break;
+    }
+    if (r.top >= 100) {
+      chosenIdx = i;
+      break;
+    }
+  }
+  if (chosenIdx === -1) chosenIdx = blocks.length - 1;
+
+  const target = blocks[chosenIdx];
+  const rect = target.getBoundingClientRect();
+  const rawOffset = (eyeY - rect.top) / Math.max(24, rect.height);
+  const blockOffset = Math.min(1, Math.max(0, Number(rawOffset.toFixed(3))));
+  const blockText = normalizeBlockText(target.textContent).slice(0, 64);
+
+  return { blockIndex: chosenIdx, blockText, blockOffset };
+}
+
+function resolveAnchorTarget(proseRoot, saved) {
+  const blocks = getReadableBlocks(proseRoot);
+  let targetEl = null;
+
+  if (blocks.length > 0 && Number.isInteger(saved?.blockIndex) && saved.blockIndex >= 0) {
+    const candidate = blocks[saved.blockIndex];
+    if (candidate) {
+      const candText = normalizeBlockText(candidate.textContent);
+      if (!saved.blockText || candText.startsWith(saved.blockText.slice(0, 28))) {
+        targetEl = candidate;
+      }
+    }
+  }
+
+  if (!targetEl && blocks.length > 0 && saved?.blockText) {
+    const prefix = saved.blockText.slice(0, 28);
+    targetEl = blocks.find((el) => normalizeBlockText(el.textContent).startsWith(prefix)) || null;
+  }
+
+  if (targetEl) {
+    const rect = targetEl.getBoundingClientRect();
+    const extra = Math.max(0, rect.height * (Number(saved.blockOffset) || 0));
+    const targetY = Math.max(0, Math.round(window.scrollY + rect.top - 122 + extra));
+    return { targetY, targetEl };
+  }
+
+  return { targetY: Math.max(0, Number(saved?.scrollY) || 0), targetEl: null };
+}
+
+function pulseRestoredBlock(el) {
+  if (!el || typeof el.style === 'undefined') return;
+  const prevBg = el.style.backgroundColor;
+  const prevShadow = el.style.boxShadow;
+  const prevRadius = el.style.borderRadius;
+  const prevTransition = el.style.transition;
+  el.style.transition = 'background-color 0.4s ease, box-shadow 0.4s ease';
+  el.style.backgroundColor = 'rgba(232, 244, 255, 0.85)';
+  el.style.boxShadow = '0 0 0 4px rgba(15, 98, 179, 0.16)';
+  el.style.borderRadius = '8px';
+  window.setTimeout(() => {
+    el.style.backgroundColor = prevBg;
+    el.style.boxShadow = prevShadow;
+    el.style.borderRadius = prevRadius;
+    window.setTimeout(() => {
+      el.style.transition = prevTransition;
+    }, 450);
+  }, 1800);
+}
+
 export function ReadingProgressBar({ targetId = 'blog-article-container' }) {
   const [progress, setProgress] = useState(4);
 
@@ -212,19 +305,46 @@ export function BlogReaderExperience({
   const [showBackToTop, setShowBackToTop] = useState(false);
   const bodyWrapRef = useRef(null);
   const latestStateRef = useRef({ activeId: null, fontScaleId: 'default' });
+  const clearedRef = useRef(false);
+  const restoringRef = useRef(false);
   latestStateRef.current = { activeId, fontScaleId };
 
   const currentOpt = FONT_SCALES.find((f) => f.id === fontScaleId) || FONT_SCALES[1];
   const hasToc = tocItems.length >= 2;
 
+  const restoreToSavedPosition = (savedEntry) => {
+    restoringRef.current = true;
+    const align = (behavior) => {
+      const prose = bodyWrapRef.current || document.getElementById('blog-article-prose');
+      const { targetY, targetEl } = resolveAnchorTarget(prose, savedEntry);
+      window.scrollTo({ top: targetY, behavior });
+      return { targetY, targetEl };
+    };
+
+    window.setTimeout(() => {
+      const first = align('auto');
+      if (first.targetEl) pulseRestoredBlock(first.targetEl);
+      window.setTimeout(() => {
+        const prose = bodyWrapRef.current || document.getElementById('blog-article-prose');
+        const check = resolveAnchorTarget(prose, savedEntry);
+        if (Math.abs((window.scrollY || 0) - check.targetY) > 35) {
+          window.scrollTo({ top: check.targetY, behavior: 'auto' });
+        }
+        restoringRef.current = false;
+      }, 550);
+    }, 80);
+  };
+
   useEffect(() => {
     if (!effectiveSlug) return undefined;
+    clearedRef.current = false;
 
     const params = new URLSearchParams(window.location.search);
     const shouldAutoResume = params.get('resume') === '1';
     const shouldStartFresh = params.get('fresh') === '1';
 
     if (shouldStartFresh) {
+      clearedRef.current = true;
       clearArticleMemory(effectiveSlug);
       params.delete('fresh');
       const cleaned = params.toString();
@@ -243,9 +363,7 @@ export function BlogReaderExperience({
         params.delete('resume');
         const cleaned = params.toString();
         window.history.replaceState(null, '', cleaned ? `${window.location.pathname}?${cleaned}` : window.location.pathname);
-        window.setTimeout(() => {
-          window.scrollTo({ top: saved.scrollY, behavior: 'smooth' });
-        }, 160);
+        restoreToSavedPosition(saved);
       } else {
         setResumePrompt(saved);
       }
@@ -258,6 +376,7 @@ export function BlogReaderExperience({
     let saveTimer = null;
     const persistProgress = () => {
       saveTimer = null;
+      if (clearedRef.current || restoringRef.current) return;
       const container = document.getElementById('blog-article-container');
       if (!container) return;
       const rect = container.getBoundingClientRect();
@@ -267,8 +386,10 @@ export function BlogReaderExperience({
         containerHeight: container.offsetHeight,
         viewportHeight: window.innerHeight,
       });
-      if (scrollY < 150 || pct < 5) return;
+      if (scrollY < 60 || pct < 1) return;
 
+      const prose = bodyWrapRef.current || document.getElementById('blog-article-prose');
+      const anchor = captureReadingAnchor(prose);
       const activeSection = tocItems.find((item) => item.id === latestStateRef.current.activeId)?.text || '';
       saveArticleMemory({
         slug: effectiveSlug,
@@ -277,21 +398,39 @@ export function BlogReaderExperience({
         scrollY,
         pct,
         sectionTitle: activeSection,
+        blockIndex: anchor.blockIndex,
+        blockText: anchor.blockText,
+        blockOffset: anchor.blockOffset,
         fontScaleId: latestStateRef.current.fontScaleId,
       });
     };
 
     const onScroll = () => {
       setShowBackToTop((window.scrollY || 0) > 520);
+      if (restoringRef.current) return;
+      if (clearedRef.current && (window.scrollY || 0) >= 60) {
+        clearedRef.current = false;
+      }
       if (saveTimer) window.clearTimeout(saveTimer);
-      saveTimer = window.setTimeout(persistProgress, 250);
+      saveTimer = window.setTimeout(persistProgress, 180);
+    };
+
+    const onVisibilityOrPageHide = () => {
+      if (document.visibilityState === 'hidden') {
+        persistProgress();
+      }
     };
 
     setShowBackToTop((window.scrollY || 0) > 520);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pagehide', persistProgress);
+    document.addEventListener('visibilitychange', onVisibilityOrPageHide);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', persistProgress);
+      document.removeEventListener('visibilitychange', onVisibilityOrPageHide);
       if (saveTimer) window.clearTimeout(saveTimer);
+      persistProgress();
     };
   }, [effectiveSlug, title, category, tocItems]);
 
@@ -300,16 +439,15 @@ export function BlogReaderExperience({
     if (resumePrompt.fontScaleId && FONT_SCALES.some((f) => f.id === resumePrompt.fontScaleId)) {
       setFontScaleId(resumePrompt.fontScaleId);
     }
-    const targetY = resumePrompt.scrollY;
-    const targetPct = resumePrompt.pct;
+    const targetEntry = resumePrompt;
     setResumePrompt(null);
-    setResumedPct(targetPct);
-    window.setTimeout(() => {
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-    }, 80);
+    setResumedPct(targetEntry.pct);
+    restoreToSavedPosition(targetEntry);
   };
 
   const handleStartFreshArticle = () => {
+    clearedRef.current = true;
+    restoringRef.current = false;
     if (effectiveSlug) clearArticleMemory(effectiveSlug);
     setFontScaleId('default');
     setResumePrompt(null);
@@ -398,7 +536,9 @@ export function BlogReaderExperience({
             <p className="mt-1 truncate font-sans text-xs text-charcoal/80">
               {resumePrompt.sectionTitle
                 ? `Last near section: "${resumePrompt.sectionTitle}"`
-                : 'Pick up right where you stopped reading this article.'}
+                : resumePrompt.blockText
+                  ? `Last near: "${resumePrompt.blockText}…"`
+                  : 'Pick up right where you stopped reading this article.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:shrink-0">

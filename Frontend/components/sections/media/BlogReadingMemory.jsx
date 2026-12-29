@@ -111,9 +111,14 @@ export function BlogCardStatusBadge({ slug }) {
   const [pct, setPct] = useState(0);
 
   useEffect(() => {
-    if (!slug) return;
-    const saved = getSavedArticleMemory(slug);
-    setPct(Number(saved?.pct) || 0);
+    if (!slug) return undefined;
+    const sync = () => {
+      const saved = getSavedArticleMemory(slug);
+      setPct(Number(saved?.pct) || 0);
+    };
+    sync();
+    window.addEventListener('vyoma:blog-reading-memory-changed', sync);
+    return () => window.removeEventListener('vyoma:blog-reading-memory-changed', sync);
   }, [slug]);
 
   if (pct >= 95) {
@@ -374,9 +379,11 @@ export function BlogListMemoryBanner({
                     style={{ width: `${Math.max(6, articleMemory.pct)}%` }}
                   />
                 </div>
-                {articleMemory.sectionTitle && (
+                {(articleMemory.sectionTitle || articleMemory.blockText) && (
                   <span className="truncate font-sans text-xs text-charcoal/70">
-                    Section: {articleMemory.sectionTitle}
+                    {articleMemory.sectionTitle
+                      ? `Section: ${articleMemory.sectionTitle}`
+                      : `Stopped at: "${articleMemory.blockText}…"`}
                   </span>
                 )}
               </div>
