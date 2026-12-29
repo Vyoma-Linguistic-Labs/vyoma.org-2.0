@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { BlogBookmarkButton } from './BlogReadingMemory';
 import {
   clearArticleMemory,
   computeArticleReadMetrics,
@@ -208,6 +209,7 @@ export function BlogReaderExperience({
   const [lightbox, setLightbox] = useState(null);
   const [resumePrompt, setResumePrompt] = useState(null);
   const [resumedPct, setResumedPct] = useState(null);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const bodyWrapRef = useRef(null);
   const latestStateRef = useRef({ activeId: null, fontScaleId: 'default' });
   latestStateRef.current = { activeId, fontScaleId };
@@ -280,10 +282,12 @@ export function BlogReaderExperience({
     };
 
     const onScroll = () => {
+      setShowBackToTop((window.scrollY || 0) > 520);
       if (saveTimer) window.clearTimeout(saveTimer);
       saveTimer = window.setTimeout(persistProgress, 250);
     };
 
+    setShowBackToTop((window.scrollY || 0) > 520);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -434,8 +438,8 @@ export function BlogReaderExperience({
         </div>
       )}
 
-      {/* Minimal editorial reader bar (Font size + Zoom Cover + Copy Link) */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
+      {/* Minimal editorial reader bar (Font size + Save + Print + Zoom Cover + Copy Link) */}
+      <div className="blog-no-print mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
         <div className="flex items-center gap-2.5 font-sans text-xs text-charcoal/70">
           <span className="font-semibold text-vyoma-blue-deep">Text size</span>
           <div className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-sky-tint/60 p-0.5" role="group" aria-label="Adjust reading text size">
@@ -458,6 +462,25 @@ export function BlogReaderExperience({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <BlogBookmarkButton
+            slug={effectiveSlug}
+            title={title}
+            category={category}
+            variant="toolbar"
+          />
+          <button
+            type="button"
+            onClick={() => window.print()}
+            title="Print or save article as PDF"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white px-3 py-1 font-sans text-xs font-medium text-charcoal/80 transition-colors hover:border-vyoma-blue/35 hover:text-vyoma-blue-deep"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span>Print</span>
+          </button>
           {coverImage?.url && (
             <button
               type="button"
@@ -599,6 +622,18 @@ export function BlogReaderExperience({
             )}
           </div>
         </div>
+      )}
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="blog-no-print fixed bottom-[84px] left-4 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-vyoma-blue/25 bg-white/95 px-3.5 py-2 font-sans text-xs font-bold text-vyoma-blue-deep shadow-card backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-vyoma-blue hover:bg-sky-tint md:bottom-6 md:left-6"
+        >
+          <span aria-hidden="true">↑</span>
+          <span>Top</span>
+        </button>
       )}
     </div>
   );

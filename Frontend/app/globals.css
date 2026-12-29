@@ -1159,3 +1159,23 @@
 .blog-reader-surface .prose-blog:not(.legal-content) h3 {
   font-size: calc(1.25rem * var(--blog-font-scale, 1));
 }
+
+@media print {
+  header,
+  footer,
+  nav[aria-label='Mobile quick actions'],
+  #vyoma-360-chatbot-panel,
+  .blog-no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  #blog-article-container {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}

@@ -9,6 +9,12 @@ import {
   getSavedBlogListMemory,
   clearBlogListMemory,
   computeArticleReadMetrics,
+  estimateBlogReadTimeMinutes,
+  isArticleCompleted,
+  toggleArticleBookmark,
+  isArticleBookmarked,
+  getSavedBookmarks,
+  removeArticleBookmark,
 } from './blogReadingMemory.mjs';
 
 function createMemoryStorage() {
@@ -50,7 +56,7 @@ test('saves, retrieves, and clears per-article reading memory cleanly', () => {
   assert.equal(getLastResumableArticle(storage), null);
 });
 
-test('ignores barely-started or finished articles when choosing last resumable article', () => {
+test('ignores barely-started or finished articles when choosing last resumable article and detects completion', () => {
   const storage = createMemoryStorage();
   saveArticleMemory({ slug: 'a', title: 'A', scrollY: 420, pct: 35, updatedAt: 1000 }, storage);
   saveArticleMemory({ slug: 'b', title: 'B', scrollY: 50, pct: 2, updatedAt: 2000 }, storage);
@@ -58,6 +64,8 @@ test('ignores barely-started or finished articles when choosing last resumable a
 
   const last = getLastResumableArticle(storage);
   assert.equal(last.slug, 'a');
+  assert.equal(isArticleCompleted('c', storage), true);
+  assert.equal(isArticleCompleted('a', storage), false);
 });
 
 test('persists and clears blog list browse memory only when scrolled or filtered', () => {
@@ -74,7 +82,7 @@ test('persists and clears blog list browse memory only when scrolled or filtered
   assert.equal(getSavedBlogListMemory(storage), null);
 });
 
-test('computeArticleReadMetrics bounds percentage cleanly between 0 and 100', () => {
+test('computeArticleReadMetrics and estimateBlogReadTimeMinutes compute bounded values', () => {
   assert.deepEqual(
     computeArticleReadMetrics({ scrollY: -15, containerTop: 300, containerHeight: 0, viewportHeight: 800 }),
     { scrollY: 0, pct: 0 }
@@ -87,4 +95,22 @@ test('computeArticleReadMetrics bounds percentage cleanly between 0 and 100', ()
   });
   assert.ok(mid.pct > 20 && mid.pct < 80);
   assert.equal(mid.scrollY, 720);
+
+  assert.equal(estimateBlogReadTimeMinutes('<p>Hello world</p>'), 1);
+  assert.equal(estimateBlogReadTimeMinutes(`<p>${'word '.repeat(380)}</p>`), 2);
+});
+
+test('bookmarks toggle, list, and remove cleanly', () => {
+  const storage = createMemoryStorage();
+  const res1 = toggleArticleBookmark({ slug: 's1', title: 'First', category: 'Yoga' }, storage);
+  assert.equal(res1.saved, true);
+  assert.equal(isArticleBookmarked('s1', storage), true);
+  assert.equal(getSavedBookmarks(storage).length, 1);
+
+  const res2 = toggleArticleBookmark({ slug: 's1', title: 'First' }, storage);
+  assert.equal(res2.saved, false);
+  assert.equal(isArticleBookmarked('s1', storage), false);
+
+  toggleArticleBookmark({ slug: 's2', title: 'Second' }, storage);
+  assert.equal(removeArticleBookmark('s2', storage).length, 0);
 });

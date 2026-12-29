@@ -1,6 +1,8 @@
 export const BLOG_READING_MEMORY_KEY = 'vyoma_blog_reading_memory_v1';
 export const BLOG_LIST_MEMORY_KEY = 'vyoma_blog_list_memory_v1';
+export const BLOG_BOOKMARKS_KEY = 'vyoma_blog_bookmarks_v1';
 const MAX_SAVED_ARTICLES = 15;
+const MAX_BOOKMARKS = 30;
 
 function getSafeStorage(explicitStorage) {
   if (explicitStorage) return explicitStorage;
@@ -36,6 +38,17 @@ function writeJson(key, value, explicitStorage) {
   }
 }
 
+export function estimateBlogReadTimeMinutes(bodyHtml) {
+  if (typeof bodyHtml !== 'string' || !bodyHtml.trim()) return 1;
+  const plainText = bodyHtml
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plainText) return 1;
+  const words = plainText.split(' ').length;
+  return Math.max(1, Math.round(words / 190));
+}
+
 export function isResumableArticleMemory(entry) {
   if (!entry || typeof entry.slug !== 'string' || !entry.slug.trim()) return false;
   const scrollY = Number(entry.scrollY) || 0;
@@ -61,6 +74,11 @@ export function getSavedArticleMemory(slug, explicitStorage) {
   const store = readJson(BLOG_READING_MEMORY_KEY, null, explicitStorage);
   const entry = store?.articles?.[slug];
   return entry && typeof entry.slug === 'string' ? entry : null;
+}
+
+export function isArticleCompleted(slug, explicitStorage) {
+  const entry = getSavedArticleMemory(slug, explicitStorage);
+  return Boolean(entry && Number(entry.pct) >= 95);
 }
 
 export function getLastResumableArticle(explicitStorage) {
@@ -181,4 +199,59 @@ export function clearBlogListMemory(explicitStorage) {
   } catch {
     return false;
   }
+}
+
+export function getSavedBookmarks(explicitStorage) {
+  const store = readJson(BLOG_BOOKMARKS_KEY, null, explicitStorage);
+  if (!Array.isArray(store?.items)) return [];
+  return store.items.filter((item) => item && typeof item.slug === 'string' && item.slug.trim());
+}
+
+export function isArticleBookmarked(slug, explicitStorage) {
+  if (!slug) return false;
+  return getSavedBookmarks(explicitStorage).some((item) => item.slug === slug);
+}
+
+function notifyBookmarksChanged(items) {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('vyoma:blog-bookmarks-changed', { detail: { items } }));
+  }
+}
+
+export function toggleArticleBookmark(article, explicitStorage) {
+  if (!article || typeof article.slug !== 'string' || !article.slug.trim()) {
+    return { saved: false, items: getSavedBookmarks(explicitStorage) };
+  }
+  const slug = article.slug.trim();
+  const current = getSavedBookmarks(explicitStorage);
+  const exists = current.some((item) => item.slug === slug);
+
+  let nextItems;
+  let saved;
+  if (exists) {
+    nextItems = current.filter((item) => item.slug !== slug);
+    saved = false;
+  } else {
+    const normalized = {
+      slug,
+      title: typeof article.title === 'string' ? article.title.trim() : slug,
+      category: typeof article.category === 'string' ? article.category.trim() : '',
+      excerpt: typeof article.excerpt === 'string' ? article.excerpt.trim() : '',
+      savedAt: Number(article.savedAt) || Date.now(),
+    };
+    nextItems = [normalized, ...current].slice(0, MAX_BOOKMARKS);
+    saved = true;
+  }
+
+  writeJson(BLOG_BOOKMARKS_KEY, { items: nextItems }, explicitStorage);
+  if (!explicitStorage) notifyBookmarksChanged(nextItems);
+  return { saved, items: nextItems };
+}
+
+export function removeArticleBookmark(slug, explicitStorage) {
+  if (!slug) return getSavedBookmarks(explicitStorage);
+  const nextItems = getSavedBookmarks(explicitStorage).filter((item) => item.slug !== slug);
+  writeJson(BLOG_BOOKMARKS_KEY, { items: nextItems }, explicitStorage);
+  if (!explicitStorage) notifyBookmarksChanged(nextItems);
+  return nextItems;
 }
