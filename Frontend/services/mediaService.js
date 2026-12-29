@@ -1,4 +1,5 @@
 import { getPublicContent } from './contentService.js';
+import { classifyEvents } from '../lib/eventDates.mjs';
 
 // Media module sub-collections (LLD: press, events, testimonials, newsletter,
 // gallery, resources contentItems). All mock data currently lives in one
@@ -13,9 +14,16 @@ export const getPressCoverage = async () => {
   // state rather than crashing.
   return { publications: m.PRESS_PUBLICATIONS, clippingSections: m.PRESS_CLIPPING_SECTIONS || [], radio: m.PRESS_RADIO };
 };
-export const getEvents = async () => {
+// Upcoming/past are decided from each event's own date (not only the list an
+// editor put it in), then sorted: upcoming nearest first, past most recent
+// first, undated events last. Inactive events are left out. Category filters
+// come from the CMS (EVENT_CATEGORIES), falling back to the defaults.
+const DEFAULT_EVENT_CATEGORIES = ['All', 'Workshop', 'Talk', 'Meeting', 'Parayanam', 'Vyoma Products', 'General'];
+export const getEvents = async (now = new Date()) => {
   const m = await loadMedia();
-  return { upcoming: m.UPCOMING_EVENTS, past: m.PAST_EVENTS };
+  const { upcoming, past } = classifyEvents({ upcoming: m.UPCOMING_EVENTS, past: m.PAST_EVENTS }, now);
+  const categories = Array.isArray(m.EVENT_CATEGORIES) && m.EVENT_CATEGORIES.length ? m.EVENT_CATEGORIES : DEFAULT_EVENT_CATEGORIES;
+  return { upcoming, past, categories: categories[0] === 'All' ? categories : ['All', ...categories] };
 };
 // Defensively defaulted (same reasoning as getPressCoverage() above) --
 // a not-yet-migrated Content document missing either key must render an

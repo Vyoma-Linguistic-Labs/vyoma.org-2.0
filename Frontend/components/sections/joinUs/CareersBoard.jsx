@@ -27,6 +27,8 @@ function ApplyButton({ role, fullWidth = false }) {
   );
 }
 
+export const ROLE_NO_DESCRIPTION_MESSAGE = 'For further information about this position, please contact our recruitment team.';
+
 export function CareersBoard({ roles: rolesInput }) {
   const allRoles = useMemo(() => (rolesInput || []).filter((r) => r.active !== false), [rolesInput]);
   const depts = useMemo(() => ['All', ...Array.from(new Set(allRoles.map((r) => r.dept).filter(Boolean)))], [allRoles]);
@@ -281,8 +283,13 @@ export function CareersBoard({ roles: rolesInput }) {
                 <span>{viewRole.loc} (On-site)</span>
               </span>
             </div>
-            {viewRole.desc && (
-              <p className="mb-5 font-sans text-[15px] leading-relaxed text-charcoal/90">{viewRole.desc}</p>
+            {viewRole.desc ? (
+              <p className="mb-5 whitespace-pre-line font-sans text-[15px] leading-relaxed text-charcoal/90">{viewRole.desc}</p>
+            ) : (
+              // Approved neutral wording, shown only while a role has no description.
+              <p className="mb-5 font-sans text-[15px] leading-relaxed text-charcoal/80" data-testid="role-no-description">
+                {ROLE_NO_DESCRIPTION_MESSAGE}
+              </p>
             )}
             <div className="mb-5 rounded-xl border border-[var(--border-subtle)] bg-sky-tint/60 px-4 py-3 font-sans text-xs leading-relaxed text-charcoal/80">
               Location note: This role is based on-site at our Bengaluru campus to collaborate closely with faculty and production teams.

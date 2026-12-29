@@ -61,7 +61,7 @@ export function NewsletterArchiveClient({ archive = [], special = [] }) {
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {g.issues.map((issue) => (
-                <IssueRow key={issue.label} label={issue.label} title={issue.title} url={issue.url} cover={issue.cover} />
+                <IssueRow key={issue.label} label={issue.label} title={issue.title} url={issue.url} pdfUrl={issue.pdfUrl} cover={issue.cover} />
               ))}
             </div>
           </div>
@@ -81,7 +81,7 @@ export function NewsletterArchiveClient({ archive = [], special = [] }) {
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {special.map((issue) => (
-                <IssueRow key={issue.label} label={issue.label} title={issue.title} url={issue.url} special />
+                <IssueRow key={issue.label} label={issue.label} title={issue.title} url={issue.url} pdfUrl={issue.pdfUrl} special />
               ))}
             </div>
           </div>
