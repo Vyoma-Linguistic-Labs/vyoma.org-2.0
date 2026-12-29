@@ -23,14 +23,14 @@ export default async function WhatSanskritPage() {
       <PageHero
         eyebrow="Media"
         eyebrowSize="text-[16px]"
-        title="What Sanskrit ???"
+        title="What Sanskrit?"
         body={[
           'Illustrative representation of Knowledge repository in Sanskrit',
           'A few of the Vyoma courses & videos which introduce some of the topics from the above knowledge repository are listed below:',
         ]}
       />
 
-      <section className="bg-white px-8 py-12">
+      <section className="bg-white px-4 py-8 sm:px-8 sm:py-12">
         <div className="mx-auto max-w-[1100px]">
           <WhatSanskritTabs categories={categories} rows={rows} />
         </div>

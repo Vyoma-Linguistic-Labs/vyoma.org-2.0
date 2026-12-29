@@ -80,6 +80,9 @@ const nextConfig = {
       { source: '/credibility/audit-reports', destination: '/credibility', permanent: false },
       { source: '/media/blog', destination: '/blog', permanent: true },
       { source: '/media/blog/:path*', destination: '/blog/:path*', permanent: true },
+      { source: '/where-iks', destination: '/media/where-iks', permanent: true },
+      { source: '/what-sanskrit', destination: '/media/what-sanskrit', permanent: true },
+      { source: '/where-sanskrit', destination: '/media/resources', permanent: true },
     ];
   },
 };

@@ -27,7 +27,7 @@ export default async function WhereIksPage() {
         body="O-MANTRI: a curated directory of resources for Indian Knowledge Systems, organised into Universal, Domain Specific, and Auxiliary Tools series."
       />
 
-      <section className="bg-white px-8 py-12">
+      <section className="bg-white px-4 py-8 sm:px-8 sm:py-12">
         <div className="mx-auto max-w-[1100px]">
           <WhereIksExplorer series={series} categories={categories} rows={rows} />
         </div>
