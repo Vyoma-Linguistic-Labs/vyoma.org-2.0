@@ -290,12 +290,19 @@ export async function authedFetchWithMeta(path, accessToken, options = {}) {
 // (JSON) are raised exactly like authedFetch errors, so callers can show
 // the server's own message and code (e.g. EXPORT_TOO_LARGE). The access
 // token is sent only in the Authorization header -- never in a URL -- so
-// downloads never place it in browser history or server logs.
-export async function authedFetchBlob(path, accessToken) {
+// downloads never place it in browser history or server logs. `options`
+// is optional (GET when omitted); a JSON `body` is sent for generated
+// documents whose source is the caller's unsaved content (legal PDF export).
+export async function authedFetchBlob(path, accessToken, options = {}) {
   const API_BASE = getApiBase();
   const res = await safeFetch(`${API_BASE}${path}`, {
+    ...(options.method ? { method: options.method } : {}),
     credentials: 'include',
-    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    headers: {
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    ...(options.body ? { body: JSON.stringify(options.body) } : {}),
   });
   if (res.status === 401) {
     const err = new Error('Unauthenticated');

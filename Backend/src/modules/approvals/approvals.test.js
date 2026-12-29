@@ -53,10 +53,13 @@ const SETTINGS = {
   financeContactEmail: 'finance@example.test',
   maintenanceMode: false,
 };
+
+const LEGAL_FILLER = 'Legal text long enough to satisfy the minimum legal page length rule enforced on draft save, publish and restore for the Privacy Policy and Terms and Conditions pages. Legal text long enough to satisfy the minimum legal page length rule enforced on draft save, publish and restore for the Privacy Policy and Terms and Conditions pages.';
 const PAGES = {
   'pages/donate': { BANK_TRANSFER: { heading: 'Direct bank transfer', foreignNote: 'Old note' }, HERO: { title: 'Give' }, SEO: { title: 'Donate' } },
-  'pages/privacy': { TITLE: 'Privacy Policy', BODY: '<p>v1</p>', EFFECTIVE_DATE: '2025-01-01', SEO: { title: 'Privacy' } },
-  'pages/terms': { TITLE: 'Terms', BODY: '<p>t1</p>', EFFECTIVE_DATE: '2025-01-01', SEO: { title: 'Terms' } },
+  // Legal bodies must have at least 200 characters of text (legalContent.js).
+  'pages/privacy': { TITLE: 'Privacy Policy', BODY: `<p>v1 ${LEGAL_FILLER}</p>`, EFFECTIVE_DATE: '2025-01-01', SEO: { title: 'Privacy' } },
+  'pages/terms': { TITLE: 'Terms', BODY: `<p>t1 ${LEGAL_FILLER}</p>`, EFFECTIVE_DATE: '2025-01-01', SEO: { title: 'Terms' } },
   'pages/join-us': { VOLUNTEER_APPLY_URL: null, CAREER_ROLES: ['role-1'], CSR_PROJECTS: ['csr'], SEO: {} },
 };
 
@@ -175,13 +178,13 @@ test('unauthorised targets, roles and manipulated fields are refused', async () 
   const cases = [
     ['finance', 'marketing.contact-inbox-email', 'x@example.test', 403],
     ['hr', 'finance.donation-bank-details', { indiaBankName: 'x' }, 403],
-    ['marketing', 'hr.privacy-policy', { BODY: '<p>x</p>' }, 403],
+    ['marketing', 'hr.privacy-policy', { BODY: `<p>x ${LEGAL_FILLER}</p>` }, 403],
     ['finance', 'unknown.target', 'x', 403],
     ['finance', '__proto__', 'x', 403],
     ['financeSettingsOnly', 'finance.bank-transfer-section', { BANK_TRANSFER: { heading: 'x' } }, 403],
-    ['hrNoChangeRequest', 'hr.privacy-policy', { BODY: '<p>x</p>' }, 403],
-    ['hrWithStar', 'hr.privacy-policy', { BODY: '<p>x</p>' }, 403],
-    ['blog', 'hr.privacy-policy', { BODY: '<p>x</p>' }, 403],
+    ['hrNoChangeRequest', 'hr.privacy-policy', { BODY: `<p>x ${LEGAL_FILLER}</p>` }, 403],
+    ['hrWithStar', 'hr.privacy-policy', { BODY: `<p>x ${LEGAL_FILLER}</p>` }, 403],
+    ['blog', 'hr.privacy-policy', { BODY: `<p>x ${LEGAL_FILLER}</p>` }, 403],
     ['admin', 'finance.finance-contact-email', 'x@example.test', 403],
     ['super', 'finance.finance-contact-email', 'x@example.test', 403],
   ];
@@ -232,7 +235,7 @@ test('departments see only their department\'s requests for targets their permis
   const bank = await newRequest('finance', 'finance.donation-bank-details', { indiaBankName: 'X' });
   const section = await newRequest('finance', 'finance.bank-transfer-section', { BANK_TRANSFER: { heading: 'New heading' } });
   const inbox = await legacyInboxRequest('marketing', SECRET_EMAIL);
-  const legal = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v2</p>' });
+  const legal = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>v2 ${LEGAL_FILLER}</p>` });
   const ids = (res) => res.body.data.map((r) => r._id).sort();
   assert.deepEqual(ids(await call('finance2', 'GET', '/admin/approval-requests')), [bank._id, section._id].sort(), 'department colleagues see department requests');
   assert.deepEqual(ids(await call('financeSettingsOnly', 'GET', '/admin/approval-requests')), [bank._id], 'scope follows permissions');
@@ -364,7 +367,7 @@ test('an existing retired request can be cancelled by its requester', async () =
 test('only the contact inbox target is retired; every other target still accepts requests', async () => {
   assert.deepEqual(Object.entries(APPROVAL_TARGETS).filter(([, t]) => t.retired).map(([k]) => k), ['marketing.contact-inbox-email']);
   assert.equal((await create('finance', 'finance.finance-contact-email', 'active@example.test')).status, 201);
-  assert.equal((await create('hr', 'hr.privacy-policy', { BODY: '<p>active</p>' })).status, 201);
+  assert.equal((await create('hr', 'hr.privacy-policy', { BODY: `<p>active ${LEGAL_FILLER}</p>` })).status, 201);
 });
 
 test('rejection changes nothing; self-approval and invalid transitions are refused; final records never change', async () => {
@@ -441,7 +444,7 @@ test('simultaneous approval and rejection: exactly one decision wins (repeated)'
 test('duplicate or replayed approvals apply the change exactly once (repeated, including CMS revisions)', async () => {
   for (let round = 0; round < 8; round += 1) {
     await reset();
-    const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>round ${round}</p>` });
+    const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>round ${round} ${LEGAL_FILLER}</p>` });
     const results = await Promise.all([approve('super', r._id, r.proposalFingerprint), approve('super2', r._id, r.proposalFingerprint)]);
     assert.deepEqual(results.map((x) => x.status).sort(), [200, 409], `round ${round}`);
     assert.equal(await ContentRevisionModel.countDocuments({ contentType: 'pages/privacy' }), 2, `round ${round}: one revision added`);
@@ -465,7 +468,7 @@ test('a cancelled request can never be approved afterwards; only the requester o
 });
 
 test('an application failure changes nothing and returns the request to pending for a retry (CMS and settings)', async (t) => {
-  const legal = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v2</p>', EFFECTIVE_DATE: '2027-01-01' });
+  const legal = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>v2 ${LEGAL_FILLER}</p>`, EFFECTIVE_DATE: '2027-01-01' });
   const beforePage = await page('pages/privacy');
   const revisionsBefore = await ContentRevisionModel.countDocuments({ contentType: 'pages/privacy' });
   const failing = t.mock.method(ContentRevisionModel, 'create', async () => { throw new Error('simulated revision failure'); });
@@ -514,7 +517,7 @@ test('an application failure changes nothing and returns the request to pending 
 
 test('legal approval publishes only the reviewed legal sections, never unrelated pending changes', async () => {
   await call('admin', 'PUT', '/admin/content', { type: 'pages/privacy', data: { ...PAGES['pages/privacy'], SEO: { title: 'pending admin SEO' } } });
-  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: '<p>v2 <script>alert(1)</script></p>', EFFECTIVE_DATE: '2027-01-01' });
+  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>v2 <script>alert(1)</script> ${LEGAL_FILLER}</p>`, EFFECTIVE_DATE: '2027-01-01' });
   assert.ok(!r.proposedValue.BODY.includes('<script>'), 'legal body sanitised at submission');
   assert.equal((await approve('super', r._id, r.proposalFingerprint)).status, 200);
   const doc = await page('pages/privacy');
@@ -623,7 +626,79 @@ test('audit entries record actor, request, target and outcome for every step, ne
 test('existing core administrator direct edits are unchanged', async () => {
   assert.equal((await call('admin', 'PUT', '/admin/settings', { donationBankDetails: { indiaBankName: 'Admin Bank' }, contactInboxEmail: 'a@example.test' })).status, 200);
   const loaded = (await call('admin', 'GET', '/admin/content?type=pages/privacy')).body.data;
-  assert.equal((await call('admin', 'PUT', '/admin/content', { type: 'pages/privacy', data: { ...loaded.data, BODY: '<p>admin</p>' } })).status, 200);
+  const adminBody = `<p>admin ${LEGAL_FILLER}</p>`;
+  assert.equal((await call('admin', 'PUT', '/admin/content', { type: 'pages/privacy', data: { ...loaded.data, BODY: adminBody } })).status, 200);
   assert.equal((await call('admin', 'POST', '/admin/content/publish', { type: 'pages/privacy' })).status, 200);
-  assert.equal((await page('pages/privacy')).data.BODY, '<p>admin</p>');
+  assert.equal((await page('pages/privacy')).data.BODY, adminBody);
+});
+
+// --- Privacy/Terms content rules (shared with direct CMS edits) ----------------------------------
+
+async function legacyLegalRequest(value) {
+  const targetKey = 'hr.privacy-policy';
+  const baseVersion = targetVersion(targetKey, (await readTargetState(targetKey)).current);
+  const doc = await ChangeRequestModel.create({
+    targetKey,
+    department: 'hr',
+    requestedBy: USERS.hr.id,
+    requestedByEmail: USERS.hr.email,
+    proposedValue: value,
+    baseVersion,
+    proposalFingerprint: proposalFingerprint({ targetKey, proposedValue: value, baseVersion }),
+    status: 'pending',
+    activeTargetKey: activeTargetKeyFor(targetKey),
+  });
+  return JSON.parse(JSON.stringify(doc.toObject()));
+}
+
+test('HR legal proposals follow the same Privacy/Terms rules as direct CMS edits', async () => {
+  const before = await page('pages/privacy');
+  for (const [targetKey, value] of [
+    ['hr.privacy-policy', { BODY: '' }],
+    ['hr.privacy-policy', { BODY: '<p> </p><p>&nbsp;</p>' }],
+    ['hr.privacy-policy', { BODY: '<p>Too short to be a policy.</p>' }],
+    ['hr.privacy-policy', { BODY: `<script>${'alert(1);'.repeat(60)}</script>` }],
+    ['hr.privacy-policy', { BODY: `<img src="x" onerror="alert(1)"><style>${'x'.repeat(300)}</style>` }],
+    ['hr.privacy-policy', { TITLE: '   ' }],
+    ['hr.privacy-policy', { EFFECTIVE_DATE: 'x'.repeat(61) }],
+    ['hr.terms-and-conditions', { BODY: '<p></p>', TITLE: 'Terms' }],
+  ]) {
+    const res = await create('hr', targetKey, value);
+    assert.equal(res.status, 422, `${targetKey} ${JSON.stringify(value).slice(0, 60)}`);
+    assert.equal(res.body.code, 'VALIDATION_ERROR');
+  }
+  assert.equal(await ChangeRequestModel.countDocuments({}), 0, 'no request is created for invalid legal content');
+  assert.deepEqual((await page('pages/privacy')).data, before.data);
+
+  const ok = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p onclick="x()">Updated ${LEGAL_FILLER}</p><script>alert(1)</script>` });
+  assert.equal(ok.proposedValue.BODY, `<p>Updated ${LEGAL_FILLER}</p>`, 'a valid proposal is stored sanitized');
+});
+
+test('a pending legal request stored before these rules (blank body) cannot be approved; nothing is published', async () => {
+  const before = await page('pages/privacy');
+  const legacy = await legacyLegalRequest({ BODY: '<p></p>' });
+  const res = await approve('super', legacy._id, legacy.proposalFingerprint);
+  assert.equal(res.status, 409);
+  assert.equal(res.body.code, 'APPROVAL_STALE');
+  assert.deepEqual((await page('pages/privacy')).data, before.data, 'published policy unchanged');
+  const settled = await requestDoc(legacy._id);
+  assert.equal(settled.status, 'stale');
+  assert.equal(settled.staleReason, 'proposal-invalid');
+  assert.equal(await ContentRevisionModel.countDocuments({ contentType: 'pages/privacy' }), 1, 'no revision written');
+  assert.ok(await AuditLogModel.exists({ action: 'approval.stale', 'details.reason': 'proposal-invalid' }), 'the refusal is audited');
+});
+
+test('approval never publishes a legal page that would be invalid as a whole (merged with the published page)', async () => {
+  // A legacy published page without a title: a valid BODY proposal alone must
+  // not publish it, because the resulting page would have no title.
+  await mongoose.connection.collection('contents').updateOne({ type: 'pages/privacy' }, { $unset: { 'data.TITLE': '' } });
+  const before = await page('pages/privacy');
+  const r = await newRequest('hr', 'hr.privacy-policy', { BODY: `<p>New ${LEGAL_FILLER}</p>` });
+  const res = await approve('super', r._id, r.proposalFingerprint);
+  assert.equal(res.status, 422);
+  assert.equal(res.body.code, 'VALIDATION_ERROR');
+  assert.deepEqual((await page('pages/privacy')).data, before.data, 'nothing written');
+  assert.equal((await requestDoc(r._id)).status, 'stale');
+  assert.equal(await ContentRevisionModel.countDocuments({ contentType: 'pages/privacy' }), 1, 'no revision written');
+  assert.equal((await call(null, 'GET', '/public/pages/privacy')).body.data.BODY, before.data.BODY, 'public page unchanged');
 });

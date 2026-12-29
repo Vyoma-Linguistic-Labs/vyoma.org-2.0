@@ -331,6 +331,13 @@ export async function approveChangeRequest({ reviewer, id, fingerprint, req }) {
     throw new ApiError(503, 'APPROVAL_APPLY_UNRESOLVED', 'The result of this approval could not be confirmed. It will be settled automatically; do not approve again.');
   }
 
+  if (outcome === 'invalid') {
+    // Privacy/Terms only: the approved sections would produce a blank or
+    // invalid legal page. Nothing was written; the request is closed.
+    const stale = await finishAttempt(claimed, 'stale', { staleReason: 'proposal-invalid' });
+    await audit(actor, 'approval.stale', stale || claimed, { requestId: String(claimed._id), reason: 'proposal-invalid' }, req);
+    throw new ApiError(422, 'VALIDATION_ERROR', 'The resulting legal page would be blank or invalid, so it was not published. A new request is required.');
+  }
   if (outcome === 'stale') {
     const stale = await finishAttempt(claimed, 'stale', { staleReason: 'target-changed' });
     await audit(actor, 'approval.stale', stale || claimed, { requestId: String(claimed._id), reason: 'target-changed' }, req);
