@@ -151,21 +151,6 @@ export function Header() {
                 ↗
               </span>
             </a>
-            <span aria-hidden="true" className="h-3 w-px bg-white/20" />
-            <a
-              href="https://vyomausa.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium text-white/85 transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-white/12 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-accent"
-            >
-              <span>Vyoma USA</span>
-              <span
-                aria-hidden="true"
-                className="text-[10px] text-sky-accent/90 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
-              >
-                ↗
-              </span>
-            </a>
           </div>
         </div>
       </div>

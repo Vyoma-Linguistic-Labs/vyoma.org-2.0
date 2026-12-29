@@ -57,7 +57,7 @@ export function DanamojoWidget({ productIds = '', qrCode = 'YES', layout = 'LIST
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-[1000px]">
+    <div className="mx-auto w-full max-w-[1000px] overflow-x-auto rounded-2xl border border-vyoma-blue/12 bg-white p-3 pb-12 shadow-card sm:p-5">
       <div id="dmScriptContainer" style={{ display: 'none' }}>
         <a href="#">Donate Now</a>
       </div>

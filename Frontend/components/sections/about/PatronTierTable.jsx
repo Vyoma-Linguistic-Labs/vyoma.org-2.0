@@ -143,7 +143,42 @@ export function PatronTierTable({ categories }) {
           </div>
         </div>
 
-        <div className="overflow-x-auto bg-white">
+        {/* Mobile stacked patron cards */}
+        <div className="divide-y divide-[var(--border-subtle)]/70 bg-white md:hidden">
+          {pageRows.length ? (
+            pageRows.map((r, i) => (
+              <div key={`${r.name}-mobile-${i}`} className="flex items-start gap-3 px-4 py-3.5 odd:bg-white even:bg-sky-tint/35">
+                <span className="mt-0.5 shrink-0 rounded-md bg-sky-tint px-2 py-0.5 font-sans text-[11px] font-bold text-teal tabular-nums">
+                  {String(startOffset + i + 1).padStart(2, '0')}
+                </span>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <p className="break-words font-sans text-[15px] font-semibold leading-snug text-vyoma-blue-deep">
+                    {r.name}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5 font-sans">
+                    {r.place && r.place !== 'NOT AVAILABLE' && (
+                      <span className="inline-flex items-center rounded-full border border-vyoma-blue/12 bg-white px-2.5 py-0.5 text-xs font-medium text-charcoal">
+                        {r.place}
+                      </span>
+                    )}
+                    {hasProductColumn && r.product && (
+                      <span className="inline-flex items-center rounded-full border border-amber-gold/30 bg-amber-gold/10 px-2.5 py-0.5 text-xs font-medium text-charcoal">
+                        {r.product}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="px-5 py-10 text-center font-sans text-[15px] text-charcoal/60">
+              {search ? 'No matching patrons found for this search.' : 'No entries yet.'}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop honour directory table */}
+        <div className="hidden overflow-x-auto bg-white md:block">
           <table className="w-full border-collapse font-sans">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] bg-sky-tint/60">

@@ -27,7 +27,7 @@ export function MetricCard({ value, label, accent = 'blue' }) {
             const duration = 1200;
             const start = performance.now();
             const step = (now) => {
-              const p = Math.min((now - start) / duration, 1);
+              const p = Math.max(0, Math.min((now - start) / duration, 1));
               const eased = 1 - Math.pow(1 - p, 3);
               const current = Math.round(target * eased);
               setDisplay(prefix + current.toLocaleString() + suffix);

@@ -36,20 +36,22 @@ export default async function RoadmapPage() {
         ]}
       />
 
-      <section className="mx-auto max-w-[800px] bg-white px-8 py-12 text-center">
-        <h2 className="mb-4 font-sans text-h2 font-bold text-vyoma-blue">Where we&apos;re headed</h2>
-        <p className="font-sans text-[17px] leading-normal text-charcoal">
-          Vyoma&apos;s future is built on seven Schools, spanning {SCHOOLS_TEXT}. Together they form the foundation
-          of a full virtual university. See what each School covers on our{' '}
-          <Link href="/our-work" className="font-bold text-vyoma-blue">
-            Our Work
-          </Link>{' '}
-          page.
-        </p>
+      <section className="border-b border-[var(--border-subtle)] bg-white px-4 py-5 sm:px-8 sm:py-6">
+        <div className="mx-auto max-w-[920px] rounded-xl border border-vyoma-blue/15 border-l-4 border-l-amber-gold bg-sky-tint/55 px-5 py-3.5 text-left">
+          <h2 className="mb-1 font-display text-lg font-semibold text-vyoma-blue-deep">Where we&apos;re headed</h2>
+          <p className="m-0 font-sans text-sm leading-relaxed text-charcoal/85 sm:text-[15px]">
+            Vyoma&apos;s future is built on seven Schools, spanning {SCHOOLS_TEXT}. Together they form the foundation
+            of a full virtual university. See what each School covers on our{' '}
+            <Link href="/our-work" className="font-bold text-vyoma-blue">
+              Our Work
+            </Link>{' '}
+            page.
+          </p>
+        </div>
       </section>
 
-      <section className="bg-sky-mist px-8 py-12">
-        <h2 className="mb-9 text-center font-sans text-h2 font-bold text-vyoma-blue">The phased journey</h2>
+      <section className="bg-sky-mist px-4 py-8 sm:px-8">
+        <h2 className="mb-6 text-center font-sans text-h2 font-bold text-vyoma-blue">The phased journey</h2>
         <div className="mx-auto grid max-w-[1100px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {PHASES.map((p) => (
             <div key={p.phase} className="rounded-md border border-[var(--border-subtle)] border-t-[3px] border-t-amber-gold bg-white p-6">
@@ -61,8 +63,8 @@ export default async function RoadmapPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[700px] bg-white px-8 py-12 text-center">
-        <h2 className="mb-4 font-sans text-h2 font-bold text-vyoma-blue">The bigger picture</h2>
+      <section className="mx-auto max-w-[720px] bg-white px-6 py-7 text-center sm:py-8">
+        <h2 className="mb-2.5 font-sans text-h2 font-bold text-vyoma-blue">The bigger picture</h2>
         <p className="font-sans text-[17px] leading-normal text-charcoal">
           Every course, tool, and partnership we build today is a step towards one goal: a world-class virtual
           university keeping Sanskrit and Indian Knowledge Systems alive for generations to come.

@@ -121,41 +121,41 @@ export default async function SearchPage({ searchParams }) {
     <div className="font-sans">
       {/* UI-07A: brought in line with the approved Sky Mist/Vyoma
           Blue/Charcoal combination (was solid Vyoma Blue with white text). */}
-      <section className="bg-sky-mist px-8 py-12 text-center">
-        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/80 px-3.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+      <section className="border-b border-[var(--border-subtle)] bg-sky-mist px-4 py-5 text-center sm:px-8 sm:py-6">
+        <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/80 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-vyoma-blue" />
           <span>Smart Site Search</span>
         </div>
-        <h1 className="mx-auto mb-2 font-sans text-h1 font-bold text-vyoma-blue">Search</h1>
+        <h1 className="mx-auto mb-1.5 font-sans text-2xl font-bold text-vyoma-blue sm:text-[28px]">Search</h1>
         {!isEmptyQuery && (
-          <p className="mx-auto max-w-[620px] font-sans text-lg text-charcoal">
+          <p className="mx-auto max-w-[620px] font-sans text-sm text-charcoal sm:text-base">
             {result.total > 0 ? `${result.total} result${result.total === 1 ? '' : 's'} for ` : 'No results for '}
             &ldquo;{result.query}&rdquo;
           </p>
         )}
-        <form action="/search" method="GET" className="mx-auto mt-5 flex max-w-[540px] gap-2">
+        <form action="/search" method="GET" className="mx-auto mt-3.5 flex max-w-[540px] gap-2">
           <input
             type="search"
             name="q"
             defaultValue={rawQuery}
             aria-label="Search Vyoma.org"
             placeholder="Search courses, donations, 80G, reports, leadership…"
-            className="flex-1 rounded-xl border border-vyoma-blue/25 bg-white px-4 py-2.5 font-sans text-sm text-charcoal shadow-xs outline-none focus:border-vyoma-blue"
+            className="flex-1 rounded-xl border border-vyoma-blue/25 bg-white px-4 py-2 font-sans text-sm text-charcoal shadow-xs outline-none focus:border-vyoma-blue"
           />
           <button
             type="submit"
-            className="cursor-pointer rounded-xl bg-vyoma-blue px-5 py-2.5 font-sans text-sm font-semibold text-white shadow-sm transition-colors hover:bg-vyoma-blue-deep"
+            className="cursor-pointer rounded-xl bg-vyoma-blue px-5 py-2 font-sans text-sm font-semibold text-white shadow-sm transition-colors hover:bg-vyoma-blue-deep"
           >
             Search
           </button>
         </form>
-        <div className="mx-auto mt-3.5 flex max-w-[640px] flex-wrap items-center justify-center gap-2">
+        <div className="mx-auto mt-2.5 flex max-w-[640px] flex-wrap items-center justify-center gap-1.5">
           {['Donate', 'Free Courses', '80G & FCRA', 'Annual Reports', 'Leadership', 'Volunteer', 'FAQ'].map((topic) => (
             <Link
               key={topic}
               href={pageHref(topic, 1)}
               prefetch={false}
-              className="rounded-full border border-vyoma-blue/15 bg-white/85 px-3 py-1 font-sans text-xs font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-white"
+              className="rounded-full border border-vyoma-blue/15 bg-white/85 px-2.5 py-0.5 font-sans text-xs font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-white"
             >
               {topic}
             </Link>
@@ -163,7 +163,7 @@ export default async function SearchPage({ searchParams }) {
         </div>
       </section>
 
-      <section className="bg-white px-8 py-12">
+      <section className="bg-white px-4 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto max-w-[760px]">
           {result.correctedFrom && result.correctedTo && (
             <div role="status" className="mb-5 rounded-xl border border-vyoma-blue/25 bg-sky-tint px-4 py-3 font-sans text-sm text-vyoma-blue-deep">

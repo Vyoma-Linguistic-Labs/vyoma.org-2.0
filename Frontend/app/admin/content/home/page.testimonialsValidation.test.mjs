@@ -27,7 +27,16 @@ test('validateHomeContent calls validateHomeTestimonialsContent with (data, base
   assert.match(source, /if \(testimonialsError\) return testimonialsError;/);
 });
 
-test('both Save Draft and Publish pass the already-published doc.data as the baseline, never the in-progress draftValue', () => {
-  assert.match(source, /const handleSaveDraft = \(\) => \{\s*const validationError = validateHomeContent\(draftValue, doc\?\.data \?\? null\);/);
-  assert.match(source, /const handlePublish = \(\) => \{\s*const validationError = validateHomeContent\(draftValue, doc\?\.data \?\? null\);/);
+// The Home editor now uses the shared ContentEditorShell / useContentEditor,
+// which runs `validate` on both Save Draft and Publish with the documented
+// per-operation baselines (never the in-progress draftValue itself); that
+// behaviour is executed in lib/useContentEditor.test.mjs.
+test('Save Draft and Publish both run validateHomeContent through the shared editor', () => {
+  assert.match(source, /import \{ ContentEditorShell \} from '@\/components\/admin\/cms\/ContentEditorShell';/);
+  assert.match(source, /<ContentEditorShell pageLabel="Home" type=\{TYPE\} sections=\{SECTIONS\} validate=\{validateHomeContent\} \/>/);
+});
+
+test('the Home editor no longer has its own publish path that skips saving the on-screen edits', () => {
+  assert.doesNotMatch(source, /\/admin\/content\/publish/);
+  assert.doesNotMatch(source, /const handlePublish/);
 });

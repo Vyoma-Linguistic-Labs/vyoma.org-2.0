@@ -41,7 +41,7 @@ export default async function CredibilityPage() {
         body="Vyoma opens its record to the people who fund and partner with it, our reports, registrations, and recognition, all in one place. Look as closely as you like; that's the point."
       />
 
-      <section className="bg-white px-6 py-12 sm:px-8">
+      <section className="bg-white px-6 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto grid max-w-[1240px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {CREDIBILITY_SECTIONS.map((s) => (
             <div

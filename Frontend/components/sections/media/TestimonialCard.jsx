@@ -118,7 +118,7 @@ export function TestimonialCard({ item, featured = false }) {
           {/* QA Bug 19 Stage 5C: an optional genuine written quote,
               only when the CMS actually has one for this video testimonial
               -- never fabricated, never required. */}
-          {item.quote && <p className="mt-2 font-sans text-sm italic text-charcoal">{item.quote}</p>}
+          {item.quote && <p className="mt-2 whitespace-pre-line font-sans text-sm italic text-charcoal">{item.quote}</p>}
           <ChildConsentNotice item={item} className="mt-3" />
         </div>
       </div>
@@ -177,7 +177,7 @@ export function TestimonialCard({ item, featured = false }) {
           <div className="p-5">
             {item.name && <div className="font-sans text-base font-bold text-vyoma-blue">{item.name}</div>}
             {item.role && <div className="mt-1 font-sans text-sm text-charcoal">{item.role}</div>}
-            {item.quote && <p className="mt-2 font-sans text-sm italic text-charcoal">{item.quote}</p>}
+            {item.quote && <p className="mt-2 whitespace-pre-line font-sans text-sm italic text-charcoal">{item.quote}</p>}
             <ChildConsentNotice item={item} className={hasInfo ? 'mt-3' : ''} />
           </div>
         )}
@@ -210,7 +210,7 @@ export function TestimonialCard({ item, featured = false }) {
           </span>
         )}
       </div>
-      <p className={`mt-2 font-sans italic text-charcoal flex-1 ${featured ? 'text-[17px] leading-[1.68]' : 'text-[15px] leading-[1.65]'}`}>
+      <p className={`mt-2 whitespace-pre-line font-sans italic text-charcoal flex-1 ${featured ? 'text-[17px] leading-[1.68]' : 'text-[15px] leading-[1.65]'}`}>
         {item.quote}
       </p>
       <div className="mt-5 flex items-center gap-3 border-t border-[var(--border-subtle)] pt-4">

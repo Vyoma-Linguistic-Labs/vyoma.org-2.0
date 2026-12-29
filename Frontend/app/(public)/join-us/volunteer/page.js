@@ -33,80 +33,89 @@ export default async function VolunteerPage() {
         eyebrowSize="text-[14px]"
         title="Volunteer"
         body="Begin your seva journey. Vyoma’s mission thrives on generous minds contributing time and craft — no prior Sanskrit needed."
-        maxWidth="max-w-[720px]"
+        maxWidth="max-w-[660px]"
       >
-        <div className="mx-auto mt-4 grid max-w-[920px] grid-cols-2 gap-2.5 text-left lg:grid-cols-4">
+        <div className="mx-auto mt-2.5 grid max-w-[580px] grid-cols-2 gap-1.5 text-left sm:grid-cols-4">
           <a
             href="#volunteer-areas"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Streams</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Seva Areas</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Streams</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Seva Areas</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {VOLUNTEER_CATEGORIES.length}
             </div>
           </a>
 
           <a
             href="#volunteer-areas"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Opportunities</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Ways to Help</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Opportunities</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Ways to Help</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {totalWays}
             </div>
           </a>
 
           <a
             href="#featured-volunteers"
-            className="group flex items-center justify-between gap-2 rounded-xl border border-white/85 bg-white/80 px-3.5 py-2.5 shadow-sm backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
+            className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">Stories</div>
-              <div className="font-sans text-xs font-semibold text-charcoal/80">Spotlights</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Stories</div>
+              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Spotlights</div>
             </div>
-            <div className="font-display text-2xl font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
+            <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {VOLUNTEER_FEATURED.length}
             </div>
           </a>
 
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3.5 py-2.5 shadow-sm backdrop-blur-md">
+          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Format</div>
-              <div className="font-sans text-xs font-semibold text-vyoma-blue-deep">Remote · Office</div>
+              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Format</div>
+              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep">Remote · Office</div>
             </div>
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-amber-gold" />
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
           </div>
         </div>
       </PageHero>
 
-      <section className="bg-sky-mist px-4 py-8 sm:px-8">
-        <div className="mx-auto max-w-[920px] rounded-2xl border border-vyoma-blue/15 bg-white/90 px-5 py-6 text-center shadow-card sm:px-8">
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-            <span>Seva Call</span>
+      <section className="border-b border-[var(--border-subtle)] bg-sky-tint/60 px-4 py-3 sm:px-8">
+        <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 rounded-xl border border-vyoma-blue/15 border-l-4 border-l-amber-gold bg-white px-4 py-2.5 shadow-xs sm:px-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <span>Seva Call</span>
+            </span>
+            <p className="m-0 font-sans text-sm font-semibold leading-snug text-vyoma-blue-deep sm:text-[15px]">
+              To reach our vision, we need dedicated volunteers who can join hands with us and make a lasting difference in others&apos; lives.
+            </p>
           </div>
-          <p className="font-sans text-base font-semibold leading-relaxed text-vyoma-blue-deep sm:text-xl">
-            To reach our vision, we need dedicated volunteers who can join hands with us and make a lasting difference in others&apos; lives.
-          </p>
+          <a
+            href="#volunteer-areas"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-mist px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue transition-colors hover:bg-vyoma-blue hover:text-white"
+          >
+            <span>Explore roles</span>
+            <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </section>
 
-      <section id="volunteer-areas" style={{ scrollMarginTop: '125px' }} className="bg-white px-4 py-10 sm:px-8 sm:py-12">
+      <section id="volunteer-areas" style={{ scrollMarginTop: '125px' }} className="bg-white px-4 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto max-w-[1100px]">
-          <div className="mb-2 flex justify-center">
+          <div className="mb-1.5 flex justify-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Areas of Seva</span>
             </span>
           </div>
-          <h2 className="mb-2.5 text-center font-sans text-h2 font-bold text-vyoma-blue">Where you can help</h2>
-          <p className="mx-auto mb-8 max-w-[600px] text-center font-sans text-sm leading-relaxed text-charcoal/75 sm:text-base">
+          <h2 className="mb-1.5 text-center font-sans text-h2 font-bold text-vyoma-blue">Where you can help</h2>
+          <p className="mx-auto mb-6 max-w-[600px] text-center font-sans text-sm leading-relaxed text-charcoal/75 sm:text-base">
             Contribute across pedagogy, technology, editorial design, events, or outreach based on your schedule.
           </p>
 

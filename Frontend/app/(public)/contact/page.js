@@ -77,38 +77,27 @@ export default async function ContactPage() {
     <div className="font-sans">
       <PageHero eyebrow="Get in touch" eyebrowSize="text-[16px]" title={HERO.title} body={HERO.body} maxWidth="max-w-[760px]" />
 
-      <section className="relative overflow-hidden bg-sky-tint px-4 py-12 sm:px-8">
+      <section className="relative overflow-hidden bg-sky-tint px-4 py-7 sm:px-8 sm:py-9">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-sky-mist),transparent_65%)]"
         />
-        <div className="relative mx-auto max-w-[1200px]">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                <span>Reach Out</span>
-              </div>
-              <h2 className="font-display text-h2 font-semibold text-vyoma-blue-deep">How can we connect?</h2>
-            </div>
-            {/* The email/phone pill badges that used to sit here duplicated
-                the "Contact details" card below exactly; that card is the
-                single place these channels are shown. */}
-          </div>
-
-          <div className="grid items-start gap-7 lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="flex flex-col gap-6">
-              <div className="rounded-2xl border border-vyoma-blue/15 bg-white p-6 shadow-[0_14px_40px_-14px_rgba(0,51,136,0.16)] sm:p-8">
+        <div className="relative mx-auto max-w-[1160px]">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-7">
+            <div className="flex flex-col gap-5">
+              <div className="relative overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-white p-6 shadow-card sm:p-7">
                 <div
                   aria-hidden="true"
-                  className="mb-4 h-[3px] w-16 rounded-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-85"
                 />
-                <div className="mb-6">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-teal">
+                <div className="mb-5">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                     <span>Send a Message</span>
                   </div>
-                  <h3 className="mt-2 font-display text-2xl font-semibold text-vyoma-blue-deep">Write to our team</h3>
+                  <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep">
+                    Write to our team
+                  </h2>
                   <p className="mt-1 font-sans text-sm text-charcoal/75">
                     Choose a topic below so your message reaches the right coordinator right away.
                   </p>
@@ -116,10 +105,10 @@ export default async function ContactPage() {
                 <ContactPageForm reasons={CONTACT_REASONS} />
               </div>
 
-              <div className="rounded-2xl border border-vyoma-blue/15 bg-white p-4 shadow-[0_12px_34px_-14px_rgba(0,51,136,0.14)] sm:p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-tint text-vyoma-blue">
+              <div className="overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-white shadow-card">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-sky-tint/60 px-5 py-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-vyoma-blue ring-1 ring-vyoma-blue/12 shadow-xs">
                       <MapPinIcon />
                     </span>
                     <div>
@@ -131,18 +120,18 @@ export default async function ContactPage() {
                     href={ADDRESS.mapLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-pill border border-vyoma-blue/20 bg-sky-tint px-3 py-1 font-sans text-xs font-bold text-vyoma-blue-deep transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
+                    className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/20 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue-deep shadow-xs transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
                   >
                     <span>Open in Maps</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 </div>
-                <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)]">
+                <div className="bg-sky-tint/40">
                   <iframe
                     title="Vyoma working office location"
                     src={ADDRESS.mapUrl}
                     width="100%"
-                    height="270"
+                    height="250"
                     className="block border-0"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
@@ -151,7 +140,7 @@ export default async function ContactPage() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5">
               <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-vyoma-blue-deep via-vyoma-blue-darker to-vyoma-blue-deep p-6 text-white shadow-[0_18px_46px_-16px_rgba(0,30,86,0.45)] sm:p-7">
                 <div
                   aria-hidden="true"
@@ -167,9 +156,9 @@ export default async function ContactPage() {
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                     <span>Direct Channels</span>
                   </div>
-                  <h2 className="mt-2.5 font-display text-2xl font-semibold text-white">Contact details</h2>
+                  <h2 className="mt-2 font-display text-2xl font-semibold text-white">Contact details</h2>
 
-                  <div className="mt-5 flex flex-col gap-3.5">
+                  <div className="mt-4 flex flex-col gap-3">
                     {/* QA Bug 4: the public address is the confirmed
                         organisational email, never Settings.contactInboxEmail
                         (the internal form recipient) -- see lib/publicContact.js. */}
@@ -209,15 +198,15 @@ export default async function ContactPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-vyoma-blue/15 bg-white p-6 shadow-[0_12px_34px_-14px_rgba(0,51,136,0.14)] sm:p-7">
+              <div className="relative overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-white p-6 shadow-card sm:p-7">
                 <div
                   aria-hidden="true"
-                  className="mb-4 h-[3px] w-14 rounded-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
+                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-85"
                 />
                 <h3 className="font-display text-xl font-semibold text-vyoma-blue-deep">Offices &amp; Community</h3>
 
-                <div className="mt-4 flex flex-col gap-3.5">
-                  <div className="rounded-xl border border-vyoma-blue/10 bg-sky-tint/70 p-4">
+                <div className="mt-4 flex flex-col gap-3">
+                  <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-teal bg-sky-tint/55 p-4">
                     <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-teal">
                       <MapPinIcon />
                       <span>Registered Office</span>
@@ -227,8 +216,8 @@ export default async function ContactPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-vyoma-blue/10 bg-sky-tint/70 p-4">
-                    <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-teal">
+                  <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-vyoma-blue bg-sky-tint/55 p-4">
+                    <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue">
                       <MapPinIcon />
                       <span>Working Office</span>
                     </div>
@@ -239,7 +228,7 @@ export default async function ContactPage() {
                       href={ADDRESS.mapLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2.5 inline-flex items-center gap-1 font-sans text-xs font-bold text-vyoma-blue hover:underline"
+                      className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue shadow-xs transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
                     >
                       <span>View on Google Maps</span>
                       <span aria-hidden="true">↗</span>
@@ -247,16 +236,16 @@ export default async function ContactPage() {
                   </div>
                 </div>
 
-                <p className="mt-4 rounded-xl border border-vyoma-blue/10 bg-sky-mist/50 px-3.5 py-2.5 font-sans text-xs leading-normal text-charcoal/75">
+                <p className="mt-4 rounded-xl border border-vyoma-blue/10 bg-sky-mist/45 px-3.5 py-2.5 font-sans text-xs leading-normal text-charcoal/75">
                   {REGISTRATION_NOTE}
                 </p>
 
                 {socialLinks.length > 0 && (
-                  <div className="mt-5 border-t border-[var(--border-subtle)] pt-5">
-                    <div className="mb-3 font-sans text-xs font-bold uppercase tracking-wider text-charcoal/65">
+                  <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
+                    <div className="mb-2.5 font-sans text-xs font-bold uppercase tracking-wider text-charcoal/65">
                       Follow us
                     </div>
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="flex flex-wrap gap-2">
                       {socialLinks.map(([slug, url]) => (
                         <a
                           key={slug}
@@ -266,7 +255,7 @@ export default async function ContactPage() {
                           aria-label={`Follow Vyoma on ${slug}`}
                           title={slug}
                           data-analytics-link="social"
-                          className="flex h-10 w-10 items-center justify-center rounded-xl border border-vyoma-blue/15 bg-sky-tint text-vyoma-blue-deep shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue hover:bg-vyoma-blue hover:text-white"
+                          className="flex h-10 w-10 items-center justify-center rounded-xl border border-vyoma-blue/15 bg-sky-tint text-vyoma-blue-deep shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue hover:bg-vyoma-blue hover:text-white"
                         >
                           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                             <path d={SOCIAL_ICON_PATH[slug]} />
@@ -277,7 +266,7 @@ export default async function ContactPage() {
                   </div>
                 )}
 
-                <p className="mt-5 border-t border-[var(--border-subtle)] pt-4 font-sans text-sm leading-normal text-charcoal/85">
+                <p className="mt-4 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm leading-normal text-charcoal/85">
                   {CLOSING_LINE}{' '}
                   <a
                     href="https://sanskritfromhome.org"

@@ -33,12 +33,12 @@ export default async function InternshipPage() {
         maxWidth="max-w-[720px]"
       />
 
-      <section className="bg-white px-4 py-12 sm:px-8">
+      <section className="bg-white px-4 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto max-w-[1100px]">
-          <h2 className="mb-6 font-sans text-h2 font-bold text-vyoma-blue">Why intern at Vyoma?</h2>
+          <h2 className="mb-5 font-sans text-h2 font-bold text-vyoma-blue">Why intern at Vyoma?</h2>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {INTERNSHIP_REASONS.map((r, i) => (
-              <div key={i} className="flex gap-3.5 rounded-md border border-[var(--border-subtle)] border-t-[3px] border-t-amber-gold bg-white px-[22px] py-6">
+              <div key={i} className="flex gap-3.5 rounded-md border border-[var(--border-subtle)] border-t-[3px] border-t-amber-gold bg-white px-[22px] py-5">
                 <p className="m-0 font-sans text-[15px] leading-normal text-charcoal">{r}</p>
               </div>
             ))}
@@ -46,11 +46,11 @@ export default async function InternshipPage() {
         </div>
       </section>
 
-      <section className="bg-sky-mist px-8 py-12">
+      <section className="bg-sky-mist px-4 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto max-w-[1100px]">
-          <h2 className="mb-6 font-sans text-h2 font-bold text-vyoma-blue">Current Internship Opportunities</h2>
+          <h2 className="mb-5 font-sans text-h2 font-bold text-vyoma-blue">Current Internship Opportunities</h2>
           {INTERNSHIP_OPENINGS.length === 0 ? (
-            <div className="rounded-md border border-[var(--border-subtle)] bg-white px-8 py-10 text-center font-sans text-base leading-normal text-charcoal">
+            <div className="rounded-xl border border-vyoma-blue/15 border-l-4 border-l-amber-gold bg-white px-5 py-4 text-left font-sans text-sm leading-relaxed text-charcoal shadow-xs sm:text-[15px]">
               Vyoma welcomes internship applications throughout the year. We encourage interested candidates to
               apply. Our team will review your application based on suitable opportunities.
             </div>

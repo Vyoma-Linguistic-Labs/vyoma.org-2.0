@@ -47,13 +47,14 @@ export function CorpusDonateWidget() {
   const step = (d) => setAmount((a) => Math.max(0, a + d));
 
   return (
-    <div className="w-full max-w-[460px] overflow-hidden rounded-md border border-[var(--border-subtle)] border-t-[3px] border-t-amber-gold bg-white shadow-sm">
-      <div className="relative border-b border-[var(--border-subtle)] bg-sky-mist px-5 py-4">
+    <div className="w-full max-w-[440px] overflow-hidden rounded-2xl border border-vyoma-blue/15 border-t-[3px] border-t-amber-gold bg-white shadow-card">
+      <div className="relative border-b border-[var(--border-subtle)] bg-sky-mist/80 px-5 py-3.5">
         <button
+          type="button"
           onClick={() => setCurOpen((o) => !o)}
-          className="flex w-full items-center gap-2.5 rounded-md border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans text-base font-bold text-vyoma-blue"
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-vyoma-blue/15 bg-white px-3.5 py-2 font-sans text-sm font-bold text-vyoma-blue shadow-xs transition-colors hover:border-vyoma-blue/35"
         >
-          <span className="text-lg">{cur.flag}</span>
+          <span className="text-base">{cur.flag}</span>
           <span className="flex-1 text-left">
             ({cur.sym}) {cur.label}
           </span>
@@ -62,19 +63,20 @@ export function CorpusDonateWidget() {
           </svg>
         </button>
         {curOpen && (
-          <div className="absolute left-5 right-5 top-full z-10 mt-1 max-h-[280px] overflow-y-auto rounded-md border border-[var(--border-subtle)] bg-white shadow-hover">
+          <div className="absolute left-5 right-5 top-full z-10 mt-1 max-h-[260px] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-white shadow-hover">
             {CURRENCIES.map((c) => (
               <button
                 key={c.code}
+                type="button"
                 onClick={() => {
                   setCur(c);
                   setCurOpen(false);
                 }}
-                className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left font-sans text-[15px] font-semibold text-charcoal ${
+                className={`flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left font-sans text-sm font-semibold text-charcoal transition-colors hover:bg-sky-tint ${
                   c.code === cur.code ? 'bg-sky-mist' : 'bg-white'
                 }`}
               >
-                <span className="text-[17px]">{c.flag}</span>
+                <span className="text-base">{c.flag}</span>
                 <span>
                   ({c.sym}) {c.label}
                 </span>
@@ -84,16 +86,17 @@ export function CorpusDonateWidget() {
         )}
       </div>
 
-      <div className="flex">
+      <div className="flex border-b border-[var(--border-subtle)]">
         {[
           ['once', 'Donate Once'],
           ['monthly', 'Donate Monthly'],
         ].map(([key, label]) => (
           <button
             key={key}
+            type="button"
             onClick={() => setMode(key)}
-            className={`flex-1 border-0 border-b-[3px] py-4 font-sans text-lg font-bold ${
-              mode === key ? 'border-b-amber-gold bg-vyoma-blue text-white' : 'border-b-transparent bg-white text-vyoma-blue'
+            className={`flex-1 cursor-pointer border-0 border-b-[3px] py-3 font-sans text-sm font-bold transition-colors sm:text-[15px] ${
+              mode === key ? 'border-b-amber-gold bg-vyoma-blue text-white' : 'border-b-transparent bg-white text-vyoma-blue hover:bg-sky-tint/50'
             }`}
           >
             {label}
@@ -101,28 +104,29 @@ export function CorpusDonateWidget() {
         ))}
       </div>
 
-      <div className="px-5 py-6">
-        <div className="mb-[18px] flex items-center gap-3.5">
-          <div className="flex h-[72px] w-[72px] flex-shrink-0 items-center justify-center rounded-md bg-sky-mist">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--color-vyoma-blue)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <div className="px-5 py-5">
+        <div className="mb-4 flex items-center gap-3.5">
+          <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-sky-mist ring-1 ring-vyoma-blue/10">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--color-vyoma-blue)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22V8M12 8a4 4 0 0 1 4-4 4 4 0 0 1 0 8h-4M12 8A4 4 0 0 0 8 4a4 4 0 0 0 0 8h4" />
             </svg>
           </div>
           <div>
-            <div className="font-sans text-lg font-bold text-vyoma-blue">Corpus Fund</div>
-            <div className="mt-1 font-sans text-sm font-bold text-[#9a6a00]">Tax Benefit: 50% (80G)</div>
+            <div className="font-display text-lg font-semibold text-vyoma-blue-deep">Corpus Fund</div>
+            <div className="mt-0.5 font-sans text-xs font-bold text-[#9a6a00] sm:text-[13px]">Tax Benefit: 50% (80G)</div>
           </div>
         </div>
 
         {amountSupported ? (
           <>
-            <div className="mb-4 grid grid-cols-2 gap-2.5">
+            <div className="mb-3.5 grid grid-cols-2 gap-2.5">
               {PRESETS.map((p) => (
                 <button
                   key={p}
+                  type="button"
                   onClick={() => setAmount(p)}
-                  className={`rounded-md py-3 font-sans text-base font-bold text-vyoma-blue ${
-                    amount === p ? 'border-2 border-vyoma-blue bg-vyoma-blue/[0.08]' : 'border border-[var(--border-subtle)] bg-white'
+                  className={`cursor-pointer rounded-xl py-2.5 font-sans text-[15px] font-bold text-vyoma-blue transition-colors ${
+                    amount === p ? 'border-2 border-vyoma-blue bg-vyoma-blue/[0.08]' : 'border border-[var(--border-subtle)] bg-white hover:border-vyoma-blue/40 hover:bg-sky-tint/40'
                   }`}
                 >
                   {fmt(p)}
@@ -130,41 +134,45 @@ export function CorpusDonateWidget() {
               ))}
             </div>
 
-            <label htmlFor="corpus-amount" className="mb-1.5 block font-sans text-[13px] font-semibold text-charcoal">
+            <label htmlFor="corpus-amount" className="mb-1.5 block font-sans text-xs font-semibold text-charcoal/80">
               Enter an amount
             </label>
-            <div className="mb-[18px] flex items-stretch gap-2">
+            <div className="mb-4 flex items-stretch gap-2">
               <button
+                type="button"
                 onClick={() => step(-500)}
-                className="w-11 rounded-md border border-[var(--border-subtle)] bg-white font-sans text-2xl font-bold text-vyoma-blue"
+                aria-label="Decrease amount by 500"
+                className="w-11 cursor-pointer rounded-xl border border-[var(--border-subtle)] bg-white font-sans text-xl font-bold text-vyoma-blue transition-colors hover:bg-sky-tint"
               >
                 −
               </button>
-              <div className="flex flex-1 items-center rounded-md border border-[var(--border-subtle)] bg-white px-3.5">
-                <span className="font-sans text-xl font-bold text-vyoma-blue">{cur.sym}</span>
+              <div className="flex flex-1 items-center rounded-xl border border-[var(--border-subtle)] bg-white px-3.5 focus-within:border-vyoma-blue">
+                <span className="font-sans text-lg font-bold text-vyoma-blue">{cur.sym}</span>
                 <input
                   id="corpus-amount"
                   type="number"
                   min="0"
                   value={amount}
                   onChange={(e) => setAmount(Math.max(0, parseInt(e.target.value || '0', 10)))}
-                  className="flex-1 border-none bg-transparent px-2 py-3 text-center font-sans text-xl font-bold text-vyoma-blue outline-none"
+                  className="flex-1 border-none bg-transparent px-2 py-2.5 text-center font-sans text-lg font-bold text-vyoma-blue outline-none"
                 />
               </div>
               <button
+                type="button"
                 onClick={() => step(500)}
-                className="w-11 rounded-md border border-[var(--border-subtle)] bg-white font-sans text-2xl font-bold text-vyoma-blue"
+                aria-label="Increase amount by 500"
+                className="w-11 cursor-pointer rounded-xl border border-[var(--border-subtle)] bg-white font-sans text-xl font-bold text-vyoma-blue transition-colors hover:bg-sky-tint"
               >
                 +
               </button>
             </div>
 
-            <div className="mb-4 flex items-baseline justify-between border-y border-[var(--border-subtle)] py-3.5 font-sans">
-              <span className="text-lg font-bold text-charcoal">Total{mode === 'monthly' ? ' / month' : ''}</span>
-              <span className="text-2xl font-bold text-vyoma-blue">{fmt(amount)}</span>
+            <div className="mb-3.5 flex items-baseline justify-between border-y border-[var(--border-subtle)] py-3 font-sans">
+              <span className="text-base font-bold text-charcoal">Total{mode === 'monthly' ? ' / month' : ''}</span>
+              <span className="text-xl font-bold text-vyoma-blue">{fmt(amount)}</span>
             </div>
 
-            <label className="mb-4 flex items-center gap-2 font-sans text-[15px] text-charcoal">
+            <label className="mb-4 flex cursor-pointer items-center gap-2 font-sans text-sm font-medium text-charcoal">
               <input
                 type="checkbox"
                 checked={gift}
@@ -176,8 +184,8 @@ export function CorpusDonateWidget() {
           </>
         ) : (
           // DON-01: no approved conversion/preset exists for this currency --
-          // an honest "not yet available" state, never a fabricated amount.
-          <div className="mb-[18px] rounded-md bg-sky-mist px-3.5 py-3 font-sans text-[13px] text-charcoal">
+          // an honest "not available" state, never a fabricated amount.
+          <div className="mb-4 rounded-xl bg-sky-mist px-3.5 py-3 font-sans text-[13px] text-charcoal">
             Corpus Fund donations in {cur.label} aren&apos;t available online yet. Please select Indian Rupee (₹), or
             contact us for other currencies.
           </div>
@@ -192,7 +200,7 @@ export function CorpusDonateWidget() {
         </Button>
         <p className="mt-2 text-center font-sans text-xs text-charcoal/60">Online Corpus Fund payment is not yet available.</p>
 
-        <div className="mt-[18px] flex flex-wrap justify-center gap-3.5 font-sans text-xs text-charcoal/80">
+        <div className="mt-4 flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 font-sans text-xs text-charcoal/80">
           {TRUST_BADGES.map((t) => (
             <span key={t} className="flex items-center gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--color-amber-gold)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
