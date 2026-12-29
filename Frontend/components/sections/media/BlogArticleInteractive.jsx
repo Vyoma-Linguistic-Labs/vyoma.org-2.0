@@ -1,6 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import {
+  clearArticleMemory,
+  computeArticleReadMetrics,
+  getSavedArticleMemory,
+  isResumableArticleMemory,
+  saveArticleMemory,
+} from '@/lib/blogReadingMemory.mjs';
 
 const FONT_SCALES = [
   { id: 'compact', label: 'A-', scale: 0.88, px: '15px', title: 'Smaller reading text' },
@@ -185,15 +192,126 @@ export function BlogShareBar({ title, canonicalPath, compact = false }) {
   );
 }
 
-export function BlogReaderExperience({ tocItems = [], coverImage = null, title, canonicalPath, children }) {
+export function BlogReaderExperience({
+  slug = '',
+  category = '',
+  tocItems = [],
+  coverImage = null,
+  title,
+  canonicalPath,
+  children,
+}) {
+  const effectiveSlug = slug || (canonicalPath || '').replace(/^\/blog\//, '');
   const [fontScaleId, setFontScaleId] = useState('default');
   const [activeId, setActiveId] = useState(tocItems[0]?.id || null);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [lightbox, setLightbox] = useState(null);
+  const [resumePrompt, setResumePrompt] = useState(null);
+  const [resumedPct, setResumedPct] = useState(null);
   const bodyWrapRef = useRef(null);
+  const latestStateRef = useRef({ activeId: null, fontScaleId: 'default' });
+  latestStateRef.current = { activeId, fontScaleId };
 
   const currentOpt = FONT_SCALES.find((f) => f.id === fontScaleId) || FONT_SCALES[1];
   const hasToc = tocItems.length >= 2;
+
+  useEffect(() => {
+    if (!effectiveSlug) return undefined;
+
+    const params = new URLSearchParams(window.location.search);
+    const shouldAutoResume = params.get('resume') === '1';
+    const shouldStartFresh = params.get('fresh') === '1';
+
+    if (shouldStartFresh) {
+      clearArticleMemory(effectiveSlug);
+      params.delete('fresh');
+      const cleaned = params.toString();
+      window.history.replaceState(null, '', cleaned ? `${window.location.pathname}?${cleaned}` : window.location.pathname);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return undefined;
+    }
+
+    const saved = getSavedArticleMemory(effectiveSlug);
+    if (saved && isResumableArticleMemory(saved)) {
+      if (shouldAutoResume) {
+        if (saved.fontScaleId && FONT_SCALES.some((f) => f.id === saved.fontScaleId)) {
+          setFontScaleId(saved.fontScaleId);
+        }
+        setResumedPct(saved.pct);
+        params.delete('resume');
+        const cleaned = params.toString();
+        window.history.replaceState(null, '', cleaned ? `${window.location.pathname}?${cleaned}` : window.location.pathname);
+        window.setTimeout(() => {
+          window.scrollTo({ top: saved.scrollY, behavior: 'smooth' });
+        }, 160);
+      } else {
+        setResumePrompt(saved);
+      }
+    } else if (shouldAutoResume) {
+      params.delete('resume');
+      const cleaned = params.toString();
+      window.history.replaceState(null, '', cleaned ? `${window.location.pathname}?${cleaned}` : window.location.pathname);
+    }
+
+    let saveTimer = null;
+    const persistProgress = () => {
+      saveTimer = null;
+      const container = document.getElementById('blog-article-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const { scrollY, pct } = computeArticleReadMetrics({
+        scrollY: window.scrollY || 0,
+        containerTop: rect.top,
+        containerHeight: container.offsetHeight,
+        viewportHeight: window.innerHeight,
+      });
+      if (scrollY < 150 || pct < 5) return;
+
+      const activeSection = tocItems.find((item) => item.id === latestStateRef.current.activeId)?.text || '';
+      saveArticleMemory({
+        slug: effectiveSlug,
+        title: title || '',
+        category: category || '',
+        scrollY,
+        pct,
+        sectionTitle: activeSection,
+        fontScaleId: latestStateRef.current.fontScaleId,
+      });
+    };
+
+    const onScroll = () => {
+      if (saveTimer) window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(persistProgress, 250);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (saveTimer) window.clearTimeout(saveTimer);
+    };
+  }, [effectiveSlug, title, category, tocItems]);
+
+  const handleResumeArticle = () => {
+    if (!resumePrompt) return;
+    if (resumePrompt.fontScaleId && FONT_SCALES.some((f) => f.id === resumePrompt.fontScaleId)) {
+      setFontScaleId(resumePrompt.fontScaleId);
+    }
+    const targetY = resumePrompt.scrollY;
+    const targetPct = resumePrompt.pct;
+    setResumePrompt(null);
+    setResumedPct(targetPct);
+    window.setTimeout(() => {
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }, 80);
+  };
+
+  const handleStartFreshArticle = () => {
+    if (effectiveSlug) clearArticleMemory(effectiveSlug);
+    setFontScaleId('default');
+    setResumePrompt(null);
+    setResumedPct(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     if (!hasToc) return undefined;
@@ -257,6 +375,65 @@ export function BlogReaderExperience({ tocItems = [], coverImage = null, title, 
 
   return (
     <div>
+      {resumePrompt && (
+        <div
+          role="region"
+          aria-label="Resume reading"
+          className="mb-5 flex flex-col gap-3 rounded-2xl border border-vyoma-blue/20 bg-sky-tint px-4 py-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span>Saved reading position</span>
+              </span>
+              <span className="rounded-full bg-white px-2 py-0.5 font-sans text-[11px] font-semibold text-teal tabular-nums">
+                {resumePrompt.pct}% read
+              </span>
+            </div>
+            <p className="mt-1 truncate font-sans text-xs text-charcoal/80">
+              {resumePrompt.sectionTitle
+                ? `Last near section: "${resumePrompt.sectionTitle}"`
+                : 'Pick up right where you stopped reading this article.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+            <button
+              type="button"
+              onClick={handleResumeArticle}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-vyoma-blue px-4 py-1.5 font-sans text-xs font-semibold text-white shadow-xs transition-colors hover:bg-vyoma-blue-deep"
+            >
+              <span>Resume where you left ({resumePrompt.pct}%)</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleStartFreshArticle}
+              className="inline-flex cursor-pointer items-center rounded-full border border-vyoma-blue/25 bg-white px-3.5 py-1.5 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors hover:bg-sky-mist"
+            >
+              Start from new
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!resumePrompt && resumedPct !== null && (
+        <div
+          role="status"
+          className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal/25 bg-sky-tint/80 px-3.5 py-2 font-sans text-xs text-vyoma-blue-deep"
+        >
+          <span className="font-medium">
+            Resumed where you left off ({resumedPct}% read)
+          </span>
+          <button
+            type="button"
+            onClick={handleStartFreshArticle}
+            className="cursor-pointer font-semibold text-vyoma-blue underline underline-offset-2 hover:text-vyoma-blue-deep"
+          >
+            Start from new
+          </button>
+        </div>
+      )}
+
       {/* Minimal editorial reader bar (Font size + Zoom Cover + Copy Link) */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-subtle)] py-2.5">
         <div className="flex items-center gap-2.5 font-sans text-xs text-charcoal/70">

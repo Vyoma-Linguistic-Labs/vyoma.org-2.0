@@ -182,6 +182,8 @@ export default async function BlogPostPage({ params }) {
               text field in this app relies on once it has passed that one
               sanitization point. */}
           <BlogReaderExperience
+            slug={slug}
+            category={post.categories?.[0] || ''}
             tocItems={tocItems}
             coverImage={
               post.featuredImage?.url

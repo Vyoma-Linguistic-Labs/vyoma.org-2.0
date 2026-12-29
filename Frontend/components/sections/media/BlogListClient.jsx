@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BlogCard } from './BlogCard';
 import { BlogSearchBox } from './BlogSearchBox';
+import { BlogListMemoryBanner } from './BlogReadingMemory';
 import { NewsletterSubscribeForm } from './NewsletterSubscribeForm';
 
 function pageHref({ category, tag, q, page, literal = false } = {}) {
@@ -244,6 +245,13 @@ export function BlogListClient({
                 )}
               </div>
             )}
+
+            <BlogListMemoryBanner
+              activeCategory={activeCategory}
+              activeTag={activeTag}
+              activeQuery={activeQuery}
+              currentPage={currentPage}
+            />
 
             {posts.length > 0 && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-sans text-xs font-medium text-charcoal/70">
