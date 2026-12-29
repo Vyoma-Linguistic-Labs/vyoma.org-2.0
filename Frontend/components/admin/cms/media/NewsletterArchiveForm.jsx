@@ -4,7 +4,7 @@ import { RepeatableList } from '@/components/admin/ui/RepeatableList';
 import { ImageField } from '@/components/admin/ui/ImageField';
 
 const inputClass = 'w-full rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 font-sans text-sm text-charcoal';
-// Matches NEWSLETTER_ARCHIVE — {year, issues: [{label, title, url?, cover?}]},
+// Matches NEWSLETTER_ARCHIVE — {year, issues: [{label, title, url?, pdfUrl?, cover?}]},
 // a nested list (each year groups several issues). `url` is optional — a
 // blank value is safe and simply hides that issue's Download action on the
 // public page rather than rendering a dead link. `cover` (Batch 7/8) is
@@ -42,6 +42,15 @@ export function NewsletterArchiveForm({ value, onChange }) {
                     value={issue.url || ''}
                     onChange={(e) => onIssueChange({ ...issue, url: e.target.value })}
                     placeholder="Destination URL (PDF or flipbook — optional)"
+                    className={inputClass}
+                  />
+                  {/* Optional: a PDF offered as "Download" when the destination
+                      above is a flipbook (Read online stays on the flipbook). */}
+                  <input
+                    type="text"
+                    value={issue.pdfUrl || ''}
+                    onChange={(e) => onIssueChange({ ...issue, pdfUrl: e.target.value })}
+                    placeholder="PDF download URL (optional — when the destination is a flipbook)"
                     className={inputClass}
                   />
                   <ImageField label="Cover (optional)" value={issue.cover} onChange={(v) => onIssueChange({ ...issue, cover: v })} />
