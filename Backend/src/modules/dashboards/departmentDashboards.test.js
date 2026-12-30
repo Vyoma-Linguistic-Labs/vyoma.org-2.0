@@ -104,7 +104,7 @@ async function seed() {
       type: 'pages/media', status: 'published',
       data: {
         UPCOMING_EVENTS: [], PAST_EVENTS: [{ title: 'a' }, { title: 'b' }], EVENT_CATEGORIES: ['x'], GALLERY_ALBUMS: [{ title: 'g', count: 4 }],
-        TESTIMONIALS_ALL: [{ quote: 'q' }, { quote: 'r' }], TESTIMONIALS_FEATURED: [{ quote: 'q' }], PRESS_CLIPPINGS: [{ pub: 'p' }], PRESS_FEATURED: [],
+        TESTIMONIALS_ALL: [{ quote: 'q' }, { quote: 'r' }], TESTIMONIALS_FEATURED: [{ quote: 'q' }], PRESS_CLIPPING_SECTIONS: [{ heading: 'A', items: [{ title: 'c1' }, { title: 'c2' }] }, { heading: 'B', items: [{ title: 'c3' }] }],
         PRESS_PUBLICATIONS: ['p'], PRESS_RADIO: [], NEWSLETTER_ARCHIVE: [{ year: 2024 }],
       },
       draftSectionMeta: { PAST_EVENTS: { department: 'marketing', updatedAt: new Date() } },
@@ -225,6 +225,10 @@ test('form figures use the department scopes: core-only and other departments\' 
   // DASH-003: sign-up submissions, never presented as active subscribers.
   assert.match(marketing.newsletter.signUpSubmissions.description, /not a count of active subscribers/);
   assert.equal(marketing.newsletter.activeSubscribers.status, 'unavailable');
+  // Press clippings are counted across PRESS_CLIPPING_SECTIONS (the retired flat lists are gone).
+  assert.deepEqual(marketing.press.clippings, { status: 'available', items: 3, sections: 2 });
+  assert.equal(marketing.press.featured, undefined);
+  assert.deepEqual(marketing.press.publications, { status: 'available', items: 1, active: 1, inactive: 0 });
 
   const hr = (await dashboard('hr', 'hr')).body.data.metrics;
   assert.equal(hr.applications.careers.total, 1);
