@@ -62,7 +62,7 @@ const KNOWN_SECTIONS = {
   'pages/home': keys(home),
   'pages/about': [...keys(about), 'PATRON_TIERS', 'PATRON_TIER_ROWS'],
   'pages/our-work': keys(ourWork),
-  'pages/impact': [...keys(impact), 'IMPACT_OVERVIEW'],
+  'pages/impact': [...keys(impact), 'IMPACT_OVERVIEW', 'SECTION_SUBTITLES'],
   'pages/credibility': [...keys(credibility), 'AUDIT_REPORTS_ITEMS'],
   'pages/join-us': keys(joinUs),
   'pages/donate': keys(donate),
@@ -114,7 +114,7 @@ test('SEO, structural, routing, regulatory, legacy and ambiguous sections are ne
     'pages/join-us': ['CSR_PROJECTS'],
     'pages/media': ['MEDIA_SECTIONS'],
     'pages/credibility': ['CREDIBILITY_SECTIONS', 'SOCIAL_IMPACT_ITEMS'],
-    'pages/impact': ['IMPACT', 'INPUT', 'OUTPUT', 'IMPACT_OVERVIEW'],
+    'pages/impact': ['IMPACT', 'INPUT', 'OUTPUT', 'IMPACT_OVERVIEW', 'SECTION_SUBTITLES'],
     'pages/about': ['PATRON_TIERS', 'PATRON_TIER_ROWS'],
   };
   for (const [type, sections] of Object.entries(mustBeCoreOnly)) {
