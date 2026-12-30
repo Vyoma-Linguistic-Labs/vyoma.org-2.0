@@ -30,7 +30,7 @@ export default async function NewsletterPage() {
   return (
     <div className="font-sans">
       <PageHero
-        eyebrow="Media"
+        eyebrow="Credibility"
         eyebrowSize="text-[16px]"
         title="Newsletter"
         body="Our journey in Vyoma's own words, milestones, programmes, and moments, issue by issue since 2011."

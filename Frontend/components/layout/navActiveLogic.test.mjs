@@ -141,8 +141,27 @@ test('Blog (/blog) matches both /blog and nested post slugs via isRouteActive', 
 test('a nested Media submenu route (/media/press) activates Press only, never Media Overview', () => {
   const media = groupByLabel('Media');
   assert.ok(!media.children.some((c) => c.href === '/blog' || c.href === '/media/blog'), 'Blog must no longer live inside the Media submenu');
+  assert.ok(!media.children.some((c) => c.href === '/media/newsletter'), 'Newsletter must no longer live inside the Media submenu');
   const active = getActiveSubmenuHref('/media/press', desktopCandidates(media));
   assert.equal(active, '/media/press');
+});
+
+test('/media/newsletter activates Newsletter under Credibility only, and Media is not spuriously active', () => {
+  const credibility = groupByLabel('Credibility');
+  const media = groupByLabel('Media');
+  assert.equal(getActiveSubmenuHref('/media/newsletter', desktopCandidates(credibility)), '/media/newsletter');
+  assert.equal(isNavGroupActive(credibility, NAV, (href) => isRouteActive('/media/newsletter', href)), true);
+  assert.equal(isNavGroupActive(media, NAV, (href) => isRouteActive('/media/newsletter', href)), false);
+});
+
+test('/media/resources, /media/what-sanskrit, and /media/where-iks activate Impact only, and Media is not spuriously active', () => {
+  const impact = groupByLabel('Impact');
+  const media = groupByLabel('Media');
+  for (const href of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
+    assert.equal(getActiveSubmenuHref(href, desktopCandidates(impact)), href);
+    assert.equal(isNavGroupActive(impact, NAV, (candidate) => isRouteActive(href, candidate)), true);
+    assert.equal(isNavGroupActive(media, NAV, (candidate) => isRouteActive(href, candidate)), false);
+  }
 });
 
 test('Credibility submenu excludes Annual Reports (moved to top utility bar) and Audit Reports (withdrawn)', () => {
@@ -186,8 +205,8 @@ test('mobile Our Work — /our-work/all (menu item removed) activates Seven Scho
   assert.equal(active, '/our-work');
 });
 
-test('mobile — groups with no Overview link (About/Credibility/Media/Join Us) never had the duplicate bug, confirmed still exactly one match', () => {
-  for (const label of ['About', 'People', 'Credibility', 'Media', 'Join Us']) {
+test('mobile — groups with no Overview link (About/Credibility/Impact/Media/Join Us) never had the duplicate bug, confirmed still exactly one match', () => {
+  for (const label of ['About', 'People', 'Impact', 'Credibility', 'Media', 'Join Us']) {
     const item = groupByLabel(label);
     for (const href of mobileCandidates(item)) {
       assert.equal(getActiveSubmenuHref(href, mobileCandidates(item)), href, `"${label}" at ${href} (mobile)`);

@@ -42,6 +42,7 @@ export function useBlogPostEditor(id) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(null);
   const [conflict, setConflict] = useState(null);
+  const [structuralWarning, setStructuralWarning] = useState(null);
   // Latest revision token (undefined = the server sent none).
   const revisionRef = useRef(undefined);
   // The value last confirmed saved on (or loaded from) the server.
@@ -115,7 +116,15 @@ export function useBlogPostEditor(id) {
       await fn();
       if (successMessage) toast.success(successMessage);
     } catch (err) {
-      if (needsRevisionResolution(err)) await recordConflict(err);
+      if (needsRevisionResolution(err)) {
+        await recordConflict(err);
+      } else if (err?.status === 409 && err?.code === 'STRUCTURAL_CONTENT_LOSS' && (key === 'draft' || key === 'publish')) {
+        setStructuralWarning({
+          action: key,
+          message: err.message,
+          regressions: Array.isArray(err.details?.regressions) ? err.details.regressions : [],
+        });
+      }
       toast.error(err.message);
     } finally {
       setBusy(null);
@@ -123,10 +132,12 @@ export function useBlogPostEditor(id) {
   };
 
   // Saves exactly what is on screen against the current token.
-  const putDraft = async () => {
+  const putDraft = async ({ confirmStructuralChange = false } = {}) => {
     const sent = draftValue;
-    adoptToken(await apiFetch(`/admin/blog/${id}`, { method: 'PUT', body: withBaseRevision(sent, revisionRef.current) }));
+    const payload = confirmStructuralChange ? { ...(sent || {}), confirmStructuralChange: true } : sent;
+    adoptToken(await apiFetch(`/admin/blog/${id}`, { method: 'PUT', body: withBaseRevision(payload, revisionRef.current) }));
     lastSyncedValueRef.current = sent;
+    setStructuralWarning(null);
   };
 
   // A POST carrying only the token, or no body at all without one (the
@@ -136,20 +147,20 @@ export function useBlogPostEditor(id) {
     return body ? { method: 'POST', body } : { method: 'POST' };
   };
 
-  const saveDraft = (validate) => {
+  const saveDraft = (validate, opts) => {
     const validationError = validate?.(draftValue);
     if (validationError) return toast.error(validationError);
     return runAction(
       'draft',
       async () => {
-        await putDraft();
+        await putDraft(opts);
         await load();
       },
       'Draft saved. The public page is unchanged.'
     );
   };
 
-  const publish = (validate) => {
+  const publish = (validate, opts) => {
     const validationError = validate?.(draftValue);
     if (validationError) return toast.error(validationError);
     return runAction(
@@ -167,7 +178,7 @@ export function useBlogPostEditor(id) {
         // now always reflects the current draftValue, regardless of whether
         // "Save draft" was clicked beforehand. The publish then carries the
         // token that save returned, so it publishes exactly that draft.
-        await putDraft();
+        await putDraft(opts);
         adoptToken(await apiFetch(`/admin/blog/${id}/publish`, tokenOnlyPost()));
         await syncFrontendCache?.('clear').catch(() => {});
         await load();
@@ -230,6 +241,14 @@ export function useBlogPostEditor(id) {
   const unsavedEdits = hasUnsavedEdits(draftValue, lastSyncedValueRef.current);
   const editsText = () => editsAsText(draftValue);
 
+  const clearStructuralWarning = () => setStructuralWarning(null);
+  const confirmStructuralSave = () => {
+    const pendingAction = structuralWarning?.action;
+    setStructuralWarning(null);
+    if (pendingAction === 'publish') return publish(undefined, { confirmStructuralChange: true });
+    return saveDraft(undefined, { confirmStructuralChange: true });
+  };
+
   return {
     doc,
     draftValue,
@@ -246,6 +265,9 @@ export function useBlogPostEditor(id) {
     conflict,
     reloadLatest,
     keepEditsAgainstLatest,
+    structuralWarning,
+    clearStructuralWarning,
+    confirmStructuralSave,
     unsavedEdits,
     editsText,
   };

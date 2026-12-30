@@ -67,7 +67,7 @@ export const SEARCH_REGISTRY = [
   { path: '/media/resources', title: 'Where Sanskrit?', description: 'A curated compilation of Sanskrit repositories, video learning, dictionaries, computational tools, and eLearning links.' },
   { path: '/media/testimonials', title: 'Testimonials', description: 'In their own words, learners across India and the world on what Vyoma has meant to them.' },
   { path: '/media/what-sanskrit', title: 'What Sanskrit?', description: 'Illustrative representation of the knowledge repository in Sanskrit, with introductory Vyoma courses grouped by traditional shastra.' },
-  { path: '/media/where-iks', title: 'Where IKS', description: 'O-MANTRI — a curated directory of Indian Knowledge Systems resources, organised into Universal, Domain Specific, and Auxiliary Tools series.' },
+  { path: '/media/where-iks', title: 'Where Sanskrit', description: 'O-MANTRI — a curated directory of Indian Knowledge Systems resources, organised into Universal, Domain Specific, and Auxiliary Tools series.' },
   { path: '/our-work', title: 'Our Work', description: "From phonetics to applied AI, from children's value education to advanced research — the Seven Schools of Vyoma, backed by scholarship and built to reach millions." },
   { path: '/our-work/all', title: 'Our Work — Seven Schools & Current Work', description: 'The Seven Schools of Vyoma alongside everything Vyoma runs today — platforms and programmes carrying Sanskrit into classrooms, homes, and communities.' },
   { path: '/our-work/current', title: 'Current Work', description: "Everything Vyoma runs today — the platforms that make Sanskrit accessible to all, and the programmes that carry it into classrooms, homes, and communities." },
