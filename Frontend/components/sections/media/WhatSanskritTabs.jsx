@@ -101,12 +101,24 @@ export function WhatSanskritTabs({ categories, rows }) {
               <ul className="flex flex-col gap-2">
                 {group.items.map((r, i) => (
                   <li
-                    key={`${r.link}-${gi}-${i}`}
+                    key={`${r.link || r.title}-${gi}-${i}`}
                     className="rounded-md border border-[var(--border-subtle)] bg-white p-3.5 font-sans text-[15px]"
                   >
-                    <a href={r.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-vyoma-blue">
-                      {r.title}
-                    </a>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {r.link ? (
+                        <a href={r.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-vyoma-blue hover:underline">
+                          {r.title}
+                        </a>
+                      ) : (
+                        <span className="font-semibold text-charcoal">{r.title}</span>
+                      )}
+                      {r.badge && (
+                        <span className="rounded-pill bg-sky-mist px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue">
+                          {r.badge}
+                        </span>
+                      )}
+                    </div>
+                    {r.description && <p className="mt-1 font-sans text-sm text-charcoal/75">{r.description}</p>}
                   </li>
                 ))}
               </ul>

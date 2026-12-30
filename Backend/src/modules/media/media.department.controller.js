@@ -33,10 +33,12 @@ import { sanitizeUploadFilename } from './mediaFilename.js';
 // refused. There is no metadata-update, replacement, bulk or search
 // endpoint in the media API, and department roles get none.
 
-export const MEDIA_READ_PERMISSIONS = Object.freeze(['media:read', 'media:department:read']);
-export const MEDIA_UPLOAD_PERMISSIONS = Object.freeze(['media:write', 'media:department:upload']);
+export const MEDIA_READ_PERMISSIONS = Object.freeze(['media:read', 'media:department:read', 'media:iks:read']);
+export const MEDIA_UPLOAD_PERMISSIONS = Object.freeze(['media:write', 'media:department:upload', 'media:iks:upload']);
 
 const DEPARTMENT_PERMISSION = Object.freeze({ read: 'media:department:read', upload: 'media:department:upload' });
+const IKS_PERMISSION = Object.freeze({ read: 'media:iks:read', upload: 'media:iks:upload' });
+const IKS_UPLOAD_MIME_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']);
 const CORE_PERMISSION = Object.freeze({ read: 'media:read', upload: 'media:write' });
 const LIST_QUERY_PARAMS = Object.freeze(['page', 'limit', 'kind', 'q']);
 // Fields a department media search may match.
@@ -48,6 +50,9 @@ const notFound = () => new ApiError(404, 'MEDIA_NOT_FOUND', 'No matching media i
 
 export function mediaAccessFor(user, mode) {
   const permissions = Array.isArray(user?.permissions) ? user.permissions : [];
+  if (user?.roleKey === 'iks_editor') {
+    return permissions.includes(IKS_PERMISSION[mode]) ? { kind: 'iks', roleKey: 'iks_editor', department: 'iks' } : { kind: 'denied' };
+  }
   const department = departmentOf(user?.roleKey);
   if (department) {
     return permissions.includes(DEPARTMENT_PERMISSION[mode]) ? { kind: 'department', roleKey: user.roleKey, department } : { kind: 'denied' };
@@ -74,8 +79,8 @@ export function byMediaAccess(coreHandler, departmentHandler) {
 // Core-only media endpoints: department roles are refused regardless of
 // any permission in their session.
 export function denyDepartmentRoles(req, res, next) {
-  if (departmentOf(req.user?.roleKey)) {
-    return next(new ApiError(403, 'FORBIDDEN', 'This media operation is not available to department administrator roles.'));
+  if (departmentOf(req.user?.roleKey) || req.user?.roleKey === 'iks_editor') {
+    return next(new ApiError(403, 'FORBIDDEN', 'This media operation is not available to department or scoped editor roles.'));
   }
   return next();
 }
@@ -111,7 +116,7 @@ function actorOf(req) {
 // GET /api/v1/admin/media
 export async function listMediaForDepartment(req, res, next) {
   try {
-    const { roleKey, department } = req.mediaAccess;
+    const { kind: accessKind, roleKey, department } = req.mediaAccess;
     const unexpected = Object.keys(req.query || {}).filter((key) => !LIST_QUERY_PARAMS.includes(key));
     if (unexpected.length) {
       throw new ApiError(422, 'VALIDATION_ERROR', `Unsupported query parameters: ${unexpected.sort().join(', ')}.`, { unexpectedParameters: unexpected.sort() });
@@ -125,8 +130,9 @@ export async function listMediaForDepartment(req, res, next) {
 
     // The search term only narrows: it is one more $and term after the
     // department / explicit-sharing scope, applied before count and paging.
+    const scopeFilter = accessKind === 'iks' ? { department: 'iks' } : buildMediaListFilter(roleKey, req.user?.permissions);
     const search = buildSearchClause(parseSearchTerm(req.query.q), MEDIA_SEARCH_FIELDS);
-    const filter = { $and: [buildMediaListFilter(roleKey, req.user?.permissions), ...(kind ? [{ kind }] : []), ...(search ? [search] : [])] };
+    const filter = { $and: [scopeFilter, ...(kind ? [{ kind }] : []), ...(search ? [search] : [])] };
     const [items, total] = await Promise.all([
       MediaModel.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       MediaModel.countDocuments(filter),
@@ -140,10 +146,11 @@ export async function listMediaForDepartment(req, res, next) {
 // GET /api/v1/admin/media/:id
 export async function getMediaForDepartment(req, res, next) {
   try {
-    const { roleKey, department } = req.mediaAccess;
+    const { kind: accessKind, roleKey, department } = req.mediaAccess;
     const id = parseObjectId(req.params.id);
     if (!id) throw notFound();
-    const doc = await MediaModel.findOne({ $and: [{ _id: id }, buildMediaListFilter(roleKey, req.user?.permissions)] }).lean();
+    const scopeFilter = accessKind === 'iks' ? { department: 'iks' } : buildMediaListFilter(roleKey, req.user?.permissions);
+    const doc = await MediaModel.findOne({ $and: [{ _id: id }, scopeFilter] }).lean();
     if (!doc) throw notFound();
     return sendSuccess(res, departmentMediaView(doc, department));
   } catch (err) {
@@ -155,7 +162,7 @@ export async function getMediaForDepartment(req, res, next) {
 export async function createMediaForDepartment(req, res, next) {
   req.takeUploadSlotOwnership?.();
   try {
-    const { roleKey, department } = req.mediaAccess;
+    const { kind: accessKind, roleKey, department } = req.mediaAccess;
 
     // Ownership, visibility and sharing are never accepted from the client.
     const forbiddenFields = Object.keys(req.body || {}).filter((field) => field !== 'altText').sort();
@@ -173,8 +180,9 @@ export async function createMediaForDepartment(req, res, next) {
     if (size > limit) throw new ApiError(413, 'FILE_TOO_LARGE', `File exceeds the ${limit / (1024 * 1024)}MB limit for this file type.`);
     if (!ALLOWED_MIME.has(mimetype)) throw new ApiError(422, 'UNSUPPORTED_FILE_TYPE', `Unsupported file type "${mimetype}".`);
 
-    // Department restrictions on top of the existing pipeline.
-    if (!isMediaUploadPermitted(roleKey, mimetype)) {
+    // Department / scoped-editor restrictions on top of the existing pipeline.
+    const uploadAllowed = accessKind === 'iks' ? IKS_UPLOAD_MIME_TYPES.includes(mimetype) : isMediaUploadPermitted(roleKey, mimetype);
+    if (!uploadAllowed) {
       if (department === 'hr' && !mimetype.startsWith('image/')) {
         throw new ApiError(
           403,
@@ -195,6 +203,7 @@ export async function createMediaForDepartment(req, res, next) {
     if (altText.length > MAX_ALT_TEXT) throw new ApiError(422, 'VALIDATION_ERROR', `altText must be ${MAX_ALT_TEXT} characters or fewer.`);
 
     const { key, url } = await mediaStorage.storeUpload({ originalname: name.filename, buffer, mimetype });
+    const uploadAttrs = accessKind === 'iks' ? { department: 'iks', visibility: 'public' } : mediaUploadAttributes(roleKey);
     const doc = await MediaModel.create({
       filename: name.filename,
       mimeType: mimetype,
@@ -205,7 +214,7 @@ export async function createMediaForDepartment(req, res, next) {
       altText,
       uploadedBy: req.user.id,
       uploadedByEmail: req.user.email,
-      ...mediaUploadAttributes(roleKey),
+      ...uploadAttrs,
     });
 
     await recordAudit({

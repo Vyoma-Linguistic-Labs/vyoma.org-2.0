@@ -11,7 +11,7 @@ import { RoleModel } from './role.model.js';
 import { UserModel } from './user.model.js';
 import { AuditLogModel } from '../audit/auditLog.model.js';
 import { ASSIGNABLE_ROLE_KEYS, isAssignableRoleKey } from './assignableRoles.js';
-import { DEPARTMENT_ROLE_KEYS, ROLE_DEFINITIONS } from './roleDefinitions.js';
+import { DEPARTMENT_ROLE_KEYS, SPECIALIZED_ROLE_DEFINITIONS, ROLE_DEFINITIONS } from './roleDefinitions.js';
 
 let env;
 const PASSWORD = 'LongEnough123!';
@@ -41,9 +41,10 @@ async function createUser(token, payload) {
 
 const created = (email) => UserModel.exists({ email });
 
-test('the assignable roles are exactly Sub Admin and the four department roles, from the canonical definitions', () => {
-  assert.deepEqual([...ASSIGNABLE_ROLE_KEYS], ['admin', 'finance_admin', 'marketing_admin', 'hr_admin', 'blog_editor']);
-  assert.deepEqual(ASSIGNABLE_ROLE_KEYS.slice(1), [...DEPARTMENT_ROLE_KEYS]);
+test('the assignable roles are Sub Admin, the four department roles, and IKS Editor, from the canonical definitions', () => {
+  assert.deepEqual([...ASSIGNABLE_ROLE_KEYS], ['admin', 'finance_admin', 'marketing_admin', 'hr_admin', 'blog_editor', 'iks_editor']);
+  assert.deepEqual(ASSIGNABLE_ROLE_KEYS.slice(1, 5), [...DEPARTMENT_ROLE_KEYS]);
+  assert.deepEqual(ASSIGNABLE_ROLE_KEYS.slice(5), SPECIALIZED_ROLE_DEFINITIONS.map((r) => r.key));
   for (const key of ASSIGNABLE_ROLE_KEYS) assert.ok(ROLE_DEFINITIONS.some((r) => r.key === key), key);
   assert.equal(isAssignableRoleKey('super_admin'), false);
   assert.equal(isAssignableRoleKey(undefined), false);

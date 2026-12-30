@@ -55,18 +55,20 @@ export const getResources = async () => {
 // still pending.
 export const getWhatSanskrit = async () => {
   const m = await loadMedia();
-  return { categories: m.WHAT_SANSKRIT_CATEGORIES || [], rows: m.WHAT_SANSKRIT_ROWS || {} };
+  return {
+    categories: m.WHAT_SANSKRIT_CATEGORIES || [],
+    rows: m.WHAT_SANSKRIT_ROWS || {},
+    meta: m.WHAT_SANSKRIT_META || null,
+    blocks: Array.isArray(m.WHAT_SANSKRIT_BLOCKS) ? m.WHAT_SANSKRIT_BLOCKS : [],
+  };
 };
-// WHERE_IKS_SERIES/WHERE_IKS_CATEGORIES/WHERE_IKS_ROWS are Batch C keys. Per
-// Backend/scripts/wordpress/import/where-iks-{a,b,c}-series-migration.mjs
-// and the pre-write backups they recorded locally, all three series
-// (A, B, and C — the full 29-category taxonomy) have previously been
-// migrated — the mock dataset is never expected to carry it, by this
-// project's design. The current real-database state has not been
-// independently re-verified here, so the defaults below remain as a
-// defensive fallback for a not-yet-migrated or not-yet-reachable Content
-// document, not as a sign that migration is still pending or partial.
 export const getWhereIks = async () => {
   const m = await loadMedia();
-  return { series: m.WHERE_IKS_SERIES || [], categories: m.WHERE_IKS_CATEGORIES || [], rows: m.WHERE_IKS_ROWS || {} };
+  return {
+    series: m.WHERE_IKS_SERIES || [],
+    categories: m.WHERE_IKS_CATEGORIES || [],
+    rows: m.WHERE_IKS_ROWS || {},
+    meta: m.WHERE_IKS_META || null,
+    blocks: Array.isArray(m.WHERE_IKS_BLOCKS) ? m.WHERE_IKS_BLOCKS : [],
+  };
 };

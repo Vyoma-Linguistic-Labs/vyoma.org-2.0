@@ -13,6 +13,7 @@ import {
   CORE_ROLE_DEFINITIONS,
   DEPARTMENT_ROLE_DEFINITIONS,
   DEPARTMENT_ROLE_KEYS,
+  SPECIALIZED_ROLE_DEFINITIONS,
   ROLE_DEFINITIONS,
 } from './roleDefinitions.js';
 import { provisionRoles, detectRoleDrift } from './roleProvisioning.js';
@@ -44,6 +45,15 @@ const EXPECTED_DEPARTMENT_ROLES = [
   { key: 'marketing_admin', name: 'Marketing Team Admin', permissions: ['marketing:dashboard'], mfaRequired: false },
   { key: 'hr_admin', name: 'HR & Administration', permissions: ['hr:dashboard'], mfaRequired: false },
   { key: 'blog_editor', name: 'Blog Editor', permissions: ['blog:dashboard'], mfaRequired: false },
+];
+
+const EXPECTED_SPECIALIZED_ROLES = [
+  {
+    key: 'iks_editor',
+    name: 'IKS Editor',
+    permissions: ['iks:read', 'iks:write', 'iks:publish', 'media:iks:read', 'media:iks:upload'],
+    mfaRequired: false,
+  },
 ];
 
 // Permissions that every existing admin route checks. A department role
@@ -143,7 +153,7 @@ test('role keys are unique, lowercase and the definitions cannot be mutated at r
 
 // --- Provisioning: empty database ----------------------------------------
 
-test('an empty database receives exactly the six defined roles', async () => {
+test('an empty database receives exactly the seven defined roles', async () => {
   const logger = silentLogger();
   const report = await provisionRoles({ logger });
 
@@ -154,8 +164,8 @@ test('an empty database receives exactly the six defined roles', async () => {
   assert.deepEqual(logger.entries.error, []);
 
   const stored = await RoleModel.find({}).sort({ key: 1 }).lean();
-  assert.equal(stored.length, 6);
-  const expected = [...BASELINE_CORE_ROLES, ...EXPECTED_DEPARTMENT_ROLES].sort((a, b) => a.key.localeCompare(b.key));
+  assert.equal(stored.length, 7);
+  const expected = [...BASELINE_CORE_ROLES, ...EXPECTED_DEPARTMENT_ROLES, ...EXPECTED_SPECIALIZED_ROLES].sort((a, b) => a.key.localeCompare(b.key));
   assert.deepEqual(stored.map(plainDefinition), expected);
   for (const role of stored) {
     assert.ok(role.createdAt instanceof Date && role.updatedAt instanceof Date, `${role.key} must carry timestamps`);
@@ -174,7 +184,7 @@ test('provisioning is idempotent: a second run inserts nothing and leaves every 
 
 test('seedRoles() (the existing entry point used by server start-up, bootstrap-auth and tests) is insert-only too', async () => {
   const first = await seedRoles({ logger: silentLogger() });
-  assert.equal(first.inserted.length, 6);
+  assert.equal(first.inserted.length, 7);
   const before = await rawRoles();
   const second = await seedRoles({ logger: silentLogger() });
   assert.deepEqual(second.inserted, []);
@@ -205,7 +215,7 @@ test('existing core role records are never modified, even when they differ from 
   const report = await provisionRoles({ logger });
 
   assert.deepEqual(report.existing, ['super_admin', 'admin']);
-  assert.deepEqual(report.inserted, [...DEPARTMENT_ROLE_KEYS]);
+  assert.deepEqual(report.inserted, [...DEPARTMENT_ROLE_KEYS, ...SPECIALIZED_ROLE_DEFINITIONS.map((r) => r.key)]);
 
   const after = await rawRoles();
   for (const original of before) {
@@ -276,13 +286,13 @@ test('administrator accounts and password hashes are never read or written by pr
 });
 
 test('concurrent initialisation creates each role exactly once and never fails', async () => {
-  const reports = await Promise.all(Array.from({ length: 6 }, () => provisionRoles({ logger: silentLogger() })));
+  const reports = await Promise.all(Array.from({ length: 7 }, () => provisionRoles({ logger: silentLogger() })));
 
   const stored = await rawRoles();
-  assert.equal(stored.length, 6);
-  assert.equal(new Set(stored.map((doc) => doc.key)).size, 6);
+  assert.equal(stored.length, 7);
+  assert.equal(new Set(stored.map((doc) => doc.key)).size, 7);
   const totalInserted = reports.reduce((sum, report) => sum + report.inserted.length, 0);
-  assert.equal(totalInserted, 6, 'each role is inserted by exactly one of the concurrent runs');
+  assert.equal(totalInserted, 7, 'each role is inserted by exactly one of the concurrent runs');
 });
 
 // --- Drift detection (pure) ------------------------------------------------

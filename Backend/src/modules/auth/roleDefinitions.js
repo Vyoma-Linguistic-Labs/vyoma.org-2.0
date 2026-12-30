@@ -59,6 +59,27 @@ export const DEPARTMENT_ROLE_DEFINITIONS = Object.freeze(
   )
 );
 
-export const ROLE_DEFINITIONS = Object.freeze([...CORE_ROLE_DEFINITIONS, ...DEPARTMENT_ROLE_DEFINITIONS]);
+// Dedicated single-domain content editor role for IKS (What Sanskrit? &
+// Where IKS). Kept separate from DEPARTMENT_ROLE_DEFINITIONS so department
+// rollout/cap controls remain undisturbed while giving a non-technical IKS
+// owner immediate, strictly scoped access to the IKS Studio and IKS media
+// library only (zero access to Users, Donations, Forms, Settings, Blog,
+// Audit Logs, Redirects, or unrelated CMS pages).
+export const SPECIALIZED_ROLE_DEFINITIONS = Object.freeze(
+  [
+    {
+      key: 'iks_editor',
+      name: 'IKS Editor',
+      permissions: ['iks:read', 'iks:write', 'iks:publish', 'media:iks:read', 'media:iks:upload'],
+      mfaRequired: false,
+    },
+  ].map(deepFreezeRole)
+);
+
+export const ROLE_DEFINITIONS = Object.freeze([
+  ...CORE_ROLE_DEFINITIONS,
+  ...DEPARTMENT_ROLE_DEFINITIONS,
+  ...SPECIALIZED_ROLE_DEFINITIONS,
+]);
 
 export const DEPARTMENT_ROLE_KEYS = Object.freeze(DEPARTMENT_ROLE_DEFINITIONS.map((role) => role.key));
