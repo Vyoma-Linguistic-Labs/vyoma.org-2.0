@@ -183,3 +183,33 @@ test('changeSlug surfaces an apiFetch rejection via toast.error', async () => {
   assert.deepEqual(getToastCalls(), [{ type: 'error', message: 'Slug already in use' }]);
   assert.equal(harness.result.busy, null);
 });
+
+test('STRUCTURAL_CONTENT_LOSS sets structuralWarning and confirmStructuralSave retries with confirmStructuralChange: true', async () => {
+  const harness = await setup();
+  let putCalls = 0;
+  setApiFetchImpl(async (path, options) => {
+    if (path === `/admin/blog/${POST_ID}` && options?.method === 'PUT') {
+      putCalls += 1;
+      if (putCalls === 1) {
+        const err = new Error('Structural change detected');
+        err.status = 409;
+        err.code = 'STRUCTURAL_CONTENT_LOSS';
+        err.details = { regressions: [{ tag: 'img', before: 1, after: 0 }] };
+        throw err;
+      }
+      return { ok: true, confirmed: !!options.body?.confirmStructuralChange };
+    }
+    return defaultRouter()(path, options);
+  });
+
+  await harness.act(() => harness.result.saveDraft());
+  assert.equal(harness.result.structuralWarning?.action, 'draft');
+  assert.deepEqual(harness.result.structuralWarning?.regressions, [{ tag: 'img', before: 1, after: 0 }]);
+
+  const beforeConfirm = getApiFetchCalls().length;
+  await harness.act(() => harness.result.confirmStructuralSave());
+  const confirmCalls = callsAfter(beforeConfirm);
+  assert.equal(confirmCalls[0].options.method, 'PUT');
+  assert.equal(confirmCalls[0].options.body.confirmStructuralChange, true);
+  assert.equal(harness.result.structuralWarning, null);
+});

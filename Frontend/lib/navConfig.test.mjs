@@ -60,7 +60,7 @@ test('Audit Reports is not listed under Credibility; the other Credibility child
   assert.equal(credibility.children.some((c) => c.href === '/credibility/audit-reports' || c.label === 'Audit Reports'), false);
   assert.deepEqual(
     credibility.children.map((c) => c.href),
-    ['/credibility/collaterals', '/credibility/social-impact-report', '/credibility/compliances-registrations', '/credibility/awards-recognition']
+    ['/credibility/collaterals', '/credibility/social-impact-report', '/credibility/compliances-registrations', '/credibility/awards-recognition', '/media/newsletter']
   );
 });
 
@@ -97,6 +97,30 @@ test('People menu exists and owns Leadership, Core Team, and Volunteers (removed
 
   const joinUs = NAV.find((item) => item.label === 'Join Us');
   assert.equal(joinUs.children.some((c) => c.href === '/join-us/volunteer'), false);
+});
+
+test('Newsletter (/media/newsletter) is listed under Credibility and removed from Media', () => {
+  const credibility = NAV.find((item) => item.label === 'Credibility');
+  const media = NAV.find((item) => item.label === 'Media');
+  assert.ok(credibility.children.some((c) => c.label === 'Newsletter' && c.href === '/media/newsletter'));
+  assert.equal(media.children.some((c) => c.href === '/media/newsletter' || c.label === 'Newsletter'), false);
+});
+
+test('Impact owns Resources, What Sanskrit?, and Where Sanskrit (renamed from Where IKS), and none remain under Media', () => {
+  const impact = NAV.find((item) => item.label === 'Impact');
+  const media = NAV.find((item) => item.label === 'Media');
+  assert.ok(impact && Array.isArray(impact.children), 'expected Impact to have dropdown children');
+  assert.deepEqual(
+    impact.children.map((c) => ({ label: c.label, href: c.href })),
+    [
+      { label: 'Resources', href: '/media/resources' },
+      { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
+      { label: 'Where Sanskrit', href: '/media/where-iks' },
+    ]
+  );
+  for (const movedHref of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
+    assert.equal(media.children.some((c) => c.href === movedHref), false, `${movedHref} must be removed from Media`);
+  }
 });
 
 test('every PLATFORM_LINKS entry is marked external and is a real https URL (never checked against local page.js files)', () => {

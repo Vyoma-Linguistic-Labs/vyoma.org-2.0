@@ -20,11 +20,11 @@ test('the dropdown panel uses a responsive max-h-[min(460px,72vh)] cap so all 9 
   assert.match(source, /'dropdown-scroll invisible pointer-events-none absolute left-0 top-\[calc\(100%\+10px\)\] z-30 max-h-\[min\(460px,72vh\)\] min-w-\[236px\] translate-y-1 overflow-y-auto rounded-xl border border-\[var\(--border-subtle\)\] bg-white\/95 py-2 opacity-0 shadow-hover ring-1 ring-vyoma-blue\/5 backdrop-blur-md transition-all duration-\[var\(--duration-fast\)\]'/);
 });
 
-test('the Media dropdown includes Press, Events, Testimonials, Newsletter, Gallery, Resources, What Sanskrit?, and Where IKS in order', () => {
+test('the Media dropdown includes Press, Events, Testimonials, and Gallery in order', () => {
   const navConfigSource = fs.readFileSync(path.join(__dirname, '..', '..', 'lib', 'navConfig.js'), 'utf8');
   const mediaBlock = navConfigSource.slice(navConfigSource.indexOf("label: 'Media'"), navConfigSource.indexOf("label: 'Join Us'"));
   const labels = [...mediaBlock.matchAll(/label: '([^']+)'/g)].map((m) => m[1]).filter((l) => l !== 'Media');
-  assert.deepEqual(labels, ['Press', 'Events', 'Testimonials', 'Newsletter', 'Gallery', 'Resources', 'What Sanskrit?', 'Where IKS']);
+  assert.deepEqual(labels, ['Press', 'Events', 'Testimonials', 'Gallery']);
 });
 
 test('this applies to every multi-child nav item\'s dropdown generically (NavItem is one shared component, not duplicated per label)', () => {
@@ -43,11 +43,11 @@ test('`header` establishes its own stacking context (explicit z-40)', () => {
   assert.match(source, /<header className="sticky top-0 z-40">/);
 });
 
-test('the Media nav item retains all 8 remaining children configured inside its dropdown after Blog moved to the primary utility header', () => {
+test('the Media nav item retains its 4 remaining children configured inside its dropdown', () => {
   const navConfigSource = fs.readFileSync(path.join(__dirname, '..', '..', 'lib', 'navConfig.js'), 'utf8');
   const mediaBlock = navConfigSource.slice(navConfigSource.indexOf("label: 'Media'"), navConfigSource.indexOf("label: 'Join Us'"));
   const childCount = (mediaBlock.match(/\{ label: '/g) || []).length;
-  assert.equal(childCount, 8);
+  assert.equal(childCount, 4);
 });
 
 test('UI-10 Dropdown Option A: every row reserves its 3px left-indicator space unconditionally (border-l-[3px], always present -- transparent by default, blue on hover/focus/active) so the indicator appearing never shifts any row\'s text', () => {
