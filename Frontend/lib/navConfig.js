@@ -40,6 +40,7 @@ export const NAV = [
       { label: 'Social Impact Report', href: '/credibility/social-impact-report' },
       { label: 'Compliances & Registrations', href: '/credibility/compliances-registrations' },
       { label: 'Awards & Recognition', href: '/credibility/awards-recognition' },
+      { label: 'Newsletter', href: '/media/newsletter' },
     ],
   },
   {
@@ -49,7 +50,6 @@ export const NAV = [
       { label: 'Press', href: '/media/press' },
       { label: 'Events', href: '/media/events' },
       { label: 'Testimonials', href: '/media/testimonials' },
-      { label: 'Newsletter', href: '/media/newsletter' },
       { label: 'Gallery', href: '/media/gallery' },
       { label: 'Resources', href: '/media/resources' },
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },

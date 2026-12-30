@@ -141,8 +141,17 @@ test('Blog (/blog) matches both /blog and nested post slugs via isRouteActive', 
 test('a nested Media submenu route (/media/press) activates Press only, never Media Overview', () => {
   const media = groupByLabel('Media');
   assert.ok(!media.children.some((c) => c.href === '/blog' || c.href === '/media/blog'), 'Blog must no longer live inside the Media submenu');
+  assert.ok(!media.children.some((c) => c.href === '/media/newsletter'), 'Newsletter must no longer live inside the Media submenu');
   const active = getActiveSubmenuHref('/media/press', desktopCandidates(media));
   assert.equal(active, '/media/press');
+});
+
+test('/media/newsletter activates Newsletter under Credibility only, and Media is not spuriously active', () => {
+  const credibility = groupByLabel('Credibility');
+  const media = groupByLabel('Media');
+  assert.equal(getActiveSubmenuHref('/media/newsletter', desktopCandidates(credibility)), '/media/newsletter');
+  assert.equal(isNavGroupActive(credibility, NAV, (href) => isRouteActive('/media/newsletter', href)), true);
+  assert.equal(isNavGroupActive(media, NAV, (href) => isRouteActive('/media/newsletter', href)), false);
 });
 
 test('Credibility submenu excludes Annual Reports (moved to top utility bar) and Audit Reports (withdrawn)', () => {

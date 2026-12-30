@@ -60,7 +60,7 @@ test('Audit Reports is not listed under Credibility; the other Credibility child
   assert.equal(credibility.children.some((c) => c.href === '/credibility/audit-reports' || c.label === 'Audit Reports'), false);
   assert.deepEqual(
     credibility.children.map((c) => c.href),
-    ['/credibility/collaterals', '/credibility/social-impact-report', '/credibility/compliances-registrations', '/credibility/awards-recognition']
+    ['/credibility/collaterals', '/credibility/social-impact-report', '/credibility/compliances-registrations', '/credibility/awards-recognition', '/media/newsletter']
   );
 });
 
@@ -97,6 +97,13 @@ test('People menu exists and owns Leadership, Core Team, and Volunteers (removed
 
   const joinUs = NAV.find((item) => item.label === 'Join Us');
   assert.equal(joinUs.children.some((c) => c.href === '/join-us/volunteer'), false);
+});
+
+test('Newsletter (/media/newsletter) is listed under Credibility and removed from Media', () => {
+  const credibility = NAV.find((item) => item.label === 'Credibility');
+  const media = NAV.find((item) => item.label === 'Media');
+  assert.ok(credibility.children.some((c) => c.label === 'Newsletter' && c.href === '/media/newsletter'));
+  assert.equal(media.children.some((c) => c.href === '/media/newsletter' || c.label === 'Newsletter'), false);
 });
 
 test('every PLATFORM_LINKS entry is marked external and is a real https URL (never checked against local page.js files)', () => {
