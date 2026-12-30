@@ -81,7 +81,9 @@ export function BlogCard({ post, large = false }) {
   const imageAlt = post.featuredImage?.alt || fallbackImage?.alt || post.title;
   const primaryCategory = post.categories?.[0];
   const formattedDate = formatPublishedDate(post.publishedAt);
-  const authorName = typeof post.author === 'string' && post.author.trim() ? post.author.trim() : null;
+  const rawAuthor = typeof post.author === 'string' && post.author.trim() ? post.author.trim() : null;
+  const authorName =
+    rawAuthor && /^prasanna\.vyoma@gmail\.com$/i.test(rawAuthor) ? 'Vyoma team' : rawAuthor;
   const readMinutes = estimateBlogReadTimeMinutes(post.body);
 
   return (

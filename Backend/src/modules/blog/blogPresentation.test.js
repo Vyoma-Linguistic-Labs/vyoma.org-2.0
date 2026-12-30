@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  normalizeBlogAuthor,
   normalizeBlogTitle,
   normalizeCategoryName,
   resolveCategories,
@@ -84,4 +85,11 @@ test('normalizeBlogBody groups standalone and split author bio blocks into .blog
   assert.match(outMulti, /class="blog-authors-grid"/);
   assert.doesNotMatch(outMulti, /<table>/);
   assert.match(outMulti, /Dr\. Sowmya/);
+});
+
+test('normalizeBlogAuthor maps legacy prasanna.vyoma@gmail.com to Vyoma team', () => {
+  assert.equal(normalizeBlogAuthor('prasanna.vyoma@gmail.com'), 'Vyoma team');
+  assert.equal(normalizeBlogAuthor('  Prasanna.Vyoma@gmail.com\u00a0'), 'Vyoma team');
+  assert.equal(normalizeBlogAuthor('Dr. Sowmya Krishnapur'), 'Dr. Sowmya Krishnapur');
+  assert.equal(normalizeBlogAuthor(''), '');
 });

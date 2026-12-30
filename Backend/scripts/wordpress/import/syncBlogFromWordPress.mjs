@@ -155,7 +155,8 @@ function normalizeBlogPost(wpPost) {
   const { categories: rawCategories, tags } = extractTerms(wpPost);
   const mappedCategories = rawCategories.map((c) => (c === 'Guru- purnima' ? 'Guru Pūrṇimā' : c));
   const categories = LEGACY_CATEGORY_OVERRIDES.get(slug) || mappedCategories;
-  const author = decodeHtmlEntities(wpPost?._embedded?.author?.[0]?.name || 'Vyoma');
+  const rawAuthor = decodeHtmlEntities(wpPost?._embedded?.author?.[0]?.name || 'Vyoma').trim();
+  const author = /^prasanna\.vyoma@gmail\.com$/i.test(rawAuthor) ? 'Vyoma team' : rawAuthor;
   const publishedAt = wpPost.date_gmt ? `${wpPost.date_gmt}Z` : wpPost.date;
   const excerpt = buildExcerpt(wpPost.excerpt?.rendered || '', body);
   const seo = KNOWN_SEO_OVERRIDES.get(slug) || {};
