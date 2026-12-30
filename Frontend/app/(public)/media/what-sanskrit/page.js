@@ -26,7 +26,7 @@ export default async function WhatSanskritPage() {
   return (
     <div className="font-sans">
       <PageHero
-        eyebrow={hero.eyebrow || 'Media'}
+        eyebrow={hero.eyebrow || 'Impact'}
         eyebrowSize="text-[16px]"
         title={hero.title || DEFAULT_WHAT_SANSKRIT_META.title}
         body={heroSubtitle ? [heroSubtitle] : DEFAULT_WHAT_SANSKRIT_META.body.slice(0, 1)}

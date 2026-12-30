@@ -3,7 +3,7 @@
 // helper directly.
 
 export const DEFAULT_WHAT_SANSKRIT_META = Object.freeze({
-  eyebrow: 'Media',
+  eyebrow: 'Impact',
   title: 'What Sanskrit?',
   body: [
     'Illustrative representation of Knowledge repository in Sanskrit',
@@ -13,8 +13,8 @@ export const DEFAULT_WHAT_SANSKRIT_META = Object.freeze({
 });
 
 export const DEFAULT_WHERE_IKS_META = Object.freeze({
-  eyebrow: 'Media',
-  title: 'Where IKS',
+  eyebrow: 'Impact',
+  title: 'Where Sanskrit',
   body: [
     'O-MANTRI: a curated directory of resources for Indian Knowledge Systems, organised into Universal, Domain Specific, and Auxiliary Tools series.',
   ],

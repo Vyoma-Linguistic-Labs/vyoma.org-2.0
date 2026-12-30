@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = pageMetadata({
   path: '/media/where-iks',
-  title: 'Where IKS',
+  title: 'Where Sanskrit',
   description: 'O-MANTRI — a curated directory of Indian Knowledge Systems resources, organised into Universal, Domain Specific, and Auxiliary Tools series.',
 });
 
@@ -22,7 +22,7 @@ export default async function WhereIksPage() {
   return (
     <div className="font-sans">
       <PageHero
-        eyebrow={hero.eyebrow || 'Media'}
+        eyebrow={hero.eyebrow || 'Impact'}
         eyebrowSize="text-[16px]"
         title={hero.title || DEFAULT_WHERE_IKS_META.title}
         body={hero.body?.length ? hero.body : DEFAULT_WHERE_IKS_META.body}

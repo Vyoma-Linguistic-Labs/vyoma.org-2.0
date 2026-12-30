@@ -31,7 +31,15 @@ export const NAV = [
       { label: 'Current Work', href: '/our-work/current', pending: true },
     ],
   },
-  { label: 'Impact', href: '/impact' },
+  {
+    label: 'Impact',
+    href: '/impact',
+    children: [
+      { label: 'Resources', href: '/media/resources' },
+      { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
+      { label: 'Where Sanskrit', href: '/media/where-iks' },
+    ],
+  },
   {
     label: 'Credibility',
     href: '/credibility',
@@ -51,9 +59,6 @@ export const NAV = [
       { label: 'Events', href: '/media/events' },
       { label: 'Testimonials', href: '/media/testimonials' },
       { label: 'Gallery', href: '/media/gallery' },
-      { label: 'Resources', href: '/media/resources' },
-      { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
-      { label: 'Where IKS', href: '/media/where-iks' },
     ],
   },
   {

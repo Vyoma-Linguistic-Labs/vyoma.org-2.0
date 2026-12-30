@@ -29,7 +29,7 @@ export const IKS_SECTION_KEYS = Object.freeze({
 
 export const DEFAULT_META = Object.freeze({
   'what-sanskrit': Object.freeze({
-    eyebrow: 'Media',
+    eyebrow: 'Impact',
     title: 'What Sanskrit?',
     body: [
       'Illustrative representation of Knowledge repository in Sanskrit',
@@ -38,8 +38,8 @@ export const DEFAULT_META = Object.freeze({
     heroImage: null,
   }),
   'where-iks': Object.freeze({
-    eyebrow: 'Media',
-    title: 'Where IKS',
+    eyebrow: 'Impact',
+    title: 'Where Sanskrit',
     body: [
       'O-MANTRI: a curated directory of resources for Indian Knowledge Systems, organised into Universal, Domain Specific, and Auxiliary Tools series.',
     ],

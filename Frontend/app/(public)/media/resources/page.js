@@ -20,7 +20,7 @@ export default async function MediaResourcesPage() {
   return (
     <div className="font-sans">
       <PageHero
-        eyebrow="Media"
+        eyebrow="Impact"
         eyebrowSize="text-[16px]"
         title="Where Sanskrit?"
         body="A curated compilation of Sanskrit repositories, video learning, dictionaries, computational tools, and eLearning links."
