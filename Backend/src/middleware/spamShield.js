@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { sendError } from '../utils/apiResponse.js';
+import { isFeatureActive, recordSecurityEvent } from '../modules/security/securityEngine.js';
 
 const DISPOSABLE_DOMAINS = new Set([
   '10minutemail.com',
@@ -124,6 +125,9 @@ export function evaluateSubmissionSpam({ formKey = 'contact', body = {}, now = D
 }
 
 export function spamShieldMiddleware(req, res, next) {
+  if (!isFeatureActive('spamBlocker')) {
+    return next();
+  }
   stats.checked += 1;
   const verdict = evaluateSubmissionSpam({
     formKey: req.params?.formKey,
@@ -132,6 +136,15 @@ export function spamShieldMiddleware(req, res, next) {
 
   if (!verdict.allowed) {
     recordBlock(verdict.reason);
+    recordSecurityEvent({
+      module: 'spamBlocker',
+      severity: 'medium',
+      code: verdict.code,
+      target: String(req.originalUrl || req.url || ''),
+      ip: String(req.headers['x-trusted-client-ip'] || req.ip || ''),
+      detail: `Spam reason: ${verdict.reason}`,
+      action: 'blocked',
+    });
     const message =
       verdict.status === 429
         ? 'Too many similar submissions detected. Please wait a few minutes before trying again.'
@@ -154,7 +167,7 @@ export function spamShieldMiddleware(req, res, next) {
 
 export function getSpamStats() {
   return {
-    status: 'active',
+    status: isFeatureActive('spamBlocker') ? 'active' : 'disabled',
     checked: stats.checked,
     blocked: stats.blocked,
     byReason: { ...stats.byReason },

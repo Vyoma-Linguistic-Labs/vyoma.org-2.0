@@ -125,6 +125,20 @@ function SettingsIcon(props) {
   );
 }
 
+function ShieldIcon(props) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+      <path
+        d="M10 2.5 4 5v4.8c0 3.7 2.5 6.8 6 7.7 3.5-.9 6-4 6-7.7V5l-6-2.5Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="m7.5 10.2 1.8 1.8 3.5-3.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function ChevronIcon(props) {
   return (
     <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -186,6 +200,7 @@ const NAV = [
   { type: 'link', href: '/admin/donations/schemes', label: 'Donation Schemes', Icon: DonationsIcon },
   { type: 'link', href: '/admin/media', label: 'Media', Icon: MediaIcon },
   { type: 'link', href: '/admin/forms', label: 'Forms', Icon: FormsIcon },
+  { type: 'link', href: '/admin/security', label: 'Site Security', Icon: ShieldIcon },
   { type: 'link', href: '/admin/settings', label: 'Settings', Icon: SettingsIcon },
   // Task 7D.6 — visible to every authenticated role (no `roles` restriction):
   // changing one's own password is not a privileged action, unlike Users/

@@ -15,6 +15,8 @@ import { createGracefulShutdown } from './shutdown.js';
 import { logAuthProxyConfigurationStatus } from './middleware/trustedProxyClientIp.js';
 import { syncUrlsToInternet } from './modules/seo/seoSync.service.js';
 import { startRecoveryScheduler } from './startup/operationRecovery.js';
+import { loadSecurityConfigFromDb } from './modules/security/securityEngine.js';
+import { startSiteMonitorScheduler } from './modules/security/siteMonitor.js';
 import { describeDepartmentRollout } from './modules/auth/departmentRollout.js';
 import { verifyPermissionEnvironment, describePermissionEnvironment, currentPermissionEnvironment } from './modules/auth/departmentPermissionEnvironment.js';
 import { reportPublicTwinState } from './modules/content/publicContentTwins.js';
@@ -106,6 +108,7 @@ export async function main() {
     if (settledRevisions.length) console.log(`[server] settled ${settledRevisions.length} interrupted CMS revision(s)`);
     const recovered = await recoverInterruptedApprovals();
     if (recovered.length) console.log(`[server] settled ${recovered.length} interrupted approval request(s)`);
+    await loadSecurityConfigFromDb();
     await bootstrapSuperAdmin();
   } catch (err) {
     console.error('[server] startup failed after the database connection was established — disconnecting before exit:', err);
@@ -116,6 +119,7 @@ export async function main() {
   const app = createApp();
   let recoveryScheduler = null;
   let analyticsReportScheduler = null;
+  let siteMonitorScheduler = null;
   // KNOWN LIMITATION (Phase 1 Task 4C, deliberately out of scope): app.listen()
   // itself can fail asynchronously (e.g. EADDRINUSE) by emitting an 'error'
   // event on the returned server, not by rejecting a promise or throwing --
@@ -146,6 +150,7 @@ export async function main() {
       // Scheduled analytics reports: starts nothing unless
       // ANALYTICS_SCHEDULED_REPORTS is exactly 'enabled' (off by default).
       analyticsReportScheduler = startScheduledAnalyticsReports();
+      siteMonitorScheduler = startSiteMonitorScheduler();
     }
   });
 
@@ -158,6 +163,7 @@ export async function main() {
   const shutdown = createGracefulShutdown({
     server,
     disconnectDb: async () => {
+      if (siteMonitorScheduler) siteMonitorScheduler.stop();
       if (analyticsReportScheduler) await analyticsReportScheduler.stop();
       if (recoveryScheduler) await recoveryScheduler.stop();
       await disconnectDb();
