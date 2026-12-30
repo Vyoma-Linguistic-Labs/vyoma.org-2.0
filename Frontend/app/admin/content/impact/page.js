@@ -5,7 +5,9 @@ import { ContentEditorShell } from '@/components/admin/cms/ContentEditorShell';
 import { SeoForm } from '@/components/admin/cms/SeoForm';
 import { SimpleRepeatableForm } from '@/components/admin/ui/SimpleRepeatableForm';
 import { ImpactOverviewForm } from '@/components/admin/cms/impact/ImpactOverviewForm';
+import { SectionSubtitleField } from '@/components/admin/cms/impact/SectionSubtitleField';
 import { validateImpactOverview } from '@/lib/impactOverview.mjs';
+import { validateSectionSubtitles } from '@/lib/impactSectionSubtitles.mjs';
 
 const TYPE = 'pages/impact';
 
@@ -26,6 +28,23 @@ function MetricsForm({ value, onChange }) {
   );
 }
 
+// A metric list tab with its optional section subtitle above the metrics.
+const metricsWithSubtitle = (section) =>
+  function MetricsWithSubtitleForm({ value, onChange, data, onSectionChange }) {
+    return (
+      <>
+        <SectionSubtitleField section={section} data={data} onSectionChange={onSectionChange} />
+        <MetricsForm value={value} onChange={onChange} />
+      </>
+    );
+  };
+
+const ReachAtScaleForm = metricsWithSubtitle('IMPACT');
+const WhatWeInvestForm = metricsWithSubtitle('INPUT');
+const WhatWeBuiltForm = metricsWithSubtitle('OUTPUT');
+
+const validateImpactPage = (data, baseline) => validateSectionSubtitles(data) || validateImpactOverview(data, baseline);
+
 const SECTIONS = [
   {
     key: 'IMPACT_OVERVIEW',
@@ -34,14 +53,14 @@ const SECTIONS = [
     publicPath: '/impact',
     Form: ImpactOverviewForm,
   },
-  { key: 'IMPACT', label: 'Reach at scale', description: 'The top-line impact metrics.', publicPath: '/impact', Form: MetricsForm },
-  { key: 'INPUT', label: 'What we invest', description: 'Input metrics.', publicPath: '/impact', Form: MetricsForm },
-  { key: 'OUTPUT', label: "What we've built", description: 'Output metrics.', publicPath: '/impact', Form: MetricsForm },
+  { key: 'IMPACT', label: 'Reach at scale', description: 'Section subtitle and the top-line impact metrics.', publicPath: '/impact', Form: ReachAtScaleForm },
+  { key: 'INPUT', label: 'What we invest', description: 'Section subtitle and input metrics.', publicPath: '/impact', Form: WhatWeInvestForm },
+  { key: 'OUTPUT', label: "What we've built", description: 'Section subtitle and output metrics.', publicPath: '/impact', Form: WhatWeBuiltForm },
   { key: 'SEO', label: 'SEO', description: 'Title, meta description, canonical, social image.', publicPath: '/impact', Form: SeoForm },
 ];
 
 function ImpactCmsContent() {
-  return <ContentEditorShell pageLabel="Impact" type={TYPE} sections={SECTIONS} validate={validateImpactOverview} />;
+  return <ContentEditorShell pageLabel="Impact" type={TYPE} sections={SECTIONS} validate={validateImpactPage} />;
 }
 
 export default function ImpactCmsPage() {
