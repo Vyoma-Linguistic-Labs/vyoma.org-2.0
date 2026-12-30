@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { countUpFrame, parseCountUp } from './metricCountUp.mjs';
 
 const ACCENT_BORDER = {
   blue: 'border-t-vyoma-blue',
@@ -14,11 +15,10 @@ export function MetricCard({ value, label, accent = 'blue' }) {
   const animated = useRef(false);
 
   useEffect(() => {
-    const numMatch = String(value).match(/[\d,]+/);
-    if (!numMatch) return;
-    const target = parseInt(numMatch[0].replace(/,/g, ''), 10);
-    const prefix = String(value).slice(0, numMatch.index);
-    const suffix = String(value).slice(numMatch.index + numMatch[0].length);
+    // Animates in the CMS value's own number format and always ends on the
+    // exact CMS text (never re-formatted in the visitor's browser locale).
+    const parsed = parseCountUp(value);
+    if (!parsed) return;
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -28,9 +28,7 @@ export function MetricCard({ value, label, accent = 'blue' }) {
             const start = performance.now();
             const step = (now) => {
               const p = Math.max(0, Math.min((now - start) / duration, 1));
-              const eased = 1 - Math.pow(1 - p, 3);
-              const current = Math.round(target * eased);
-              setDisplay(prefix + current.toLocaleString() + suffix);
+              setDisplay(countUpFrame(parsed, p));
               if (p < 1) requestAnimationFrame(step);
             };
             requestAnimationFrame(step);
