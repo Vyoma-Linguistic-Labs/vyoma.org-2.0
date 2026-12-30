@@ -115,11 +115,16 @@ export default async function NewsletterPage() {
                       // dead end instead of letting the browser handle the
                       // Content-Disposition response). Same reasoning already
                       // applied in DocBlocks.jsx's Download link.
+                      // Secondary button: the Archive "Download ↓" look (sky
+                      // background, blue outline, dark-blue text, ↓ icon) at the
+                      // same size, radius and weight as the Read online button
+                      // beside it, so the two line up.
                       <a
                         href={downloadUrlFor(issueDownloadPdf(latest))}
-                        className="font-sans text-[15px] font-bold text-vyoma-blue underline-offset-2 hover:underline"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-vyoma-blue/25 bg-sky-tint px-4 py-2 font-sans text-sm font-semibold text-vyoma-blue-deep transition-colors duration-[var(--duration-fast)] hover:border-vyoma-blue hover:bg-sky-mist focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue motion-reduce:transition-none"
                       >
-                        Download PDF
+                        <span>Download PDF</span>
+                        <span aria-hidden="true">↓</span>
                       </a>
                     )}
                   </div>

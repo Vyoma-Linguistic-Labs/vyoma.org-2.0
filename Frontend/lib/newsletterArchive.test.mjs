@@ -66,3 +66,45 @@ test('Download offers the optional pdfUrl for flipbook issues, the url when it i
   const form = readFileSync(new URL('../components/admin/cms/media/NewsletterArchiveForm.jsx', import.meta.url), 'utf8');
   assert.match(form, /pdfUrl: e\.target\.value/);
 });
+
+test('Latest issue: separate Read online (flipbook) and Download (pdfUrl), admin field present', async () => {
+  const { issueDownloadPdf } = await import('./newsletterArchive.mjs');
+  const latest = { label: 'Jun 2026 · Vol. 9, Issue 1', title: 'June 2026', url: 'https://digitalsanskrit.b-cdn.net/Flipbooks/x/index.html', pdfUrl: 'https://d212p1v4mp4t9l.cloudfront.net/media/june-2026.pdf' };
+  assert.equal(issueDownloadPdf(latest), latest.pdfUrl, 'Download uses the PDF');
+  assert.equal(latest.url.endsWith('index.html'), true, 'Read online stays the flipbook');
+  const form = readFileSync(new URL('../components/admin/cms/media/NewsletterLatestForm.jsx', import.meta.url), 'utf8');
+  assert.match(form, /value=\{value\.pdfUrl \|\| ''\}/);
+  assert.match(form, /onChange=\{\(e\) => onChange\(\{ \.\.\.value, pdfUrl: e\.target\.value \}\)\}/);
+  assert.match(form, /value=\{value\.url \|\| ''\}/, 'Destination URL kept');
+  const page = readFileSync(new URL('../app/(public)/media/newsletter/page.js', import.meta.url), 'utf8');
+  assert.match(page, /href=\{latest\.url\}[\s\S]{0,200}Read online/);
+  assert.match(page, /downloadUrlFor\(issueDownloadPdf\(latest\)\)/);
+});
+
+test('when a newer issue becomes the latest, the previous latest moves into the archive with its PDF', async () => {
+  const { newsletterArchiveView, issueDownloadPdf } = await import('./newsletterArchive.mjs');
+  const june = { label: 'Jun 2026 · Vol. 9, Issue 1', title: 'June 2026', url: 'https://cdn.example/june/index.html', pdfUrl: 'https://cdn.example/june.pdf' };
+  const dec = { label: 'Dec 2026 · Vol. 9, Issue 2', title: 'Dec 2026', url: 'https://cdn.example/dec.pdf' };
+  const archiveBefore = [{ year: '2026', issues: [june] }, ...archive.slice(1)];
+  const before = newsletterArchiveView({ latest: june, archive: archiveBefore });
+  assert.equal(before.count, 9);
+  assert.ok(!before.groups.some((g) => g.issues.includes(june)), 'June 2026 is featured, not in the archive list');
+  const after = newsletterArchiveView({ latest: dec, archive: [{ year: '2026', issues: [dec, june] }, ...archive.slice(1)] });
+  const moved = after.groups.find((g) => g.year === '2026').issues.find((i) => i.label === june.label);
+  assert.equal(after.count, 10);
+  assert.equal(after.range, '2011–2026');
+  assert.equal(issueDownloadPdf(moved), 'https://cdn.example/june.pdf', 'its Download is preserved in the archive');
+  assert.equal(moved.url, june.url, 'its Read online is preserved');
+});
+
+test('Latest issue Download PDF is a secondary outlined button matching Read online (archive styling kept)', () => {
+  const page = readFileSync(new URL('../app/(public)/media/newsletter/page.js', import.meta.url), 'utf8');
+  const dl = page.slice(page.indexOf('href={downloadUrlFor(issueDownloadPdf(latest))}'), page.indexOf('Download PDF</span>'));
+  for (const cls of ['inline-flex', 'rounded-lg', 'border', 'border-vyoma-blue/25', 'bg-sky-tint', 'px-4', 'py-2', 'text-sm', 'font-semibold', 'text-vyoma-blue-deep', 'hover:bg-sky-mist']) {
+    assert.ok(dl.includes(cls), `Download button has ${cls}`);
+  }
+  assert.doesNotMatch(dl, /hover:underline/, 'no longer a plain text link');
+  assert.match(page, /<Button variant="solid" href=\{latest\.url\}/, 'Read online stays the primary button');
+  const row = readFileSync(new URL('../components/sections/media/IssueRow.jsx', import.meta.url), 'utf8');
+  assert.match(row, /rounded-pill border border-vyoma-blue\/25 bg-sky-tint px-3\.5 py-1\.5 font-sans text-xs font-bold text-vyoma-blue-deep/, 'Archive Download styling unchanged');
+});
