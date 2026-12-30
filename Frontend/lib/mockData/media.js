@@ -10,6 +10,9 @@ export const MEDIA_SECTIONS = [
   { title: 'Testimonials', body: 'Voices from learners, volunteers, and partners on their experience with Vyoma.', href: '/media/testimonials' },
   { title: 'Newsletter', body: 'Subscribe for periodic updates on programs and impact.', href: '/media/newsletter' },
   { title: 'Gallery', body: 'Photographs from our work, events, and recognition.', href: '/media/gallery' },
+  { title: 'Resources', body: 'Curated directory of Sanskrit repositories, dictionaries, and tools (Where Sanskrit).', href: '/media/resources' },
+  { title: 'What Sanskrit?', body: 'Knowledge repository across Veda, Vedanga, Darshana, Kavya, and related Vyoma courses.', href: '/media/what-sanskrit' },
+  { title: 'Where IKS', body: 'O-MANTRI curated directory of Indian Knowledge Systems across Universal, Domain, and Auxiliary series.', href: '/media/where-iks' },
 ];
 
 // --- Press ----------------------------------------------------------------
@@ -150,58 +153,13 @@ export const GALLERY_ALBUMS = [
   { title: 'Sanskrit as Medicine', count: null },
 ];
 
-// --- Resources ------------------------------------------------------------
-
-export const RESOURCE_CATEGORIES = [
-  'Repositories of Sanskrit Texts',
-  'Video Based Learning',
-  'Magazines & Journals',
-  'Blogs',
-  'Dictionaries',
-  'Computational Tools',
-  'Tools for Typing, OCR, Fonts',
-  'eLearning',
-];
-
-export const RESOURCE_ROWS = {
-  'Repositories of Sanskrit Texts': [
-    { title: 'Portal to Sanskrit Resources', desc: '100+ links across various headings', link: '#' },
-    { title: 'Sanskrit Library', desc: 'Vast collection of texts in IAST format, proofread and tagged', link: '#' },
-    { title: 'eBooks and Texts – Internet Archive', desc: 'Scanned printed books as PDF, audio books, manuscript images', link: '#' },
-  ],
-  'Video Based Learning': [
-    { title: 'Vyoma Sanskrit Learning Channel', desc: 'Structured video lessons for beginner to advanced learners', link: '#' },
-    { title: 'Samskrita Bharati Video Series', desc: 'Spoken Sanskrit lessons through immersive video', link: '#' },
-    { title: 'Sanskrit Grammar Explained', desc: 'Lecture series covering core grammar concepts', link: '#' },
-  ],
-  'Magazines & Journals': [
-    { title: 'Sanskrit Vimarshah', desc: 'Peer-reviewed journal on Sanskrit studies and linguistics', link: '#' },
-    { title: 'Indological Journal Archive', desc: 'Digitised back issues of leading Indology journals', link: '#' },
-    { title: 'Samskrita Pratibha', desc: 'Quarterly magazine on contemporary Sanskrit writing', link: '#' },
-  ],
-  'Blogs': [
-    { title: 'Sanskrit Documents Blog', desc: 'Notes and updates on newly digitised Sanskrit texts', link: '#' },
-    { title: 'Learning Sanskrit Blog', desc: 'Personal essays and tips from long-time learners', link: '#' },
-    { title: 'Indic Studies Notes', desc: 'Short-form posts on Sanskrit grammar and literature', link: '#' },
-  ],
-  'Dictionaries': [
-    { title: 'Monier-Williams Online', desc: 'Searchable digitised Sanskrit-English dictionary', link: '#' },
-    { title: 'Apte’s Practical Dictionary', desc: 'Full-text searchable practical Sanskrit-English dictionary', link: '#' },
-    { title: 'Amarakosha Online', desc: 'Classical Sanskrit thesaurus with searchable entries', link: '#' },
-  ],
-  'Computational Tools': [
-    { title: 'Sanskrit Heritage Reader', desc: 'Morphological parser and sandhi splitter for Sanskrit text', link: '#' },
-    { title: 'SanskritNLP', desc: 'Open-source NLP toolkit for Sanskrit corpus processing', link: '#' },
-    { title: 'Sandhi Analyzer', desc: 'Automated tool for splitting and analysing sandhi joins', link: '#' },
-  ],
-  'Tools for Typing, OCR, Fonts': [
-    { title: 'Google Input Tools – Sanskrit', desc: 'Transliteration-based typing tool for Sanskrit script', link: '#' },
-    { title: 'Sanskrit OCR', desc: 'Optical character recognition for Devanagari manuscripts', link: '#' },
-    { title: 'Devanagari Unicode Fonts Pack', desc: 'Curated collection of free Unicode-compliant fonts', link: '#' },
-  ],
-  'eLearning': [
-    { title: 'Vyoma Courses Platform', desc: 'Self-paced structured courses from beginner to scholar level', link: '#' },
-    { title: 'Samskrita Bharati eLearning', desc: 'Online spoken Sanskrit certificate programs', link: '#' },
-    { title: 'IGNOU Sanskrit Courses', desc: 'Distance-learning diploma and degree programs in Sanskrit', link: '#' },
-  ],
-};
+// --- Resources (Where Sanskrit) + What Sanskrit? + Where IKS ------------
+export {
+  RESOURCE_CATEGORIES,
+  RESOURCE_ROWS,
+  WHAT_SANSKRIT_CATEGORIES,
+  WHAT_SANSKRIT_ROWS,
+  WHERE_IKS_SERIES,
+  WHERE_IKS_CATEGORIES,
+  WHERE_IKS_ROWS,
+} from './migratedMediaData.js';

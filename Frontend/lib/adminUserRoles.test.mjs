@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { ASSIGNABLE_ROLE_OPTIONS, EMPTY_NEW_USER, createUserRequest, isAssignableRole, roleLabel } from './adminUserRoles.js';
 import { ASSIGNABLE_ROLE_KEYS } from '../../Backend/src/modules/auth/assignableRoles.js';
 
-test('the dropdown offers exactly the five assignable roles with professional names, never Super Admin', () => {
+test('the dropdown offers Sub Admin, the four department roles, and IKS Editor, never Super Admin', () => {
   assert.deepEqual(
     ASSIGNABLE_ROLE_OPTIONS.map((o) => [o.value, o.label]),
     [
@@ -14,6 +14,7 @@ test('the dropdown offers exactly the five assignable roles with professional na
       ['marketing_admin', 'Marketing Admin'],
       ['hr_admin', 'HR & Administration'],
       ['blog_editor', 'Blog Editor'],
+      ['iks_editor', 'IKS Editor'],
     ]
   );
   assert.ok(!ASSIGNABLE_ROLE_OPTIONS.some((o) => o.value === 'super_admin'));

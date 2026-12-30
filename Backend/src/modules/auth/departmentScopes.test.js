@@ -19,6 +19,7 @@ import * as media from '../../../scripts/seedData/media.js';
 import * as privacy from '../../../scripts/seedData/privacy.js';
 import * as terms from '../../../scripts/seedData/terms.js';
 import { ALLOWED_TOP_LEVEL_KEYS } from '../settings/setting.model.js';
+import { IKS_SECTION_KEYS } from '../content/iksStudio.js';
 import {
   CHANGE_CONTROLLED_RESOURCES,
   CMS_CORE_ONLY_SECTIONS,
@@ -67,7 +68,7 @@ const KNOWN_SECTIONS = {
   'pages/donate': keys(donate),
   'pages/faq': keys(faq),
   'pages/contact': keys(contact),
-  'pages/media': [...keys(media), 'GALLERY_VIDEOS'],
+  'pages/media': [...keys(media), 'GALLERY_VIDEOS', ...Object.values(IKS_SECTION_KEYS).flatMap((k) => Object.values(k))],
   'pages/privacy': keys(privacy),
   'pages/terms': keys(terms),
 };

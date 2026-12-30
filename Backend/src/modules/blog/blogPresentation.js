@@ -17,6 +17,17 @@ const LEGACY_CATEGORY_NAME_MAP = {
   'Guru- purnima': 'Guru Pūrṇimā',
 };
 
+const LEGACY_AUTHOR_ALIASES = {
+  'prasanna.vyoma@gmail.com': 'Vyoma team',
+};
+
+export function normalizeBlogAuthor(author) {
+  if (typeof author !== 'string') return '';
+  const trimmed = author.replace(/\u00a0/g, ' ').trim();
+  if (!trimmed) return '';
+  return LEGACY_AUTHOR_ALIASES[trimmed.toLowerCase()] || trimmed;
+}
+
 export function normalizeBlogTitle(title) {
   if (typeof title !== 'string') return '';
   return title.replace(/\u00a0/g, ' ').replace(/\s+\?/g, '?');

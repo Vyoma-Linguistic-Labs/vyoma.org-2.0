@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { BlogCard } from './BlogCard';
 import { BlogSearchBox } from './BlogSearchBox';
-import { BlogListMemoryBanner } from './BlogReadingMemory';
+import { BlogListMemoryBanner, BlogSavedShelf } from './BlogReadingMemory';
 import { NewsletterSubscribeForm } from './NewsletterSubscribeForm';
 
-function pageHref({ category, tag, q, page, literal = false } = {}) {
+function pageHref({ category, tag, q, sort, page, literal = false } = {}) {
   const params = new URLSearchParams();
   if (category) params.set('category', category);
   if (tag) params.set('tag', tag);
   if (q) params.set('q', q);
+  if (sort && sort !== 'newest') params.set('sort', sort);
   if (literal) params.set('literal', '1');
   if (page && page > 1) params.set('page', String(page));
   const qs = params.toString();
@@ -102,6 +103,7 @@ export function BlogListClient({
   activeCategory,
   activeTag,
   activeQuery,
+  activeSort = 'newest',
   searchCorpus = [],
   searchInsights = null,
 }) {
@@ -112,6 +114,9 @@ export function BlogListClient({
   const rangeStart = posts.length > 0 ? (currentPage - 1) * pageLimit + 1 : 0;
   const rangeEnd = posts.length > 0 ? rangeStart + posts.length - 1 : 0;
   const hasFilters = Boolean(activeCategory || activeTag || activeQuery);
+  const showSpotlight = currentPage === 1 && !hasFilters && activeSort === 'newest' && posts.length >= 2;
+  const spotlightPost = showSpotlight ? posts[0] : null;
+  const gridPosts = showSpotlight ? posts.slice(1) : posts;
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
@@ -250,25 +255,65 @@ export function BlogListClient({
               activeCategory={activeCategory}
               activeTag={activeTag}
               activeQuery={activeQuery}
+              activeSort={activeSort}
               currentPage={currentPage}
             />
 
-            {posts.length > 0 && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-sans text-xs font-medium text-charcoal/70">
-                <span>
-                  Showing {rangeStart}–{rangeEnd} of {totalMatching} {totalMatching === 1 ? 'article' : 'articles'}
-                </span>
-                {totalPages > 1 && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="font-sans text-xs font-medium text-charcoal/70">
+                {posts.length > 0 ? (
                   <span>
-                    Page {currentPage} of {totalPages}
+                    Showing {rangeStart}–{rangeEnd} of {totalMatching} {totalMatching === 1 ? 'article' : 'articles'}
+                    {totalPages > 1 ? ` · Page ${currentPage} of ${totalPages}` : ''}
                   </span>
+                ) : (
+                  <span>0 matching articles</span>
                 )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="group"
+                  aria-label="Sort blog articles"
+                  className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-white p-0.5 font-sans text-xs shadow-2xs"
+                >
+                  {[
+                    { id: 'newest', label: 'Newest' },
+                    { id: 'oldest', label: 'Oldest' },
+                    { id: 'quick', label: 'Quick Reads' },
+                  ].map((opt) => {
+                    const active = activeSort === opt.id;
+                    return (
+                      <Link
+                        key={opt.id}
+                        href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, sort: opt.id, page: 1 })}
+                        prefetch={false}
+                        aria-current={active ? 'true' : undefined}
+                        className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                          active
+                            ? 'bg-vyoma-blue text-white shadow-xs'
+                            : 'text-charcoal/75 hover:text-vyoma-blue-deep'
+                        }`}
+                      >
+                        {opt.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                <BlogSavedShelf />
+              </div>
+            </div>
+
+            {spotlightPost && (
+              <div className="mb-6">
+                <BlogCard post={spotlightPost} large />
               </div>
             )}
 
             {posts.length > 0 ? (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {posts.map((post) => (
+                {gridPosts.map((post) => (
                   <BlogCard key={post.slug} post={post} />
                 ))}
               </div>
@@ -359,7 +404,7 @@ export function BlogListClient({
             {totalPages > 1 && (
               <nav aria-label="Blog pagination" className="mt-8 flex flex-wrap items-center justify-center gap-2 font-sans text-sm">
                 <Link
-                  href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, page: currentPage - 1 })}
+                  href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, sort: activeSort, page: currentPage - 1 })}
                   prefetch={false}
                   aria-disabled={currentPage <= 1}
                   className={`rounded-full border border-[var(--border-subtle)] bg-white px-4 py-2 font-semibold text-vyoma-blue-deep shadow-sm transition-colors hover:border-vyoma-blue hover:bg-sky-mist ${
@@ -371,7 +416,7 @@ export function BlogListClient({
                 {pageNumbers.map((num) => (
                   <Link
                     key={num}
-                    href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, page: num })}
+                    href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, sort: activeSort, page: num })}
                     prefetch={false}
                     aria-current={num === currentPage ? 'page' : undefined}
                     className={`flex h-9 w-9 items-center justify-center rounded-full font-semibold transition-colors ${
@@ -384,7 +429,7 @@ export function BlogListClient({
                   </Link>
                 ))}
                 <Link
-                  href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, page: currentPage + 1 })}
+                  href={pageHref({ category: activeCategory, tag: activeTag, q: activeQuery, sort: activeSort, page: currentPage + 1 })}
                   prefetch={false}
                   aria-disabled={currentPage >= totalPages}
                   className={`rounded-full border border-[var(--border-subtle)] bg-white px-4 py-2 font-semibold text-vyoma-blue-deep shadow-sm transition-colors hover:border-vyoma-blue hover:bg-sky-mist ${

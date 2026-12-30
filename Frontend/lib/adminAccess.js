@@ -41,6 +41,10 @@ export function isDepartmentProfile(profile) {
   return isDepartmentKey(profile?.department);
 }
 
+export function isDedicatedIksProfile(profile) {
+  return profile?.roleKey === 'iks_editor';
+}
+
 // Approval decisions: backend-restricted to the super_admin role.
 export function canDecideApprovals(profile) {
   return profile?.roleKey === 'super_admin' && permissionsOf(profile).includes('*');
@@ -141,6 +145,15 @@ export function departmentNavFor(profile) {
   return visibleDepartmentScreens(profile, department).map((screen) => ({ key: screen.key, label: screen.label, href: screenHref(department, screen) }));
 }
 
+export function iksNavFor(profile) {
+  if (!isDedicatedIksProfile(profile)) return null;
+  if (!hasPermission(profile, 'iks:read')) return [];
+  return [
+    { key: 'what-sanskrit', label: 'What Sanskrit? Builder', href: '/admin/content/what-sanskrit' },
+    { key: 'where-iks', label: 'Where IKS Builder', href: '/admin/content/where-iks' },
+  ];
+}
+
 // Additional grouped navigation for core administrators: department
 // dashboards they may open, and approval management for reviewers. Admin
 // (no department dashboard permissions) receives nothing.
@@ -155,6 +168,7 @@ export function coreDepartmentNavFor(profile) {
 }
 
 export function homePathFor(profile) {
+  if (isDedicatedIksProfile(profile)) return '/admin/content/what-sanskrit';
   return isDepartmentProfile(profile) ? base(profile.department) : '/admin/dashboard';
 }
 
@@ -189,6 +203,17 @@ export function routeAccess(pathname, profile) {
   if (matches(pathname, '/admin/approvals')) return canDecideApprovals(profile) ? { allowed: true } : { allowed: false };
   if (matches(pathname, '/admin/users')) return canManageUsers(profile) ? { allowed: true } : { allowed: false };
 
+  if (isDedicatedIksProfile(profile)) {
+    if (pathname === '/admin' || matches(pathname, '/admin/dashboard')) return { allowed: false, redirect: homePathFor(profile) };
+    if (
+      (matches(pathname, '/admin/content/what-sanskrit') || matches(pathname, '/admin/content/where-iks')) &&
+      hasPermission(profile, 'iks:read')
+    ) {
+      return { allowed: true };
+    }
+    return { allowed: false };
+  }
+
   if (!isDepartmentProfile(profile)) return { allowed: true }; // existing core routes: unchanged
 
   // Department sessions: the generic admin home sends them to their own
@@ -222,6 +247,7 @@ export function gateDecision({ status, pathname, profile, profileStatus, user, u
 // Human-readable role label for the session header.
 export function roleLabelFor(profile) {
   if (isDepartmentProfile(profile)) return DEPARTMENTS[profile.department].title;
+  if (isDedicatedIksProfile(profile)) return 'IKS Editor';
   if (profile?.roleKey === 'super_admin') return 'Super Admin';
   if (profile?.roleKey === 'admin') return 'Admin';
   return profile?.roleKey || '';

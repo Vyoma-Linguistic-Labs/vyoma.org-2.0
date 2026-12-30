@@ -7,21 +7,233 @@ import {
   clearArticleMemory,
   clearBlogListMemory,
   getLastResumableArticle,
+  getSavedArticleMemory,
   getSavedBlogListMemory,
+  getSavedBookmarks,
+  isArticleBookmarked,
+  removeArticleBookmark,
   saveBlogListMemory,
+  toggleArticleBookmark,
 } from '@/lib/blogReadingMemory.mjs';
 
-function buildCurrentHref({ category, tag, query, page }) {
+function buildCurrentHref({ category, tag, query, sort, page }) {
   const params = new URLSearchParams();
   if (category) params.set('category', category);
   if (tag) params.set('tag', tag);
   if (query) params.set('q', query);
+  if (sort && sort !== 'newest') params.set('sort', sort);
   if (page && page > 1) params.set('page', String(page));
   const qs = params.toString();
   return qs ? `/blog?${qs}` : '/blog';
 }
 
-export function BlogListMemoryBanner({ activeCategory = '', activeTag = '', activeQuery = '', currentPage = 1 }) {
+function BookmarkIcon({ filled = false, className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+export function BlogBookmarkButton({
+  slug,
+  title = '',
+  category = '',
+  excerpt = '',
+  variant = 'card',
+}) {
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (!slug) return undefined;
+    setSaved(isArticleBookmarked(slug));
+    const onSync = () => setSaved(isArticleBookmarked(slug));
+    window.addEventListener('vyoma:blog-bookmarks-changed', onSync);
+    return () => window.removeEventListener('vyoma:blog-bookmarks-changed', onSync);
+  }, [slug]);
+
+  if (!slug) return null;
+
+  const handleToggle = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const res = toggleArticleBookmark({ slug, title, category, excerpt });
+    setSaved(res.saved);
+  };
+
+  if (variant === 'toolbar') {
+    return (
+      <button
+        type="button"
+        onClick={handleToggle}
+        aria-pressed={saved}
+        aria-label={saved ? 'Remove bookmark' : 'Save article for later'}
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-sans text-xs font-semibold transition-colors ${
+          saved
+            ? 'border-amber-gold bg-amber-gold/15 text-vyoma-blue-deep'
+            : 'border-[var(--border-subtle)] bg-white text-charcoal/80 hover:border-vyoma-blue/35 hover:text-vyoma-blue-deep'
+        }`}
+      >
+        <BookmarkIcon filled={saved} className="h-3.5 w-3.5 text-vyoma-blue" />
+        <span>{saved ? 'Saved' : 'Save'}</span>
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleToggle}
+      aria-pressed={saved}
+      aria-label={saved ? `Remove ${title} from saved articles` : `Save ${title} for later`}
+      title={saved ? 'Saved to your reading list' : 'Save article to read later'}
+      className={`absolute right-3 top-3 z-20 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-all ${
+        saved
+          ? 'border-amber-gold bg-amber-gold text-vyoma-blue-deep'
+          : 'border-white/40 bg-white/90 text-vyoma-blue-deep hover:border-vyoma-blue hover:bg-white'
+      }`}
+    >
+      <BookmarkIcon filled={saved} className="h-4 w-4" />
+    </button>
+  );
+}
+
+export function BlogCardStatusBadge({ slug }) {
+  const [pct, setPct] = useState(0);
+
+  useEffect(() => {
+    if (!slug) return undefined;
+    const sync = () => {
+      const saved = getSavedArticleMemory(slug);
+      setPct(Number(saved?.pct) || 0);
+    };
+    sync();
+    window.addEventListener('vyoma:blog-reading-memory-changed', sync);
+    return () => window.removeEventListener('vyoma:blog-reading-memory-changed', sync);
+  }, [slug]);
+
+  if (pct >= 95) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-teal/10 px-2.5 py-0.5 font-sans text-[11px] font-bold text-teal">
+        <span aria-hidden="true">✓</span>
+        <span>Read</span>
+      </span>
+    );
+  }
+  if (pct >= 10) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue tabular-nums">
+        {pct}% read
+      </span>
+    );
+  }
+  return null;
+}
+
+export function BlogSavedShelf() {
+  const [bookmarks, setBookmarks] = useState([]);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setBookmarks(getSavedBookmarks());
+    const onSync = () => setBookmarks(getSavedBookmarks());
+    window.addEventListener('vyoma:blog-bookmarks-changed', onSync);
+    return () => window.removeEventListener('vyoma:blog-bookmarks-changed', onSync);
+  }, []);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-sans text-xs font-semibold transition-colors ${
+          open || bookmarks.length > 0
+            ? 'border-vyoma-blue/25 bg-white text-vyoma-blue-deep hover:border-vyoma-blue hover:bg-sky-tint'
+            : 'border-[var(--border-subtle)] bg-white text-charcoal/65 hover:text-vyoma-blue-deep'
+        }`}
+      >
+        <BookmarkIcon filled={bookmarks.length > 0} className="h-3.5 w-3.5 text-amber-gold" />
+        <span>Saved ({bookmarks.length})</span>
+      </button>
+
+      {open && (
+        <div
+          role="region"
+          aria-label="Saved reading list"
+          className="absolute right-0 top-[calc(100%+8px)] z-40 w-[min(calc(100vw-2rem),340px)] overflow-hidden rounded-2xl border border-vyoma-blue/20 bg-white shadow-[0_18px_40px_-12px_rgba(0,30,86,0.28)]"
+        >
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-sky-tint/70 px-4 py-2.5">
+            <span className="font-display text-sm font-semibold text-vyoma-blue-deep">
+              Saved Articles ({bookmarks.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close saved articles list"
+              className="cursor-pointer rounded-full px-2 py-0.5 font-sans text-xs font-bold text-charcoal/65 hover:bg-white hover:text-vyoma-blue-deep"
+            >
+              ×
+            </button>
+          </div>
+
+          {bookmarks.length > 0 ? (
+            <ul className="max-h-[300px] divide-y divide-[var(--border-subtle)] overflow-y-auto">
+              {bookmarks.map((item) => (
+                <li key={item.slug} className="flex items-start justify-between gap-2 px-4 py-3 hover:bg-sky-tint/40">
+                  <div className="min-w-0 flex-1">
+                    {item.category && (
+                      <span className="font-sans text-[10px] font-bold uppercase tracking-wide text-teal">
+                        {item.category}
+                      </span>
+                    )}
+                    <Link
+                      href={`/blog/${item.slug}`}
+                      prefetch={false}
+                      onClick={() => setOpen(false)}
+                      className="block truncate font-display text-sm font-semibold text-vyoma-blue-deep hover:text-vyoma-blue"
+                    >
+                      {item.title}
+                    </Link>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeArticleBookmark(item.slug)}
+                    aria-label={`Remove ${item.title}`}
+                    className="shrink-0 cursor-pointer rounded-full px-2 py-0.5 font-sans text-xs font-semibold text-charcoal/55 hover:bg-sky-mist hover:text-vyoma-blue-deep"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-4 py-6 text-center font-sans text-xs text-charcoal/70">
+              Tap the bookmark icon on any article card to save it here for later.
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BlogListMemoryBanner({
+  activeCategory = '',
+  activeTag = '',
+  activeQuery = '',
+  activeSort = 'newest',
+  currentPage = 1,
+}) {
   const router = useRouter();
   const [articleMemory, setArticleMemory] = useState(null);
   const [listMemory, setListMemory] = useState(null);
@@ -31,6 +243,7 @@ export function BlogListMemoryBanner({ activeCategory = '', activeTag = '', acti
     category: activeCategory,
     tag: activeTag,
     query: activeQuery,
+    sort: activeSort,
     page: currentPage,
   });
 
@@ -166,9 +379,11 @@ export function BlogListMemoryBanner({ activeCategory = '', activeTag = '', acti
                     style={{ width: `${Math.max(6, articleMemory.pct)}%` }}
                   />
                 </div>
-                {articleMemory.sectionTitle && (
+                {(articleMemory.sectionTitle || articleMemory.blockText) && (
                   <span className="truncate font-sans text-xs text-charcoal/70">
-                    Section: {articleMemory.sectionTitle}
+                    {articleMemory.sectionTitle
+                      ? `Section: ${articleMemory.sectionTitle}`
+                      : `Stopped at: "${articleMemory.blockText}…"`}
                   </span>
                 )}
               </div>

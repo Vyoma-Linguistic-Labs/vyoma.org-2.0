@@ -4,6 +4,7 @@ import { expectScalarQueryParam } from '../../utils/queryValidation.js';
 import { env } from '../../config/env.js';
 import {
   LEGACY_CATEGORY_FALLBACKS,
+  normalizeBlogAuthor,
   normalizeBlogTitle,
   normalizeCategoryName,
   expandCategoryFilter,
@@ -25,7 +26,7 @@ function presentPublic(doc, viewData) {
     excerpt: viewData?.excerpt ?? '',
     body: normalizeBlogBody(viewData?.body ?? ''),
     featuredImage: resolveFeaturedImage(doc, viewData),
-    author: viewData?.author ?? '',
+    author: normalizeBlogAuthor(viewData?.author ?? ''),
     categories: resolveCategories(doc, viewData),
     tags: viewData?.tags ?? [],
     seo: viewData?.seo ?? {},

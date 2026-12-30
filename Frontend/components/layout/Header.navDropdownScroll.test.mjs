@@ -15,17 +15,16 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(__dirname, 'Header.jsx'), 'utf8');
 
-test('the dropdown panel is height-capped to 6 complete rows (262px) and scrolls internally (overflow-y-auto) in both open and closed states', () => {
-  assert.match(source, /'dropdown-scroll absolute left-0 top-\[calc\(100%\+10px\)\] z-30 max-h-\[262px\] min-w-\[236px\] overflow-y-auto rounded-xl border border-\[var\(--border-subtle\)\] bg-white\/95 py-2 shadow-hover ring-1 ring-vyoma-blue\/5 backdrop-blur-md transition-all duration-\[var\(--duration-fast\)\]'/);
-  assert.match(source, /'dropdown-scroll invisible pointer-events-none absolute left-0 top-\[calc\(100%\+10px\)\] z-30 max-h-\[262px\] min-w-\[236px\] translate-y-1 overflow-y-auto rounded-xl border border-\[var\(--border-subtle\)\] bg-white\/95 py-2 opacity-0 shadow-hover ring-1 ring-vyoma-blue\/5 backdrop-blur-md transition-all duration-\[var\(--duration-fast\)\]'/);
+test('the dropdown panel uses a responsive max-h-[min(460px,72vh)] cap so all 9 Media rows display without hiding items behind scroll while staying bounded on short viewports', () => {
+  assert.match(source, /'dropdown-scroll absolute left-0 top-\[calc\(100%\+10px\)\] z-30 max-h-\[min\(460px,72vh\)\] min-w-\[236px\] overflow-y-auto rounded-xl border border-\[var\(--border-subtle\)\] bg-white\/95 py-2 shadow-hover ring-1 ring-vyoma-blue\/5 backdrop-blur-md transition-all duration-\[var\(--duration-fast\)\]'/);
+  assert.match(source, /'dropdown-scroll invisible pointer-events-none absolute left-0 top-\[calc\(100%\+10px\)\] z-30 max-h-\[min\(460px,72vh\)\] min-w-\[236px\] translate-y-1 overflow-y-auto rounded-xl border border-\[var\(--border-subtle\)\] bg-white\/95 py-2 opacity-0 shadow-hover ring-1 ring-vyoma-blue\/5 backdrop-blur-md transition-all duration-\[var\(--duration-fast\)\]'/);
 });
 
-test('the Media dropdown\'s rows 2-6 (in navConfig.js\'s own declared order, row 1 being the synthetic "Media Overview" link NavItem renders from item.href) are Press/Events/Testimonials/Newsletter/Gallery -- Resources (row 7) and everything after it are reachable only by scrolling', () => {
+test('the Media dropdown includes Press, Events, Testimonials, Newsletter, Gallery, Resources, What Sanskrit?, and Where IKS in order', () => {
   const navConfigSource = fs.readFileSync(path.join(__dirname, '..', '..', 'lib', 'navConfig.js'), 'utf8');
   const mediaBlock = navConfigSource.slice(navConfigSource.indexOf("label: 'Media'"), navConfigSource.indexOf("label: 'Join Us'"));
   const labels = [...mediaBlock.matchAll(/label: '([^']+)'/g)].map((m) => m[1]).filter((l) => l !== 'Media');
-  assert.deepEqual(labels.slice(0, 5), ['Press', 'Events', 'Testimonials', 'Newsletter', 'Gallery']);
-  assert.equal(labels[5], 'Resources', 'Resources must be the first item requiring a scroll (row 7 overall), not visible initially');
+  assert.deepEqual(labels, ['Press', 'Events', 'Testimonials', 'Newsletter', 'Gallery', 'Resources', 'What Sanskrit?', 'Where IKS']);
 });
 
 test('this applies to every multi-child nav item\'s dropdown generically (NavItem is one shared component, not duplicated per label)', () => {

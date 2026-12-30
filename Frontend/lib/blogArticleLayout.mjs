@@ -307,20 +307,26 @@ export function prepareBlogArticleContent(bodyHtml, { coverUrl = null, fallbackA
   const dedupedAuthors = [];
   const seenNames = new Set();
   for (const a of authors) {
-    const key = a.name.toLowerCase();
+    const cleanAuthorName = /^prasanna\.vyoma@gmail\.com$/i.test(a.name) ? 'Vyoma team' : a.name;
+    const key = cleanAuthorName.toLowerCase();
     if (seenNames.has(key)) continue;
     seenNames.add(key);
-    dedupedAuthors.push(a);
+    dedupedAuthors.push({ ...a, name: cleanAuthorName });
   }
 
   if (dedupedAuthors.length === 0 && fallbackAuthor) {
     const normalizedAuthor = String(fallbackAuthor).trim();
     if (normalizedAuthor) {
+      const displayName = /^vyoma$/i.test(normalizedAuthor)
+        ? 'Vyoma Editorial Team'
+        : /^prasanna\.vyoma@gmail\.com$/i.test(normalizedAuthor)
+          ? 'Vyoma team'
+          : normalizedAuthor;
       dedupedAuthors.push({
-        name: /^vyoma$/i.test(normalizedAuthor) ? 'Vyoma Editorial Team' : normalizedAuthor,
+        name: displayName,
         role: 'Vyoma Linguistic Labs Foundation',
         avatarUrl: null,
-        avatarAlt: normalizedAuthor,
+        avatarAlt: displayName,
       });
     }
   }

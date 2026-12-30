@@ -1,6 +1,8 @@
 import { getWhatSanskrit } from '@/services/mediaService';
 import { PageHero } from '@/components/sections/PageHero';
 import { WhatSanskritTabs } from '@/components/sections/media/WhatSanskritTabs';
+import { IksPageBlocks } from '@/components/sections/media/IksPageBlocks';
+import { DEFAULT_WHAT_SANSKRIT_META, splitBlocksByPlacement } from '@/lib/iksPageBlocks.mjs';
 import { pageMetadata } from '@/lib/seo';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
@@ -16,23 +18,34 @@ export const metadata = pageMetadata({
 });
 
 export default async function WhatSanskritPage() {
-  const { categories, rows } = await getWhatSanskrit();
+  const { categories, rows, meta, blocks } = await getWhatSanskrit();
+  const hero = meta || DEFAULT_WHAT_SANSKRIT_META;
+  const { above, below } = splitBlocksByPlacement(blocks);
 
   return (
     <div className="font-sans">
       <PageHero
-        eyebrow="Media"
+        eyebrow={hero.eyebrow || 'Media'}
         eyebrowSize="text-[16px]"
-        title="What Sanskrit ???"
-        body={[
-          'Illustrative representation of Knowledge repository in Sanskrit',
-          'A few of the Vyoma courses & videos which introduce some of the topics from the above knowledge repository are listed below:',
-        ]}
-      />
+        title={hero.title || DEFAULT_WHAT_SANSKRIT_META.title}
+        body={hero.body?.length ? hero.body : DEFAULT_WHAT_SANSKRIT_META.body}
+      >
+        {hero.heroImage?.url && (
+          <div className="mx-auto mt-4 max-w-[680px] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white shadow-card">
+            <img
+              src={hero.heroImage.url}
+              alt={hero.heroImage.alt || hero.title || 'What Sanskrit banner'}
+              className="max-h-[260px] w-full object-cover"
+            />
+          </div>
+        )}
+      </PageHero>
 
-      <section className="bg-white px-8 py-12">
-        <div className="mx-auto max-w-[1100px]">
+      <section className="bg-white px-4 py-8 sm:px-8 sm:py-12">
+        <div className="mx-auto flex max-w-[1100px] flex-col gap-10">
+          {above.length > 0 && <IksPageBlocks blocks={above} />}
           <WhatSanskritTabs categories={categories} rows={rows} />
+          {below.length > 0 && <IksPageBlocks blocks={below} />}
         </div>
       </section>
     </div>
