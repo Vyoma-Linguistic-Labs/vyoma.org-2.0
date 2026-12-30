@@ -48,9 +48,9 @@ export function WhatSanskritTabs({
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-hover sm:p-8">
+    <div className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-5 shadow-hover sm:p-8">
       {introText && (
-        <p className="mb-5 font-sans text-[15px] font-medium leading-relaxed text-charcoal/85 sm:text-base">
+        <p className="mb-5 border-b border-[var(--border-subtle)] pb-4 font-sans text-[15px] font-medium leading-relaxed text-charcoal/85 sm:text-base">
           {introText}
         </p>
       )}
@@ -58,6 +58,7 @@ export function WhatSanskritTabs({
       <div role="tablist" aria-label="Sanskrit knowledge categories" className="mb-6 flex flex-wrap gap-2">
         {safeCategories.map((c) => {
           const active = c === tab;
+          const count = (safeRows[c] || []).length;
           return (
             <button
               key={c}
@@ -68,13 +69,20 @@ export function WhatSanskritTabs({
                 setTab(c);
                 setPage(1);
               }}
-              className={`rounded-md px-4 py-2 font-sans text-sm font-semibold transition-colors ${
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-sans text-sm font-semibold transition-all duration-[var(--duration-fast)] ${
                 active
-                  ? 'bg-vyoma-blue text-white shadow-xs'
-                  : 'bg-charcoal text-white hover:bg-vyoma-blue-deep'
+                  ? 'border-vyoma-blue bg-vyoma-blue text-white shadow-sm'
+                  : 'border-[var(--border-subtle)] bg-sky-tint/70 text-vyoma-blue-deep hover:border-vyoma-blue/35 hover:bg-sky-mist/70'
               }`}
             >
-              {c}
+              <span>{c}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                  active ? 'bg-white/20 text-white' : 'bg-white text-vyoma-blue'
+                }`}
+              >
+                {count}
+              </span>
             </button>
           );
         })}
@@ -83,43 +91,60 @@ export function WhatSanskritTabs({
       {all.length === 0 ? (
         <p className="font-sans text-[15px] text-charcoal/70">No courses listed in this category yet.</p>
       ) : useProseLayout ? (
-        <div className="space-y-3 rounded-lg border border-[var(--border-subtle)]/70 bg-sky-tint/30 p-5">
+        <div className="space-y-3 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/45 to-white p-5">
           {groups.map((group, gi) =>
             group.items.map((r, ri) => (
-              <p key={`${r.link}-${gi}-${ri}`} className="font-sans text-[15px] leading-relaxed text-charcoal">
+              <div
+                key={`${r.link}-${gi}-${ri}`}
+                className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border-subtle)]/80 bg-white px-4 py-3 font-sans text-[15px] shadow-xs transition-colors hover:border-vyoma-blue/35"
+              >
                 {r.subcategory && (
-                  <span className="mr-2 font-medium text-charcoal/75">{r.subcategory}</span>
+                  <span className="rounded-md bg-sky-mist px-2.5 py-0.5 text-xs font-bold text-vyoma-blue-deep">
+                    {r.subcategory}
+                  </span>
                 )}
                 {r.link ? (
                   <a href={r.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-vyoma-blue hover:underline">
                     {r.title}
+                    <span aria-hidden="true" className="ml-1 inline-block text-xs">↗</span>
                   </a>
                 ) : (
                   <span className="font-semibold text-charcoal">{r.title}</span>
                 )}
-              </p>
+              </div>
             ))
           )}
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] shadow-xs">
             <table className="w-full border-collapse font-sans text-sm sm:text-[15px]">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] bg-sky-mist/60 text-left">
+                  <th className="w-[170px] px-4 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep sm:w-[210px]">
+                    Sub-category
+                  </th>
+                  <th className="px-4 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep">
+                    Course / Video Resource
+                  </th>
+                </tr>
+              </thead>
               <tbody>
                 {groups.map((group, gi) =>
                   group.items.map((r, ri) => (
                     <tr
                       key={`${r.link}-${gi}-${ri}`}
-                      className="border-t border-[var(--border-subtle)] first:border-t-0"
+                      className="border-t border-[var(--border-subtle)] transition-colors hover:bg-sky-tint/40"
                     >
-                      <td className="w-[170px] border-r border-[var(--border-subtle)] bg-sky-tint/45 px-4 py-3 font-medium text-charcoal/80 sm:w-[210px]">
+                      <td className="border-r border-[var(--border-subtle)] bg-sky-tint/45 px-4 py-3.5 align-top font-semibold text-vyoma-blue-deep">
                         {ri === 0 ? group.subcategory : ''}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         <div className="flex flex-wrap items-center gap-2">
                           {r.link ? (
                             <a href={r.link} target="_blank" rel="noopener noreferrer" className="font-medium text-vyoma-blue hover:underline">
                               {r.title}
+                              <span aria-hidden="true" className="ml-1 inline-block text-xs opacity-80">↗</span>
                             </a>
                           ) : (
                             <span className="font-medium text-charcoal">{r.title}</span>
@@ -155,7 +180,7 @@ export function WhatSanskritTabs({
                     setPerPage(Number(e.target.value));
                     setPage(1);
                   }}
-                  className="rounded border border-[var(--border-subtle)] bg-white px-2 py-1"
+                  className="rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1"
                 >
                   {PAGE_SIZES.map((size) => (
                     <option key={size} value={size}>

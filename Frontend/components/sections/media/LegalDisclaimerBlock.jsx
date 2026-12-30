@@ -15,17 +15,23 @@ export function LegalDisclaimerBlock({
   return (
     <div className="space-y-4">
       {noteLines.length > 0 && (
-        <div className="rounded-xl border border-vyoma-blue/15 bg-sky-tint/80 p-5 font-sans text-sm leading-relaxed text-charcoal sm:p-6">
-          <div className="mb-1.5 font-bold text-vyoma-blue-deep">Note:</div>
+        <div className="rounded-xl border border-vyoma-blue/20 border-l-4 border-l-vyoma-blue bg-gradient-to-r from-sky-mist/55 to-white p-5 font-sans text-sm leading-relaxed text-charcoal shadow-xs sm:p-6">
+          <div className="mb-1.5 inline-flex items-center gap-2 font-bold uppercase tracking-wide text-vyoma-blue-deep text-xs">
+            <span className="h-2 w-2 rounded-full bg-vyoma-blue" />
+            <span>Note</span>
+          </div>
           {noteLines.map((line, idx) => (
             <p key={idx} className={idx > 0 ? 'mt-2' : ''}>
               {line}
             </p>
           ))}
           {showEmail && (
-            <p className="mt-2 font-medium">
+            <p className="mt-2.5 font-medium">
               Please write to us at{' '}
-              <a href="mailto:support@vyomalabs.in" className="font-semibold text-vyoma-blue underline">
+              <a
+                href="mailto:support@vyomalabs.in"
+                className="inline-flex items-center rounded-md bg-white px-2.5 py-0.5 font-semibold text-vyoma-blue shadow-xs ring-1 ring-vyoma-blue/20 hover:bg-sky-mist/60"
+              >
                 support@vyomalabs.in
               </a>
             </p>
@@ -33,9 +39,11 @@ export function LegalDisclaimerBlock({
         </div>
       )}
 
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-5 font-sans text-xs leading-relaxed text-charcoal/80 shadow-xs sm:p-6 sm:text-[13px]">
-        <div className="mb-2 font-bold uppercase tracking-wide text-vyoma-blue-deep">Disclaimer:</div>
-        {thirdPartyRetryNote && <p className="mb-2.5">{thirdPartyRetryNote}</p>}
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/30 p-5 font-sans text-xs leading-relaxed text-charcoal/80 shadow-xs sm:p-6 sm:text-[13px]">
+        <div className="mb-2.5 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2 font-bold uppercase tracking-wider text-vyoma-blue-deep">
+          <span>Disclaimer</span>
+        </div>
+        {thirdPartyRetryNote && <p className="mb-2.5 font-medium text-charcoal/85">{thirdPartyRetryNote}</p>}
         {LEGAL_DISCLAIMER_PARAGRAPHS.map((para, idx) => (
           <p key={idx} className="mt-2.5 first:mt-0">
             {para}

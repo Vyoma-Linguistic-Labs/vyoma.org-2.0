@@ -29,20 +29,26 @@ export default async function MediaResourcesPage() {
       <section className="bg-white px-4 py-8 sm:px-8 sm:py-12">
         <div className="mx-auto flex max-w-[1160px] flex-col gap-10">
           {/* Exact 2-column Where-Sanskrit mindmap diagram + intro paragraph */}
-          <div className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/40 p-5 shadow-xs sm:p-8 lg:grid-cols-[440px_1fr]">
+          <div className="grid grid-cols-1 items-center gap-6 rounded-2xl border border-vyoma-blue/15 border-t-4 border-t-vyoma-blue bg-gradient-to-br from-sky-mist/55 via-white to-sky-tint/45 p-5 shadow-card sm:p-8 lg:grid-cols-[440px_1fr]">
             <ExpandableDiagram
               src="/images/media/Where-Sanskrit.jpg"
               alt="Where Sanskrit — mindmap covering Repositories, Video Based Learning, Magazines & Journals, Blogs, Dictionaries, Computational Tools, Typing/OCR/Fonts, and eLearning"
               maxWidthClass="max-w-[440px]"
             />
             <div className="space-y-3 font-sans text-base leading-relaxed text-charcoal/90 sm:text-lg">
+              <div className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
+                <span className="h-2 w-2 rounded-full bg-amber-gold" />
+                <span>Kartavya-Seva · Curated Web Directory</span>
+              </div>
               <p>
                 This is a humble attempt to compile all the Sanskrit related content links on the web at one place (in no particular order). This is a part of our kartavya-seva to help all the <strong>Saṃskṛta-Saṃskṛti-Saṃskāra</strong> knowledge enthusiasts. Please click on the respective tab below to view relevant details.
               </p>
             </div>
           </div>
 
-          <ResourcesTable categories={categories} rows={rows} />
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-hover sm:p-8">
+            <ResourcesTable categories={categories} rows={rows} />
+          </div>
 
           <LegalDisclaimerBlock
             noteLines={[

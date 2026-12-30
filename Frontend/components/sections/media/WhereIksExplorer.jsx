@@ -34,6 +34,12 @@ function HighlightText({ text, query }) {
   );
 }
 
+const DISCIPLINE_BADGE_TONE = {
+  'Bhāratīya': 'bg-vyoma-blue/12 text-vyoma-blue-deep border border-vyoma-blue/20',
+  HSS: 'bg-teal/12 text-teal border border-teal/25',
+  STEM: 'bg-amber-gold/20 text-vyoma-blue-deep border border-amber-gold/40',
+};
+
 function FormattedCategoryIntro({ text }) {
   if (!text) return null;
   const lines = String(text)
@@ -42,14 +48,15 @@ function FormattedCategoryIntro({ text }) {
     .filter(Boolean);
 
   return (
-    <div className="mb-5 rounded-lg border border-vyoma-blue/15 bg-sky-tint/55 px-4 py-3.5 font-sans text-sm leading-relaxed text-charcoal/90">
+    <div className="mb-5 rounded-r-xl border border-vyoma-blue/15 border-l-4 border-l-vyoma-blue bg-sky-tint/55 px-4 py-3.5 font-sans text-sm leading-relaxed text-charcoal/90">
       {lines.map((line, idx) => {
         const tagMatch = line.match(/^\[(Bhāratīya|HSS|STEM)\]\s*(.*)$/);
         if (tagMatch) {
+          const pillTone = DISCIPLINE_BADGE_TONE[tagMatch[1]] || 'bg-vyoma-blue/12 text-vyoma-blue-deep';
           return (
-            <p key={idx} className="mt-1.5 first:mt-0">
-              <span className="mr-2 inline-block rounded bg-vyoma-blue/12 px-2 py-0.5 text-xs font-bold text-vyoma-blue-deep">
-                [{tagMatch[1]}]
+            <p key={idx} className="mt-2 first:mt-0">
+              <span className={`mr-2 inline-block rounded-md px-2 py-0.5 text-xs font-bold ${pillTone}`}>
+                {tagMatch[1]}
               </span>
               <span>{tagMatch[2]}</span>
             </p>
@@ -71,13 +78,13 @@ function SearchResultCard({ item, query }) {
   const hiddenCount = Math.max(0, item.resources.length - 3);
 
   return (
-    <article className="rounded-xl border border-charcoal/20 bg-white p-4 shadow-xs odd:bg-white even:bg-sky-tint/30">
+    <article className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-vyoma-blue bg-white p-4 shadow-xs transition-shadow hover:shadow-card sm:p-5">
       {item.series && (
-        <div className="mb-1 font-sans text-xs font-semibold text-charcoal/65">
+        <div className="mb-1.5 inline-flex items-center rounded-full bg-sky-mist/80 px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue-deep">
           <HighlightText text={item.series} query={query} />
         </div>
       )}
-      <div className="mb-2 font-sans text-[13px] text-charcoal/80">
+      <div className="mb-1.5 font-sans text-[13px] text-charcoal/75">
         <strong className="text-vyoma-blue-deep">Domain:</strong>{' '}
         <HighlightText text={item.domain || '-'} query={query} />
       </div>
@@ -87,8 +94,10 @@ function SearchResultCard({ item, query }) {
       </div>
 
       {item.resources.length > 0 && (
-        <div className="mt-3">
-          <div className="mb-1.5 font-sans text-[13px] font-bold text-vyoma-blue-deep">Links:</div>
+        <div className="mt-3 rounded-lg bg-sky-tint/45 p-3">
+          <div className="mb-1.5 font-sans text-xs font-bold uppercase tracking-wide text-vyoma-blue-deep">
+            Links ({item.resources.length})
+          </div>
           <div className="flex flex-col gap-1.5">
             {visibleLinks.map((href, idx) => (
               <a
@@ -102,6 +111,7 @@ function SearchResultCard({ item, query }) {
                   text={shortenUrl(href)}
                   query={query.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '')}
                 />
+                <span aria-hidden="true" className="ml-1 text-xs opacity-75">↗</span>
               </a>
             ))}
           </div>
@@ -109,7 +119,7 @@ function SearchResultCard({ item, query }) {
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
-              className="mt-2 font-sans text-xs font-bold text-vyoma-blue hover:underline"
+              className="mt-2 inline-flex items-center rounded-full bg-white px-2.5 py-1 font-sans text-xs font-bold text-vyoma-blue shadow-xs ring-1 ring-vyoma-blue/20 hover:bg-sky-mist/60"
             >
               {expanded ? 'Show fewer links' : `View Full Links (${hiddenCount} more)`}
             </button>
@@ -199,30 +209,36 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-card sm:p-6">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_280px] md:items-end">
+      {/* Global O-MANTRI Keyword Search + Filter Keywords Card */}
+      <div className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-5 shadow-card sm:p-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_290px] md:items-end">
           <div>
-            <label htmlFor="omantri-global-search" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-wide text-charcoal/70">
+            <label htmlFor="omantri-global-search" className="mb-1.5 block font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep">
               Search O-MANTRI Resources
             </label>
-            <input
-              id="omantri-global-search"
-              type="search"
-              value={globalQuery}
-              onChange={(e) => setGlobalQuery(e.target.value)}
-              placeholder="Search topics, domains, or website addresses"
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-white px-4 py-2.5 font-sans text-sm text-charcoal placeholder:text-charcoal/45 focus:border-vyoma-blue focus:outline-none"
-            />
+            <div className="relative">
+              <span aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-vyoma-blue/70">
+                🔍
+              </span>
+              <input
+                id="omantri-global-search"
+                type="search"
+                value={globalQuery}
+                onChange={(e) => setGlobalQuery(e.target.value)}
+                placeholder="Search topics, domains, or website addresses"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-sky-tint/35 py-2.5 pl-10 pr-4 font-sans text-sm text-charcoal placeholder:text-charcoal/45 focus:border-vyoma-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-vyoma-blue/20"
+              />
+            </div>
           </div>
           <div>
-            <label htmlFor="omantri-filter-keywords" className="mb-1.5 block font-sans text-xs font-semibold uppercase tracking-wide text-charcoal/70">
-              Filter Keywords
+            <label htmlFor="omantri-filter-keywords" className="mb-1.5 block font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep">
+              Filter Keywords ({catalog.keywords.length})
             </label>
             <select
               id="omantri-filter-keywords"
               value={selectedKeyword}
               onChange={(e) => setSelectedKeyword(e.target.value)}
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans text-sm text-charcoal focus:border-vyoma-blue focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-sky-tint/35 px-3.5 py-2.5 font-sans text-sm text-charcoal focus:border-vyoma-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-vyoma-blue/20"
             >
               <option value="">All Keywords</option>
               {catalog.keywords.map((kw) => (
@@ -234,7 +250,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
           </div>
         </div>
 
-        <p className="mt-3 text-center font-sans text-xs leading-relaxed text-charcoal/75 sm:text-[13px]">
+        <p className="mt-3.5 rounded-lg bg-sky-tint/60 px-4 py-2 text-center font-sans text-xs leading-relaxed text-charcoal/75 sm:text-[13px]">
           The search feature performs a <strong>keyword-based search</strong> across the available links. If you are unable to locate the desired resource, we encourage you to browse the thematic sections and tabs below, where you may discover related content organized under broader subject areas.
         </p>
 
@@ -260,9 +276,9 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                   setGlobalQuery('');
                   setSelectedKeyword('');
                 }}
-                className="rounded-md border border-[var(--border-subtle)] bg-sky-tint px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue hover:bg-sky-mist"
+                className="rounded-full border border-vyoma-blue/25 bg-sky-tint px-3.5 py-1 font-sans text-xs font-semibold text-vyoma-blue hover:bg-sky-mist"
               >
-                Clear Search
+                Clear Search ×
               </button>
             </div>
 
@@ -285,8 +301,13 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
         )}
       </div>
 
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-card sm:p-6">
-        <div role="tablist" aria-label="Series" className="mb-4 flex flex-wrap gap-2">
+      {/* Main 2-Tier Series & Category Explorer */}
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-hover sm:p-7">
+        <div
+          role="tablist"
+          aria-label="Series"
+          className="mb-4 flex flex-wrap gap-2 rounded-xl border border-[var(--border-subtle)] bg-sky-tint/70 p-1.5"
+        >
           {safeSeries.map((s) => {
             const active = s.key === activeSeries?.key;
             return (
@@ -302,10 +323,10 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                   setSearch('');
                   setPage(1);
                 }}
-                className={`rounded-lg px-4 py-2.5 font-sans text-sm font-bold transition-colors ${
+                className={`rounded-lg px-4 py-2.5 font-sans text-sm font-bold transition-all duration-[var(--duration-fast)] ${
                   active
-                    ? 'bg-vyoma-blue text-white shadow-xs'
-                    : 'bg-charcoal text-white/90 hover:bg-vyoma-blue-deep'
+                    ? 'bg-vyoma-blue text-white shadow-sm'
+                    : 'bg-white/80 text-vyoma-blue-deep hover:bg-white hover:text-vyoma-blue'
                 }`}
               >
                 {s.label}
@@ -315,7 +336,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
         </div>
 
         {activeSeries?.description && (
-          <p className="mb-5 rounded-lg border border-vyoma-blue/12 bg-sky-tint/70 px-4 py-3 font-sans text-sm leading-relaxed text-charcoal/85 sm:text-[15px]">
+          <p className="mb-5 rounded-xl border border-vyoma-blue/15 bg-gradient-to-r from-sky-mist/55 to-white px-4 py-3 font-sans text-sm leading-relaxed text-charcoal/85 sm:text-[15px]">
             {activeSeries.description}
           </p>
         )}
@@ -332,10 +353,10 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                   setSearch('');
                   setPage(1);
                 }}
-                className={`rounded-full border px-3.5 py-1.5 font-sans text-[13px] font-semibold transition-colors ${
+                className={`rounded-full border px-3.5 py-1.5 font-sans text-[13px] font-semibold transition-all duration-[var(--duration-fast)] ${
                   active
                     ? 'border-vyoma-blue bg-vyoma-blue text-white shadow-xs'
-                    : 'border-charcoal/80 bg-charcoal text-white hover:border-vyoma-blue hover:bg-vyoma-blue-deep'
+                    : 'border-[var(--border-subtle)] bg-sky-tint/70 text-vyoma-blue-deep hover:border-vyoma-blue/40 hover:bg-sky-mist/70'
                 }`}
               >
                 {c}
@@ -358,7 +379,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                     setPerPage(Number(e.target.value));
                     setPage(1);
                   }}
-                  className="rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1.5"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 py-1.5"
                 >
                   {PAGE_SIZES.map((size) => (
                     <option key={size} value={size}>
@@ -378,7 +399,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                 }}
                 placeholder="Search in category…"
                 aria-label="Search in category"
-                className="w-full max-w-[280px] rounded-md border border-[var(--border-subtle)] bg-white px-3.5 py-2 font-sans text-sm text-charcoal"
+                className="w-full max-w-[280px] rounded-lg border border-[var(--border-subtle)] bg-sky-tint/25 px-3.5 py-2 font-sans text-sm text-charcoal focus:border-vyoma-blue focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -391,51 +412,92 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                 No entries match your search filter in this category.
               </p>
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
-                <table className="w-full border-collapse font-sans text-sm sm:text-[15px]">
-                  <thead>
-                    <tr className="border-b border-[var(--border-subtle)] bg-sky-mist/60 text-left">
-                      {showTopicCol && (
-                        <th className="min-w-[160px] p-3 font-bold text-vyoma-blue-deep">{topicColLabel}</th>
+              <>
+                {/* Mobile grouped cards for comfortable reading */}
+                <div className="space-y-3 md:hidden">
+                  {groups.map((group, gi) => (
+                    <div
+                      key={`${group.topic || 'group'}-${gi}`}
+                      className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-xs"
+                    >
+                      {group.topic && (
+                        <div className="mb-2.5 border-b border-[var(--border-subtle)] pb-1.5 font-sans text-xs font-bold uppercase tracking-wide text-vyoma-blue-deep">
+                          {group.topic}
+                        </div>
                       )}
-                      <th className="min-w-[220px] p-3 font-bold text-vyoma-blue-deep">{linkColLabel}</th>
-                      {showDescCol && (
-                        <th className="min-w-[220px] p-3 font-bold text-vyoma-blue-deep">{descColLabel}</th>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {groups.map((group, gi) =>
-                      group.items.map((r, ri) => (
-                        <tr
-                          key={`${r.link || r.title}-${gi}-${ri}`}
-                          className={`border-t border-[var(--border-subtle)] align-top ${
-                            gi % 2 === 1 ? 'bg-sky-tint/25' : 'bg-white'
-                          }`}
-                        >
-                          {showTopicCol && (
-                            <td className="p-3 font-semibold text-vyoma-blue-deep">
-                              {ri === 0 ? group.topic : ''}
-                            </td>
-                          )}
-                          <td className="p-3">
+                      <ul className="space-y-2.5">
+                        {group.items.map((r, ri) => (
+                          <li key={`${r.link || r.title}-${ri}`} className="font-sans text-sm">
                             {r.link ? (
-                              <a href={r.link} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-vyoma-blue hover:underline">
+                              <a href={r.link} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-vyoma-blue hover:underline">
                                 {r.title}
                               </a>
                             ) : (
                               <span className="font-medium text-charcoal/90">{r.title}</span>
                             )}
-                          </td>
-                          {showDescCol && (
-                            <td className="p-3 text-charcoal/85">{r.desc || ''}</td>
-                          )}
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                            {r.desc && (
+                              <p className="mt-1 text-xs leading-relaxed text-charcoal/75">{r.desc}</p>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop grouped TablePress table */}
+                <div className="hidden overflow-x-auto rounded-xl border border-[var(--border-subtle)] shadow-xs md:block">
+                  <table className="w-full border-collapse font-sans text-sm sm:text-[15px]">
+                    <thead>
+                      <tr className="border-b border-[var(--border-subtle)] bg-sky-mist/65 text-left">
+                        {showTopicCol && (
+                          <th className="min-w-[170px] p-3.5 text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep">
+                            {topicColLabel}
+                          </th>
+                        )}
+                        <th className="min-w-[230px] p-3.5 text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep">
+                          {linkColLabel}
+                        </th>
+                        {showDescCol && (
+                          <th className="min-w-[230px] p-3.5 text-xs font-bold uppercase tracking-wider text-vyoma-blue-deep">
+                            {descColLabel}
+                          </th>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {groups.map((group, gi) =>
+                        group.items.map((r, ri) => (
+                          <tr
+                            key={`${r.link || r.title}-${gi}-${ri}`}
+                            className={`border-t border-[var(--border-subtle)] align-top transition-colors hover:bg-sky-mist/35 ${
+                              gi % 2 === 1 ? 'bg-sky-tint/25' : 'bg-white'
+                            }`}
+                          >
+                            {showTopicCol && (
+                              <td className="p-3.5 font-semibold text-vyoma-blue-deep">
+                                {ri === 0 ? group.topic : ''}
+                              </td>
+                            )}
+                            <td className="p-3.5">
+                              {r.link ? (
+                                <a href={r.link} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-vyoma-blue hover:underline">
+                                  {r.title}
+                                </a>
+                              ) : (
+                                <span className="font-medium text-charcoal/90">{r.title}</span>
+                              )}
+                            </td>
+                            {showDescCol && (
+                              <td className="p-3.5 text-charcoal/85">{r.desc || ''}</td>
+                            )}
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
 
             <p className="mt-4 font-sans text-[13px] text-charcoal/70">

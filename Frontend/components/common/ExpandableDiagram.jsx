@@ -28,17 +28,21 @@ export function ExpandableDiagram({
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Expand diagram: ${alt || 'illustration'}`}
-          className="group block w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white p-2 shadow-card transition-all duration-[var(--duration-fast)] hover:border-vyoma-blue/40 hover:shadow-hover"
+          className="group block w-full overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-gradient-to-b from-sky-mist/55 to-white p-3 shadow-card transition-all duration-[var(--duration-fast)] hover:-translate-y-0.5 hover:border-vyoma-blue/40 hover:shadow-hover sm:p-4"
         >
-          <img
-            src={src}
-            alt={alt || ''}
-            className="mx-auto h-auto w-full rounded-lg object-contain"
-          />
-          <span className="mt-2 inline-flex items-center justify-center gap-1.5 pb-1 font-sans text-xs font-medium text-charcoal/70 group-hover:text-vyoma-blue">
-            <span>{caption}</span>
-            <span aria-hidden="true">↗</span>
-          </span>
+          <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white p-1.5">
+            <img
+              src={src}
+              alt={alt || ''}
+              className="mx-auto h-auto w-full rounded-lg object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+            />
+          </div>
+          <div className="mt-3 flex items-center justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-sky-tint/80 px-3.5 py-1 font-sans text-xs font-semibold text-vyoma-blue-deep transition-colors group-hover:bg-vyoma-blue group-hover:text-white">
+              <span>{caption}</span>
+              <span aria-hidden="true">↗</span>
+            </span>
+          </div>
         </button>
       </div>
 
@@ -52,12 +56,12 @@ export function ExpandableDiagram({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] max-w-[94vw] overflow-auto rounded-xl bg-white p-3 shadow-2xl"
+            className="relative max-h-[92vh] max-w-[94vw] overflow-auto rounded-2xl bg-white p-3 shadow-2xl sm:p-4"
           >
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="sticky top-2 float-right mb-2 rounded-lg bg-vyoma-blue-deep px-3 py-1.5 font-sans text-xs font-semibold text-white hover:bg-vyoma-blue"
+              className="sticky top-2 float-right mb-2 rounded-full bg-vyoma-blue-deep px-4 py-1.5 font-sans text-xs font-semibold text-white shadow-xs hover:bg-vyoma-blue"
             >
               Close ×
             </button>
