@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { resolveApiBase } from '@/lib/apiConfig';
-import { inspectEdgeRequest, applySecurityHeaders } from '@/lib/securityWaf';
+import { inspectEdgeRequest, inspectEdgeRedirectDestination, applySecurityHeaders } from '@/lib/securityWaf';
 
 // RED-01 — root cause: an enabled, correctly-saved redirect rule never
 // actually applied on the public frontend. The Backend already has a real
@@ -88,18 +88,70 @@ function redirectFor(rule, request, search, hopCount) {
   return redirectRes;
 }
 
+const DEFAULT_EDGE_FLAGS = {
+  completeSiteProtection: true,
+  securityHardener: true,
+  hackingBlocker: true,
+  phishingBlocker: true,
+};
+const SECURITY_FLAG_TTL_MS = 10_000;
+let cachedSecurityFlags = { value: DEFAULT_EDGE_FLAGS, expiresAt: 0 };
+
+async function getEdgeSecurityFlags(apiBase) {
+  const now = Date.now();
+  if (cachedSecurityFlags.expiresAt > now) return cachedSecurityFlags.value;
+  try {
+    const res = await fetch(`${apiBase}/public/security-status`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(800),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.data && typeof json.data === 'object') {
+        const nextFlags = {
+          completeSiteProtection: json.data.completeSiteProtection !== false,
+          securityHardener: json.data.securityHardener !== false,
+          hackingBlocker: json.data.hackingBlocker !== false,
+          phishingBlocker: json.data.phishingBlocker !== false,
+        };
+        cachedSecurityFlags = { value: nextFlags, expiresAt: now + SECURITY_FLAG_TTL_MS };
+        return nextFlags;
+      }
+    }
+  } catch {
+    // Fail protected with short retry backoff if backend is unreachable at edge
+    cachedSecurityFlags = { value: DEFAULT_EDGE_FLAGS, expiresAt: now + 5_000 };
+  }
+  return cachedSecurityFlags.value;
+}
+
 // Next.js 16 renamed the "middleware" file convention to "proxy"
 // (middleware.js still ran, with a deprecation warning).
 export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
 
-  const wafVerdict = inspectEdgeRequest(pathname, search);
+  let edgeApiBase = null;
+  try {
+    edgeApiBase = resolveApiBase(
+      { NODE_ENV: process.env.NODE_ENV, NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL },
+      'http://localhost:4000/api/v1'
+    );
+  } catch {
+    edgeApiBase = null;
+  }
+
+  const securityFlags = pathname.startsWith('/api/v1/public/security-status') || !edgeApiBase
+    ? DEFAULT_EDGE_FLAGS
+    : await getEdgeSecurityFlags(edgeApiBase);
+
+  const wafVerdict = inspectEdgeRequest(pathname, search, securityFlags);
   if (wafVerdict.blocked) {
     return applySecurityHeaders(
       NextResponse.json(
         { success: false, code: wafVerdict.reason, message: 'Forbidden security probe blocked.' },
         { status: 403 }
-      )
+      ),
+      { securityHardener: securityFlags.completeSiteProtection && securityFlags.securityHardener }
     );
   }
 
@@ -148,6 +200,9 @@ export async function proxy(request) {
       if (cached && normalizeLegacyBlogDestination(cached.toPath) === pathname) {
         return NextResponse.next();
       }
+      if (cached && securityFlags.completeSiteProtection && securityFlags.phishingBlocker) {
+        if (!inspectEdgeRedirectDestination(cached.toPath).safe) return NextResponse.next();
+      }
       return cached ? redirectFor(cached, request, search, hopCount) : NextResponse.next();
     }
 
@@ -159,6 +214,9 @@ export async function proxy(request) {
     const rule = body?.data;
     if (!rule?.toPath) {
       setCachedLookup(pathname, null);
+      return NextResponse.next();
+    }
+    if (securityFlags.completeSiteProtection && securityFlags.phishingBlocker && !inspectEdgeRedirectDestination(rule.toPath).safe) {
       return NextResponse.next();
     }
     const normalizedRule = { toPath: normalizeLegacyBlogDestination(rule.toPath), statusCode: rule.statusCode };
