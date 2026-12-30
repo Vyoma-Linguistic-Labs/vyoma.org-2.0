@@ -1,10 +1,11 @@
-import { getDashboardMetrics, toNumber } from './kpiDashboardData.mjs';
+import { getDashboardMetrics } from './kpiDashboardData.mjs';
 
-function KpiGauge({ transformedIndividuals }) {
+// "The people & work behind Vyoma" overview. Markup and classes are unchanged;
+// the heading, labels, target and caption now come from the Impact Overview
+// admin tab (with the original wording as defaults), and a figure that cannot
+// be resolved is left out rather than shown as 0.
+function KpiGauge({ display, fraction, caption }) {
   const N = 40;
-  const current = toNumber(transformedIndividuals);
-  const goal = 1000000;
-  const progress = current / goal;
   const cx = 130;
   const cy = 128;
   const rI = 78;
@@ -12,7 +13,7 @@ function KpiGauge({ transformedIndividuals }) {
   const ticks = [];
   for (let i = 0; i <= N; i++) {
     const ang = ((180 + (i / N) * 180) * Math.PI) / 180;
-    const lead = i / N <= progress;
+    const lead = i / N <= fraction;
     ticks.push({
       x1: cx + rI * Math.cos(ang),
       y1: cy + rI * Math.sin(ang),
@@ -28,35 +29,31 @@ function KpiGauge({ transformedIndividuals }) {
           <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.color} strokeWidth="2.5" strokeLinecap="round" />
         ))}
         <text x="130" y="118" textAnchor="middle" className="fill-vyoma-blue font-sans text-[34px] font-bold">
-          {transformedIndividuals}
+          {display}
         </text>
       </svg>
-      <div className="mt-0.5 font-sans text-xs text-charcoal/75">
-        {Math.round(progress * 100)}% toward our goal of 1 million by 2032
-      </div>
+      <div className="mt-0.5 font-sans text-xs text-charcoal/75">{caption}</div>
     </div>
   );
 }
 
-function KpiBars({ bars }) {
-  const max = Math.max(...bars.map((b) => b.v), 1);
+function KpiBars({ heading, bars }) {
+  const max = Math.max(...bars.map((b) => b.number), 1);
   return (
     <div>
-      <div className="mb-4 font-display text-lg font-semibold text-vyoma-blue-deep sm:mb-7">
-        The people &amp; work behind Vyoma
-      </div>
+      <div className="mb-4 font-display text-lg font-semibold text-vyoma-blue-deep sm:mb-7">{heading}</div>
       {/* Mobile: horizontal bars so labels never wrap mid-word */}
       <div className="space-y-3 sm:hidden">
         {bars.map((b, i) => (
-          <div key={b.label} className="space-y-1">
+          <div key={b.slot} className="space-y-1">
             <div className="flex items-center justify-between gap-2 font-sans text-xs">
               <span className="font-medium text-charcoal/85">{b.label}</span>
-              <span className="font-semibold text-vyoma-blue-deep tabular-nums">{b.v}</span>
+              <span className="font-semibold text-vyoma-blue-deep tabular-nums">{b.display}</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-sky-mist">
               <div
                 className={`h-full rounded-full ${i % 2 === 0 ? 'bg-vyoma-blue' : 'bg-amber-gold'}`}
-                style={{ width: `${Math.max(8, Math.round((b.v / max) * 100))}%` }}
+                style={{ width: `${Math.max(8, Math.round((b.number / max) * 100))}%` }}
               />
             </div>
           </div>
@@ -65,11 +62,11 @@ function KpiBars({ bars }) {
       {/* Tablet/Desktop: vertical bars */}
       <div className="hidden h-[130px] items-end gap-4 sm:flex">
         {bars.map((b, i) => (
-          <div key={b.label} className="flex flex-1 flex-col items-center gap-2">
-            <div className="font-sans text-xs font-semibold text-charcoal tabular-nums">{b.v}</div>
+          <div key={b.slot} className="flex flex-1 flex-col items-center gap-2">
+            <div className="font-sans text-xs font-semibold text-charcoal tabular-nums">{b.display}</div>
             <div
               className={`w-full max-w-[34px] rounded-t-[5px] ${i % 2 === 0 ? 'bg-vyoma-blue' : 'bg-amber-gold'}`}
-              style={{ height: Math.max(6, (b.v / max) * 104) }}
+              style={{ height: Math.max(6, (b.number / max) * 104) }}
             />
             <div className="text-center font-sans text-xs text-charcoal/75">{b.label}</div>
           </div>
@@ -93,17 +90,17 @@ function KpiStat({ value, label }) {
   );
 }
 
-export function KpiDashboard({ input, impact }) {
-  const metrics = getDashboardMetrics(input, impact);
+export function KpiDashboard({ input, impact, overview }) {
+  const metrics = getDashboardMetrics(input, impact, overview);
+  const bars = metrics.bars.filter((b) => b.ok);
   return (
     <section className="bg-white px-6 pb-4 pt-7 sm:px-8">
       <div
         className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-7 rounded-2xl border border-vyoma-blue/12 bg-gradient-to-br from-sky-mist/80 via-sky-tint to-white p-6 shadow-card sm:grid-cols-2 sm:p-7 lg:grid-cols-[minmax(260px,1.3fr)_minmax(220px,1fr)_minmax(180px,0.9fr)_minmax(180px,0.9fr)]"
       >
-        <KpiBars bars={metrics.bars} />
-        <KpiGauge transformedIndividuals={metrics.transformedIndividuals} />
-        <KpiStat value={metrics.eLearningManHours} label="E-Learning Man-Hours" />
-        <KpiStat value={metrics.touchPrints} label="Touch-Prints reached" />
+        <KpiBars heading={metrics.heading} bars={bars} />
+        {metrics.progress.ok ? <KpiGauge display={metrics.progress.display} fraction={metrics.progress.fraction} caption={metrics.progress.caption} /> : <div aria-hidden="true" />}
+        {metrics.stats.map((s) => (s.ok ? <KpiStat key={s.slot} value={s.display} label={s.label} /> : <div key={s.slot} aria-hidden="true" />))}
       </div>
     </section>
   );
