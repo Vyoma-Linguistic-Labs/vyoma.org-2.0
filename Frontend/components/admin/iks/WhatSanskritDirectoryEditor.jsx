@@ -8,7 +8,7 @@ const inputClass =
 const smallBtn =
   'rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1 font-sans text-xs font-semibold text-charcoal transition-colors hover:border-vyoma-blue hover:text-vyoma-blue disabled:opacity-40';
 
-export function WhatSanskritDirectoryEditor({ categories, rows, onChange }) {
+export function WhatSanskritDirectoryEditor({ categories, rows, onChange, compact = false }) {
   const safeCategories = Array.isArray(categories) ? categories : [];
   const safeRows = rows && typeof rows === 'object' ? rows : {};
 
@@ -104,9 +104,9 @@ export function WhatSanskritDirectoryEditor({ categories, rows, onChange }) {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div className={compact ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-12'}>
       {/* Left: Categories */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card lg:col-span-4">
+      <div className={`rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card ${compact ? '' : 'lg:col-span-4'}`}>
         <h3 className="font-sans text-sm font-bold text-vyoma-blue-deep">Shastra Categories ({safeCategories.length})</h3>
         <p className="mt-0.5 font-sans text-xs text-charcoal/65">Pick a category tab to manage its courses &amp; links.</p>
 
@@ -178,7 +178,7 @@ export function WhatSanskritDirectoryEditor({ categories, rows, onChange }) {
       </div>
 
       {/* Right: Entries for Active Category */}
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card lg:col-span-8">
+      <div className={`rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card ${compact ? '' : 'lg:col-span-8'}`}>
         {!activeCat ? (
           <p className="font-sans text-sm text-charcoal/70">Add a category on the left to start adding links.</p>
         ) : (
