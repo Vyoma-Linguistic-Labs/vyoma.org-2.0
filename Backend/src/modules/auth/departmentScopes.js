@@ -146,7 +146,7 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
   'pages/home': { SEO: 'seo', STATS: 'core-decision', CSR: 'csr-pending', COMPLIANCE_STRIP: 'regulatory' },
   'pages/about': { SEO: 'seo', PATRON_TIERS: 'legacy', PATRON_TIER_ROWS: 'legacy' },
   'pages/our-work': { SEO: 'seo' },
-  'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision' },
+  'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision', SECTION_SUBTITLES: 'core-decision' },
   'pages/credibility': { SEO: 'seo', CREDIBILITY_SECTIONS: 'structural', SOCIAL_IMPACT_ITEMS: 'proposed-inactive' },
   'pages/join-us': { SEO: 'seo', CSR_PROJECTS: 'csr-pending' },
   'pages/donate': {
