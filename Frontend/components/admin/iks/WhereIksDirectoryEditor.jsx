@@ -8,7 +8,7 @@ const inputClass =
 const smallBtn =
   'rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1 font-sans text-xs font-semibold text-charcoal transition-colors hover:border-vyoma-blue hover:text-vyoma-blue disabled:opacity-40';
 
-export function WhereIksDirectoryEditor({ series, rows, onChange }) {
+export function WhereIksDirectoryEditor({ series, rows, onChange, compact = false }) {
   const safeSeries = Array.isArray(series) ? series : [];
   const safeRows = rows && typeof rows === 'object' ? rows : {};
 
@@ -191,9 +191,9 @@ export function WhereIksDirectoryEditor({ series, rows, onChange }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className={compact ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-12'}>
         {/* Categories in Selected Series */}
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card lg:col-span-4">
+        <div className={`rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card ${compact ? '' : 'lg:col-span-4'}`}>
           <h3 className="font-sans text-sm font-bold text-vyoma-blue-deep">
             Categories in {activeSeries?.label || 'Series'} ({seriesCats.length})
           </h3>
@@ -264,7 +264,7 @@ export function WhereIksDirectoryEditor({ series, rows, onChange }) {
         </div>
 
         {/* Entries in Active Category */}
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card lg:col-span-8">
+        <div className={`rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-card ${compact ? '' : 'lg:col-span-8'}`}>
           {!activeCat ? (
             <p className="font-sans text-sm text-charcoal/70">Select or add a category on the left to manage its resources.</p>
           ) : (

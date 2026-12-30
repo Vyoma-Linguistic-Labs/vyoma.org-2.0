@@ -14,6 +14,8 @@ import {
   mediaUploadAttributes,
 } from '../auth/departmentScopes.js';
 import { sanitizeUploadFilename } from './mediaFilename.js';
+import { isFeatureActive, recordSecurityEvent } from '../security/securityEngine.js';
+import { inspectBufferForMalware } from '../security/malwareScanner.js';
 
 // Department-scoped media access.
 //
@@ -196,6 +198,21 @@ export async function createMediaForDepartment(req, res, next) {
     if (!name.ok) throw new ApiError(422, 'INVALID_FILENAME', `Invalid file name: ${name.reason}.`);
     if (!matchesDeclaredFileType(mimetype, buffer)) {
       throw new ApiError(422, 'FILE_CONTENT_MISMATCH', `File content does not match the declared type "${mimetype}".`);
+    }
+    if (isFeatureActive('malwareScanner')) {
+      const scan = inspectBufferForMalware({ buffer, filename: name.filename, mimeType: mimetype });
+      if (!scan.clean) {
+        recordSecurityEvent({
+          module: 'malwareScanner',
+          severity: 'critical',
+          code: scan.code,
+          target: name.filename,
+          ip: req.ip,
+          detail: scan.detail,
+          action: 'blocked',
+        });
+        throw new ApiError(422, scan.code, `Upload blocked by antivirus scanner: ${scan.detail}`);
+      }
     }
     const rawAlt = req.body?.altText;
     if (rawAlt !== undefined && typeof rawAlt !== 'string') throw new ApiError(422, 'VALIDATION_ERROR', 'altText must be text.');

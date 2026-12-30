@@ -8,6 +8,8 @@ import { isS3Configured } from '../../config/env.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { matchesDeclaredFileType } from './fileSignature.js';
+import { isFeatureActive, recordSecurityEvent } from '../security/securityEngine.js';
+import { inspectBufferForMalware } from '../security/malwareScanner.js';
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15MB -- images and other files
 // PDFs (annual reports, newsletters) and audio (press/radio clips) are often
@@ -112,6 +114,25 @@ export async function createMedia(req, res, next) {
     // the name is sanitised; the storage key is built from the sanitised name.
     const name = sanitizeUploadFilename(req.file.originalname, req.file.mimetype);
     if (!name.ok) throw new ApiError(422, 'INVALID_FILENAME', `Invalid file name: ${name.reason}.`);
+    if (isFeatureActive('malwareScanner')) {
+      const scan = inspectBufferForMalware({
+        buffer: req.file.buffer,
+        filename: name.filename,
+        mimeType: req.file.mimetype,
+      });
+      if (!scan.clean) {
+        recordSecurityEvent({
+          module: 'malwareScanner',
+          severity: 'critical',
+          code: scan.code,
+          target: name.filename,
+          ip: req.ip,
+          detail: scan.detail,
+          action: 'blocked',
+        });
+        throw new ApiError(422, scan.code, `Upload blocked by antivirus scanner: ${scan.detail}`);
+      }
+    }
 
     // Same S3 / local-development / not-configured logic as before, now in
     // mediaStorage.js so the department upload path shares it exactly.

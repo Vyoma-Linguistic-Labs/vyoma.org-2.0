@@ -286,13 +286,14 @@ function SingleIksBlock({ block }) {
   );
 }
 
-export function IksPageBlocks({ blocks }) {
+export function IksPageBlocks({ blocks, renderBlockWrapper }) {
   if (!Array.isArray(blocks) || blocks.length === 0) return null;
   return (
     <div className="flex flex-col gap-6">
-      {blocks.map((block) => (
-        <SingleIksBlock key={block.id} block={block} />
-      ))}
+      {blocks.map((block, index) => {
+        const rendered = <SingleIksBlock key={block.id} block={block} />;
+        return renderBlockWrapper ? renderBlockWrapper(block, rendered, index) : rendered;
+      })}
     </div>
   );
 }

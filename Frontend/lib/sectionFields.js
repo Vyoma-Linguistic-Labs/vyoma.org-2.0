@@ -32,10 +32,18 @@ export function isRequiredKey(key) {
   return REQUIRED_KEYS.has(String(key || '').toLowerCase());
 }
 
+// System references (e.g. the stable `id` the Impact Overview links metrics
+// by) are never shown or edited here: the editor still preserves them on every
+// edit (objects are always spread), and a new item does not copy one.
+const SYSTEM_REFERENCE_KEYS = new Set(['id']);
+export function isSystemReferenceKey(key) {
+  return SYSTEM_REFERENCE_KEYS.has(key);
+}
+
 // A new list item copies the SHAPE of an existing item with empty values.
 export function emptyLike(sample) {
   if (Array.isArray(sample)) return [];
-  if (isPlainObject(sample)) return Object.fromEntries(Object.keys(sample).map((k) => [k, emptyLike(sample[k])]));
+  if (isPlainObject(sample)) return Object.fromEntries(Object.keys(sample).filter((k) => !isSystemReferenceKey(k)).map((k) => [k, emptyLike(sample[k])]));
   if (typeof sample === 'number') return 0;
   if (typeof sample === 'boolean') return true;
   if (sample === null) return null;
