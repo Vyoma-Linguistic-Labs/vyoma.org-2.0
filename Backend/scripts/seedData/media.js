@@ -11,6 +11,9 @@ export const MEDIA_SECTIONS = [
   { title: 'Testimonials', body: 'Voices from learners, volunteers, and partners on their experience with Vyoma.', href: '/media/testimonials' },
   { title: 'Newsletter', body: 'Subscribe for periodic updates on programs and impact.', href: '/media/newsletter' },
   { title: 'Gallery', body: 'Photographs from our work, events, and recognition.', href: '/media/gallery' },
+  { title: 'Resources', body: 'Curated directory of Sanskrit repositories, dictionaries, and tools (Where Sanskrit).', href: '/media/resources' },
+  { title: 'What Sanskrit?', body: 'Knowledge repository across Veda, Vedanga, Darshana, Kavya, and related Vyoma courses.', href: '/media/what-sanskrit' },
+  { title: 'Where IKS', body: 'O-MANTRI curated directory of Indian Knowledge Systems across Universal, Domain, and Auxiliary series.', href: '/media/where-iks' },
 ];
 
 // --- Press ----------------------------------------------------------------
