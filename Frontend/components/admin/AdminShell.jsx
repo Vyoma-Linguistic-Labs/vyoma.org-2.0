@@ -182,6 +182,7 @@ const NAV = [
       { href: '/admin/content/faq', label: 'FAQ' },
       { href: '/admin/content/contact', label: 'Contact' },
       { href: '/admin/content/blog', label: 'Blog' },
+      { href: '/admin/content/press', label: 'Press' },
       { href: '/admin/content/testimonials', label: 'Testimonials' },
       { href: '/admin/content/events', label: 'Events' },
       { href: '/admin/content/gallery', label: 'Gallery' },

@@ -28,6 +28,9 @@ import { TestimonialsFeaturedForm } from '@/components/admin/cms/media/Testimoni
 import { NewsletterLatestForm } from '@/components/admin/cms/media/NewsletterLatestForm';
 import { NewsletterArchiveForm } from '@/components/admin/cms/media/NewsletterArchiveForm';
 import { NewsletterSpecialForm } from '@/components/admin/cms/media/NewsletterSpecialForm';
+import { PressPublicationsForm } from '@/components/admin/cms/media/PressPublicationsForm';
+import { PressClippingSectionsForm } from '@/components/admin/cms/media/PressClippingSectionsForm';
+import { PressRadioForm } from '@/components/admin/cms/media/PressRadioForm';
 import { FaqGroupsForm } from '@/components/admin/cms/faq/FaqGroupsForm';
 
 const entry = (label, Form, description) => ({ label, Form, description });
@@ -64,6 +67,9 @@ export const SECTION_FORMS = Object.freeze({
     NEWSLETTER_LATEST: entry('Newsletter: Latest issue', NewsletterLatestForm),
     NEWSLETTER_ARCHIVE: entry('Newsletter: Archive', NewsletterArchiveForm),
     NEWSLETTER_SPECIAL: entry('Newsletter: Special editions', NewsletterSpecialForm),
+    PRESS_PUBLICATIONS: entry('Press: Publications', PressPublicationsForm),
+    PRESS_CLIPPING_SECTIONS: entry('Press: Clippings', PressClippingSectionsForm),
+    PRESS_RADIO: entry('Press: Radio & Audio', PressRadioForm),
   },
   'pages/faq': {
     FAQ_GROUPS: entry('FAQ: Groups and questions', FaqGroupsForm),
