@@ -24,7 +24,7 @@ const MODULES = [
   {
     key: 'cyberGuard',
     label: 'Cyber Security Guard',
-    description: 'Adaptive burst & DDoS flood shield throttling aggressive external traffic spikes per client IP.',
+    description: 'Burst & flood shield throttling aggressive external traffic per verified client IP. Off by default: test on TEST before enabling in production. The site\'s own servers are never throttled.',
   },
   {
     key: 'phishingBlocker',
@@ -39,7 +39,7 @@ const MODULES = [
   {
     key: 'malwareAutoFix',
     label: 'Malware Auto-Fixer',
-    description: 'Automatically sanitizes infected HTML payloads, disables phishing redirects, and quarantines malicious local files.',
+    description: 'When you run Scan & Auto-Fix, saves a cleaned version of each infected page or blog post as a DRAFT for review (the live site is unchanged until an admin publishes it) and quarantines malicious local files. Unsafe redirects are reported for manual removal. Off by default.',
   },
   {
     key: 'siteMonitor',
@@ -153,7 +153,7 @@ export function SecurityControlPanel() {
         res.totalFindings === 0
           ? 'Full site scan complete: zero malware or phishing issues found.'
           : autoFix
-            ? `Scan & Auto-Fix complete: resolved ${res.fixedCount} of ${res.totalFindings} finding(s).`
+            ? `Scan & Auto-Fix complete: ${res.draftsPrepared ?? 0} cleaned draft(s) saved for review (publish them in the editor to apply), ${res.fixedCount ?? 0} file(s) quarantined, ${res.totalFindings} finding(s) in total.`
             : `Scan complete: found ${res.totalFindings} potential issue(s).`
       );
     } catch (err) {
@@ -467,7 +467,8 @@ export function SecurityControlPanel() {
                       <span>Redirects: <strong>{scanResult.checked?.redirects ?? 0}</strong></span>
                       <span>Files: <strong>{scanResult.checked?.localFiles ?? 0}</strong></span>
                       <span>Findings: <strong>{scanResult.totalFindings ?? 0}</strong></span>
-                      <span>Auto-Fixed: <strong>{scanResult.fixedCount ?? 0}</strong></span>
+                      <span>Drafts for review: <strong>{scanResult.draftsPrepared ?? 0}</strong></span>
+                      <span>Files quarantined: <strong>{scanResult.fixedCount ?? 0}</strong></span>
                     </div>
                     {(scanResult.findings || []).length === 0 ? (
                       <p className="rounded-lg border border-green-200 bg-green-50 p-4 font-sans text-sm font-semibold text-green-700">
