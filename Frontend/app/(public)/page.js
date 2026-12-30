@@ -358,7 +358,7 @@ export default async function HomePage() {
                       <span>Verified Learner</span>
                     </span>
                   </div>
-                  <blockquote className="font-sans text-[15px] leading-[1.72] text-charcoal/90">
+                  <blockquote className="whitespace-pre-line font-sans text-[15px] leading-[1.72] text-charcoal/90">
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                 </div>

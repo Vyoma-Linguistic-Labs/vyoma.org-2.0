@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { getEvents } from '@/services/mediaService';
-import { EVENT_CATEGORIES } from '@/lib/mockData/media';
 import { PageHero } from '@/components/sections/PageHero';
 import { MediaCta } from '@/components/sections/media/MediaCta';
 import { EventCard } from '@/components/sections/media/EventCard';
@@ -8,8 +7,6 @@ import { EventsPastClient } from '@/components/sections/media/EventsPastClient';
 import { pageMetadata } from '@/lib/seo';
 
 // EVENT_CATEGORIES is static filter-chip config, not fetched content —
-// mediaService.getEvents() only returns { upcoming, past } (LLD content
-// items), so this constant is imported directly.
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
 // (DNS failure, transient outage) cannot fail `next build` — see
 // Frontend/lib/apiConfig.js and services/apiClient.js's networkError
@@ -23,7 +20,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function EventsPage() {
-  const { upcoming, past } = await getEvents();
+  const { upcoming, past, categories } = await getEvents();
 
   return (
     <div className="font-sans">
@@ -78,7 +75,7 @@ export default async function EventsPage() {
               <h2 className="mb-6 font-sans text-h2 font-bold text-vyoma-blue">Upcoming</h2>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {upcoming.map((e) => (
-                  <EventCard key={e.title} event={e} />
+                  <EventCard key={`${e.title}-${e.date}`} event={e} />
                 ))}
               </div>
             </>
@@ -89,7 +86,7 @@ export default async function EventsPage() {
       <section className="bg-sky-mist px-4 py-10 sm:px-8">
         <div className="mx-auto max-w-[1100px]">
           <h2 className="mb-6 font-sans text-h2 font-bold text-vyoma-blue">Past Events</h2>
-          <EventsPastClient events={past} categories={EVENT_CATEGORIES} />
+          <EventsPastClient events={past} categories={categories} />
         </div>
       </section>
 

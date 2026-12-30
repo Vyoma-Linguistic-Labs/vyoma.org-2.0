@@ -1,10 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Underline from '@tiptap/extension-underline';
+// The hidden class below must stay a literal for Tailwind: legal-blank-paragraph
+// (LEGAL_BLANK_PARAGRAPH_CLASS in legalBlankParagraphs.js).
+import { LegalBlankParagraphs } from './legalBlankParagraphs';
 
 const btnClass = (active) =>
   `rounded-md border px-2.5 py-1 font-sans text-xs font-semibold ${
@@ -26,6 +29,10 @@ const btnClass = (active) =>
 export function LegalRichTextEditor({ value, onChange, label = 'Body' }) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
+  // The last HTML this editor itself reported via onChange. Any other change
+  // to `value` came from outside (DOCX import, reload latest, restore, the
+  // built-in copy loading) and is pushed into the editor below.
+  const lastEmittedRef = useRef(value || '');
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -39,10 +46,23 @@ export function LegalRichTextEditor({ value, onChange, label = 'Body' }) {
       }),
       Underline,
       Link.configure({ openOnClick: false, autolink: false }),
+      LegalBlankParagraphs,
     ],
     content: value || '',
-    onUpdate: ({ editor: ed }) => onChange(ed.getHTML()),
+    onUpdate: ({ editor: ed }) => {
+      const html = ed.getHTML();
+      lastEmittedRef.current = html;
+      onChange(html);
+    },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    const next = value || '';
+    if (next === lastEmittedRef.current) return;
+    lastEmittedRef.current = next;
+    editor.commands.setContent(next, { emitUpdate: false });
+  }, [editor, value]);
 
   if (!editor) return null;
 
@@ -64,8 +84,12 @@ export function LegalRichTextEditor({ value, onChange, label = 'Body' }) {
   return (
     <div>
       <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">{label}</label>
-      <div className="rounded-md border border-[var(--border-subtle)]">
-        <div className="flex flex-wrap gap-1.5 border-b border-[var(--border-subtle)] bg-sky-mist/40 p-2">
+      {/* Presentation: the page (admin <main>) is the only scroll area, so the
+          toolbar sticks to the top of it while a long policy is edited, and
+          the editor grows with its content (no nested scrollbar). */}
+      <div className="rounded-md border border-[var(--border-subtle)] bg-white focus-within:border-vyoma-blue focus-within:ring-1 focus-within:ring-vyoma-blue/30">
+        <div className="sticky top-0 z-10 rounded-t-md border-b border-[var(--border-subtle)] bg-white shadow-[0_1px_0_rgba(0,0,0,0.02)]" data-testid="legal-editor-toolbar">
+        <div className="flex flex-wrap gap-1.5 bg-sky-mist/40 p-2" role="toolbar" aria-label="Formatting">
           <button type="button" onClick={() => editor.chain().focus().toggleBold().run()} className={btnClass(editor.isActive('bold'))}>
             Bold
           </button>
@@ -114,7 +138,7 @@ export function LegalRichTextEditor({ value, onChange, label = 'Body' }) {
         </div>
 
         {linkOpen && (
-          <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-white p-2">
+          <div className="flex items-center gap-2 border-t border-[var(--border-subtle)] bg-white p-2">
             <input
               type="text"
               value={linkUrl}
@@ -130,8 +154,13 @@ export function LegalRichTextEditor({ value, onChange, label = 'Body' }) {
             </button>
           </div>
         )}
+        </div>
 
-        <EditorContent editor={editor} className="prose-blog min-h-[400px] px-3 py-2.5 font-sans text-sm text-charcoal" />
+        <EditorContent
+          editor={editor}
+          data-testid="legal-editor-body"
+          className="prose-blog font-sans text-base leading-[1.8] text-charcoal [&_.ProseMirror]:min-h-[400px] [&_.ProseMirror]:px-5 [&_.ProseMirror]:py-5 sm:[&_.ProseMirror]:px-6 [&_.ProseMirror]:outline-none [&_.legal-blank-paragraph]:hidden"
+        />
       </div>
     </div>
   );

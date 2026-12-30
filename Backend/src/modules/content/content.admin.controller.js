@@ -4,6 +4,8 @@ import { ContentRevisionModel } from './contentRevision.model.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { sanitizeLegalBody } from './sanitizeLegalBody.js';
+import { validateLegalContent, legalBodyText, MAX_LEGAL_BODY_LENGTH } from './legalContent.js';
+import { renderLegalPdf } from './legalPdf.js';
 import { validateTestimonialContent, isTestimonialContentType } from './validateTestimonialContent.js';
 import { invalidatePublicContentCache } from './publicContentCache.js';
 import { invalidateOptimizationCache } from '../../middleware/optimizationEngine.js';
@@ -57,6 +59,7 @@ function pendingDepartmentError(doc, sections) {
 // already sanitizes `body` at draft-save time, never re-sanitizing on
 // publish/restore.
 const LEGAL_BODY_TYPES = new Set(['pages/privacy', 'pages/terms']);
+const LEGAL_DOWNLOAD_NAMES = Object.freeze({ 'pages/privacy': 'privacy-policy', 'pages/terms': 'terms-and-conditions' });
 
 // Internship Role/Skill required validation -- narrowly scoped to
 // 'pages/join-us', the only type this check applies to. Mirrors (but does
@@ -306,6 +309,13 @@ export async function upsertDraftContent(req, res, next) {
     if (LEGAL_BODY_TYPES.has(type) && typeof data.BODY === 'string') {
       data = { ...data, BODY: sanitizeLegalBody(data.BODY) };
     }
+    if (LEGAL_BODY_TYPES.has(type)) {
+      // Privacy/Terms: a blank or invalid document is refused before it can
+      // reach the draft (and from there, publish). The published copy is
+      // never touched by a draft save either way.
+      const validationError = validateLegalContent(data);
+      if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
+    }
     if (type === JOIN_US_TYPE) {
       const validationError = validateJoinUsContent(data);
       if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
@@ -399,6 +409,13 @@ export async function publishContent(req, res, next) {
     }
 
     const nextData = doc.draftData != null ? doc.draftData : doc.data;
+
+    if (LEGAL_BODY_TYPES.has(type)) {
+      // Never lets a blank/invalid Privacy or Terms document replace the
+      // published one, including a draft stored before this check existed.
+      const validationError = validateLegalContent(nextData);
+      if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
+    }
 
     if (type === 'pages/faq') {
       const validationError = validateFaqContent(nextData, doc.data);
@@ -540,6 +557,10 @@ export async function restoreRevision(req, res, next) {
     // completely untouched. Never attempts to repair/modify the historical
     // revision record itself -- an invalid old revision simply cannot be
     // restored, exactly like an invalid draft cannot be published.
+    if (LEGAL_BODY_TYPES.has(type)) {
+      const validationError = validateLegalContent(revision.data);
+      if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
+    }
     if (type === 'pages/faq') {
       const validationError = validateFaqContent(revision.data, doc.data);
       if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
@@ -609,5 +630,50 @@ export async function restoreRevision(req, res, next) {
     return sendSuccess(res, await ContentModel.findOne({ type }).lean());
   } catch (err) {
     next(err);
+  }
+}
+
+// Privacy/Terms admin helpers. Both are read-only (no database access): they
+// work only on the HTML the editor sends, so they cover unsaved edits and an
+// uploaded DOCX that has not been saved yet.
+function requireLegalPayload(req) {
+  const type = requireType(req);
+  if (!LEGAL_BODY_TYPES.has(type)) {
+    throw new ApiError(422, 'VALIDATION_ERROR', 'Only the Privacy Policy and Terms & Conditions support this action.');
+  }
+  const { html } = req.body || {};
+  if (typeof html !== 'string') throw new ApiError(422, 'VALIDATION_ERROR', 'html (a string) is required.', { html: 'Required.' });
+  if (html.length > MAX_LEGAL_BODY_LENGTH) throw new ApiError(413, 'CONTENT_TOO_LARGE', 'The document is too large.');
+  return { type, html };
+}
+
+// POST /admin/content/legal/sanitize — returns exactly what a draft save
+// would store, so the DOCX import preview shows the stored result (never the
+// raw converted HTML).
+export async function sanitizeLegalContent(req, res, next) {
+  try {
+    const { html } = requireLegalPayload(req);
+    const clean = sanitizeLegalBody(html);
+    return sendSuccess(res, { html: clean, textLength: legalBodyText(clean).length, changed: clean !== html });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+// POST /admin/content/legal/pdf — PDF of the editor's current content.
+export async function exportLegalPdf(req, res, next) {
+  try {
+    const { type, html } = requireLegalPayload(req);
+    const title = typeof req.body.title === 'string' ? req.body.title.slice(0, 200) : '';
+    const effectiveDate = typeof req.body.effectiveDate === 'string' ? req.body.effectiveDate.slice(0, 60) : '';
+    const pdf = await renderLegalPdf({ title, effectiveDate, body: sanitizeLegalBody(html) });
+    // Fixed names per page (not the editable title), matching the editor's DOCX names.
+    const filename = `${LEGAL_DOWNLOAD_NAMES[type]}.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).send(pdf);
+  } catch (err) {
+    return next(err);
   }
 }

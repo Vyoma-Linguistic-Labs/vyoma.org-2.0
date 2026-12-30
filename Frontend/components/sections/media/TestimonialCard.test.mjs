@@ -282,7 +282,7 @@ test('an optional genuine quote renders on a video testimonial only when present
   const imageBranchStart = source.indexOf("item.type === 'image'");
   assert.ok(videoBranchStart !== -1 && imageBranchStart !== -1 && videoBranchStart < imageBranchStart);
   const videoBranch = source.slice(videoBranchStart, imageBranchStart);
-  assert.match(videoBranch, /\{item\.quote && <p className="mt-2 font-sans text-sm italic text-charcoal">\{item\.quote\}<\/p>\}/);
+  assert.match(videoBranch, /\{item\.quote && <p className="mt-2 whitespace-pre-line font-sans text-sm italic text-charcoal">\{item\.quote\}<\/p>\}/);
 });
 
 test('no embedded video player, iframe, or new dependency was introduced', () => {
@@ -307,7 +307,7 @@ test('QA Bug 19 Stage 5D: isUsableImageUrl is imported from the shared lib, not 
 });
 
 test('the text-testimonial branch is untouched: still renders the quote, name, role, and optional photo exactly as before', () => {
-  assert.match(source, /<p className=\{`mt-2 font-sans italic text-charcoal/);
+  assert.match(source, /<p className=\{`mt-2 whitespace-pre-line font-sans italic text-charcoal/);
   assert.match(source, /\{item\.quote\}/);
   assert.match(source, /item\.image\?\.url/);
 });

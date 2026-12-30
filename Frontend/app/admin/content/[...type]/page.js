@@ -8,7 +8,7 @@ import { ContentEditor } from '@/components/admin/content/ContentEditor';
 import { RevisionHistory } from '@/components/admin/content/RevisionHistory';
 
 function ContentTypeEditorContent() {
-  const { apiFetch } = useAdminAuth();
+  const { apiFetch, syncFrontendCache } = useAdminAuth();
   const params = useParams();
   const type = Array.isArray(params.type) ? params.type.join('/') : String(params.type);
 
@@ -56,9 +56,16 @@ function ContentTypeEditorContent() {
     }
   };
 
+  // The revision token from the last load travels with every write, so a
+  // change saved by another administrator since then is refused (409) instead
+  // of being silently overwritten. Omitted when the server sent none.
+  const withRevision = (body, revision = doc?.revision) => (typeof revision === 'string' ? { ...body, baseRevision: revision } : body);
+  const saveOnScreenDraft = () => apiFetch('/admin/content', { method: 'PUT', body: withRevision({ type, data: draftValue }) });
+  const refreshPublicPages = () => syncFrontendCache?.('clear').catch(() => {});
+
   const handleSaveDraft = () =>
     runAction('draft', async () => {
-      await apiFetch('/admin/content', { method: 'PUT', body: { type, data: draftValue } });
+      await saveOnScreenDraft();
       setNotice('Draft saved.');
       await load();
     });
@@ -71,7 +78,12 @@ function ContentTypeEditorContent() {
 
   const handlePublish = () =>
     runAction('publish', async () => {
-      await apiFetch('/admin/content/publish', { method: 'POST', body: { type } });
+      // Publish promotes only the draft stored on the server, so save exactly
+      // what is on screen first; otherwise unsaved edits were discarded and an
+      // older (or another administrator's) draft was published instead.
+      const saved = await saveOnScreenDraft();
+      await apiFetch('/admin/content/publish', { method: 'POST', body: withRevision({ type }, saved?.revision) });
+      await refreshPublicPages();
       setNotice('Published — now live on the public site.');
       setPreview(null);
       await load();
@@ -83,6 +95,7 @@ function ContentTypeEditorContent() {
     }
     runAction('unpublish', async () => {
       await apiFetch('/admin/content/unpublish', { method: 'POST', body: { type } });
+      await refreshPublicPages();
       setNotice('Unpublished — hidden from the public site.');
       setPreview(null);
       await load();
@@ -94,7 +107,8 @@ function ContentTypeEditorContent() {
       return;
     }
     runAction(revision._id, async () => {
-      await apiFetch('/admin/content/revisions/restore', { method: 'POST', body: { type, revisionId: revision._id } });
+      await apiFetch('/admin/content/revisions/restore', { method: 'POST', body: withRevision({ type, revisionId: revision._id }) });
+      await refreshPublicPages();
       setNotice(`Restored version ${revision.version}.`);
       setPreview(null);
       await load();
