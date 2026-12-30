@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAdminAuth } from '@/lib/AdminAuthContext';
-import { departmentNavFor, coreDepartmentNavFor, homePathFor, roleLabelFor } from '@/lib/adminAccess';
+import { departmentNavFor, iksNavFor, coreDepartmentNavFor, homePathFor, roleLabelFor } from '@/lib/adminAccess';
 
 function DashboardIcon(props) {
   return (
@@ -172,6 +172,8 @@ const NAV = [
       { href: '/admin/content/events', label: 'Events' },
       { href: '/admin/content/gallery', label: 'Gallery' },
       { href: '/admin/content/newsletter', label: 'Newsletter' },
+      { href: '/admin/content/what-sanskrit', label: 'What Sanskrit?' },
+      { href: '/admin/content/where-iks', label: 'Where IKS' },
       { href: '/admin/content/privacy', label: 'Privacy Policy' },
       { href: '/admin/content/terms', label: 'Terms & Conditions' },
       { href: '/admin/content', label: 'All other pages (legacy editor)' },
@@ -261,6 +263,20 @@ function DepartmentSidebarNav({ items, pathname, onNavigate }) {
 }
 
 function SidebarNav({ pathname, user, profile, onNavigate }) {
+  const iksItems = iksNavFor(profile);
+  if (iksItems) {
+    return (
+      <nav aria-label="IKS Studio navigation" className="flex flex-col gap-0.5 px-2">
+        <p className="px-3 pb-1.5 font-sans text-[11px] font-bold uppercase tracking-wider text-sky-accent/80">
+          IKS Page Studio
+        </p>
+        {iksItems.map((item) => (
+          <NavLink key={item.href} href={item.href} label={item.label} Icon={ContentIcon} active={isActive(pathname, item.href)} onNavigate={onNavigate} />
+        ))}
+        <NavLink href="/admin/profile" label="My Profile" Icon={ProfileIcon} active={isActive(pathname, '/admin/profile')} onNavigate={onNavigate} />
+      </nav>
+    );
+  }
   const departmentItems = departmentNavFor(profile);
   if (departmentItems) return <DepartmentSidebarNav items={departmentItems} pathname={pathname} onNavigate={onNavigate} />;
   // Core administrators: the existing navigation, unchanged, plus a grouped

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   departmentNavFor,
+  iksNavFor,
   coreDepartmentNavFor,
   routeAccess,
   homePathFor,
@@ -118,6 +119,25 @@ test('direct URL access: department sessions are confined to their own permitted
   assert.equal(routeAccess('/admin/departments/marketing', misassigned).allowed, false);
   assert.equal(routeAccess('/admin/departments/marketing/enquiries', misassigned).allowed, false);
   assert.ok(!hrefs(departmentNavFor(misassigned)).some((h) => h.includes('/marketing')));
+});
+
+test('iks_editor sessions are confined strictly to What Sanskrit?, Where IKS, and My Profile', () => {
+  const IKS = {
+    roleKey: 'iks_editor',
+    department: null,
+    permissions: ['iks:read', 'iks:write', 'iks:publish', 'media:iks:read', 'media:iks:upload'],
+  };
+  assert.equal(homePathFor(IKS), '/admin/content/what-sanskrit');
+  assert.equal(roleLabelFor(IKS), 'IKS Editor');
+  assert.deepEqual(hrefs(iksNavFor(IKS)), ['/admin/content/what-sanskrit', '/admin/content/where-iks']);
+  assert.deepEqual(routeAccess('/admin', IKS), { allowed: false, redirect: '/admin/content/what-sanskrit' });
+  assert.deepEqual(routeAccess('/admin/dashboard', IKS), { allowed: false, redirect: '/admin/content/what-sanskrit' });
+  assert.equal(routeAccess('/admin/content/what-sanskrit', IKS).allowed, true);
+  assert.equal(routeAccess('/admin/content/where-iks', IKS).allowed, true);
+  assert.equal(routeAccess('/admin/profile', IKS).allowed, true);
+  for (const blocked of ['/admin/users', '/admin/settings', '/admin/content/home', '/admin/donations/transactions', '/admin/forms']) {
+    assert.equal(routeAccess(blocked, IKS).allowed, false, blocked);
+  }
 });
 
 test('direct URL access for core administrators: existing routes unchanged; department and approval routes need permission', () => {

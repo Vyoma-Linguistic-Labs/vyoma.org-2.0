@@ -24,7 +24,7 @@ const mediaSchema = new mongoose.Schema(
     //   documents are blocked from department uploads instead.
     // - sharedWithDepartments / sharedBy / sharedAt: explicit sharing,
     //   settable only by core administrators (PATCH /admin/media/:id/sharing).
-    department: { type: String, enum: ['finance', 'marketing', 'hr', 'blog'] },
+    department: { type: String, enum: ['finance', 'marketing', 'hr', 'blog', 'iks'] },
     visibility: { type: String, enum: ['public'] },
     sharedWithDepartments: { type: [{ type: String, enum: ['blog'] }], default: undefined },
     sharedBy: { type: String },

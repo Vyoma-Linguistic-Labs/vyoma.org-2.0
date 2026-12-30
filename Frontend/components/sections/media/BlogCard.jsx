@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { SmartImage } from '@/components/common/SmartImage';
+import { estimateBlogReadTimeMinutes } from '@/lib/blogReadingMemory.mjs';
+import { BlogBookmarkButton, BlogCardStatusBadge } from './BlogReadingMemory';
 
 // BLOG-04: author/date/read-time were removed from the public listing
 // card display only -- formatDate()/readTime() and the author field
@@ -79,11 +81,29 @@ export function BlogCard({ post, large = false }) {
   const imageAlt = post.featuredImage?.alt || fallbackImage?.alt || post.title;
   const primaryCategory = post.categories?.[0];
   const formattedDate = formatPublishedDate(post.publishedAt);
-  const authorName = typeof post.author === 'string' && post.author.trim() ? post.author.trim() : null;
+  const rawAuthor = typeof post.author === 'string' && post.author.trim() ? post.author.trim() : null;
+  const authorName =
+    rawAuthor && /^prasanna\.vyoma@gmail\.com$/i.test(rawAuthor) ? 'Vyoma team' : rawAuthor;
+  const readMinutes = estimateBlogReadTimeMinutes(post.body);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:border-vyoma-blue/45 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className={`relative overflow-hidden border-b-[3px] border-b-amber-gold bg-sky-mist ${large ? 'h-[320px]' : 'h-[192px]'}`}>
+    <article
+      className={`group flex h-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:border-vyoma-blue/45 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
+        large ? 'flex-col md:grid md:grid-cols-[1.08fr_1fr]' : 'flex-col'
+      }`}
+    >
+      <div
+        className={`relative overflow-hidden border-b-[3px] border-b-amber-gold bg-sky-mist ${
+          large ? 'h-[230px] md:h-full md:min-h-[290px] md:border-b-0 md:border-r-[3px] md:border-r-amber-gold' : 'h-[192px]'
+        }`}
+      >
+        <BlogBookmarkButton
+          slug={post.slug}
+          title={post.title}
+          category={primaryCategory}
+          excerpt={post.excerpt}
+          variant="card"
+        />
         {imageUrl ? (
           <>
             <div className="h-full w-full transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
@@ -102,21 +122,39 @@ export function BlogCard({ post, large = false }) {
       <div className={`flex flex-1 flex-col ${large ? 'p-6 sm:p-7' : 'p-5'}`}>
         {post.categories?.[0] && (
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+            {large && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-mist px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span>Featured</span>
+              </span>
+            )}
             <span
               className={`inline-flex items-center rounded-full px-3 py-1 font-sans text-[11px] font-bold tracking-wide shadow-sm ${getCategoryBadgeTone(primaryCategory)}`}
             >
               {post.categories[0]}
             </span>
+            <BlogCardStatusBadge slug={post.slug} />
           </div>
         )}
-        <h3 className={`font-display font-semibold leading-snug text-vyoma-blue-deep transition-colors group-hover:text-vyoma-blue ${large ? 'text-2xl sm:text-[26px]' : 'text-[17px]'}`}>
+        {!post.categories?.[0] && (
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            {large && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-mist px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+                Featured
+              </span>
+            )}
+            <BlogCardStatusBadge slug={post.slug} />
+          </div>
+        )}
+
+        <h3 className={`font-display font-semibold leading-snug text-vyoma-blue-deep transition-colors group-hover:text-vyoma-blue ${large ? 'text-2xl sm:text-[26px]' : 'line-clamp-2 text-[17px]'}`}>
           <Link href={`/blog/${post.slug}`} prefetch={false}>{post.title}</Link>
         </h3>
-        <p className="mt-2.5 flex-1 font-sans text-[13.5px] leading-[1.6] text-charcoal/80">
+        <p className={`mt-2.5 flex-1 font-sans text-[13.5px] leading-[1.6] text-charcoal/80 ${large ? 'line-clamp-4' : 'line-clamp-3'}`}>
           {post.excerpt}
         </p>
 
-        {(formattedDate || authorName) && (
+        {(formattedDate || authorName || readMinutes) && (
           <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[12px] font-medium text-charcoal/70">
             {authorName && (
               <span className="inline-flex items-center gap-1.5">
@@ -138,10 +176,17 @@ export function BlogCard({ post, large = false }) {
                 <time dateTime={new Date(post.publishedAt).toISOString()}>{formattedDate}</time>
               </span>
             )}
+            <span className="inline-flex items-center gap-1 text-charcoal/65">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-vyoma-blue/75">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>{readMinutes} min read</span>
+            </span>
           </div>
         )}
 
-        <div className="mt-3.5 border-t border-[var(--border-subtle)] pt-3">
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
           <Link
             href={`/blog/${post.slug}`}
             prefetch={false}
@@ -150,7 +195,7 @@ export function BlogCard({ post, large = false }) {
             Read more →
           </Link>
           {post.tags?.[0] ? (
-            <span className="max-w-[115px] truncate rounded-full bg-sky-tint px-2 py-0.5 font-sans text-[10.5px] font-semibold text-vyoma-blue-deep/75">
+            <span className="max-w-[125px] truncate rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[10.5px] font-semibold text-vyoma-blue-deep/75">
               #{post.tags[0]}
             </span>
           ) : (

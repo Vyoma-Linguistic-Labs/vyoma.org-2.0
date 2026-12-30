@@ -3,6 +3,7 @@ import { getBlogPosts, getBlogCategories } from '@/services/blogService';
 import { MediaCta } from '@/components/sections/media/MediaCta';
 import { BlogListClient } from '@/components/sections/media/BlogListClient';
 import { searchBlogPostsSmart, stripHtml } from '@/lib/blogSearchEngine';
+import { estimateBlogReadTimeMinutes } from '@/lib/blogReadingMemory.mjs';
 import { pageMetadata } from '@/lib/seo';
 
 const PAGE_SIZE = 9;
@@ -27,6 +28,8 @@ export default async function BlogPage({ searchParams }) {
   const tag = sp?.tag || null;
   const q = typeof sp?.q === 'string' ? sp.q.trim() : '';
   const literal = sp?.literal === '1';
+  const rawSort = typeof sp?.sort === 'string' ? sp.sort.toLowerCase() : 'newest';
+  const sort = rawSort === 'oldest' || rawSort === 'quick' ? rawSort : 'newest';
   const page = Math.max(1, Number(sp?.page) || 1);
 
   const [categories, { items: allPosts, meta: allMeta }] = await Promise.all([
@@ -40,7 +43,16 @@ export default async function BlogPage({ searchParams }) {
 
   if (q || (allMeta?.total ?? allPosts.length) <= 50) {
     const smart = searchBlogPostsSmart(allPosts, q, { category, tag, literal });
-    const filtered = smart.items;
+    let filtered = [...smart.items];
+    if (sort === 'oldest') {
+      filtered.sort(
+        (a, b) => new Date(a.publishedAt || 0).getTime() - new Date(b.publishedAt || 0).getTime()
+      );
+    } else if (sort === 'quick') {
+      filtered.sort(
+        (a, b) => estimateBlogReadTimeMinutes(a.body) - estimateBlogReadTimeMinutes(b.body)
+      );
+    }
     const total = filtered.length;
     const start = (page - 1) * PAGE_SIZE;
     posts = filtered.slice(start, start + PAGE_SIZE);
@@ -146,6 +158,7 @@ export default async function BlogPage({ searchParams }) {
         activeCategory={category}
         activeTag={tag}
         activeQuery={q}
+        activeSort={sort}
         searchCorpus={searchCorpus}
         searchInsights={searchInsights}
       />

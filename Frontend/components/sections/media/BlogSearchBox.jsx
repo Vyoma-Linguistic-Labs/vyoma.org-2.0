@@ -428,6 +428,25 @@ export function BlogSearchBox({
           )}
         </div>
       )}
+
+      {!open && !value && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 px-1">
+          <span className="font-sans text-[11px] font-semibold text-charcoal/55">Trending:</span>
+          {['Sanskrit', 'Festivals', 'IKS', 'Yoga'].map((topic) => (
+            <button
+              key={topic}
+              type="button"
+              onClick={() => {
+                setValue(topic);
+                runSearchQuery(topic);
+              }}
+              className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-[11px] font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist"
+            >
+              {topic}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ export const ASSIGNABLE_ROLE_OPTIONS = Object.freeze([
   Object.freeze({ value: 'marketing_admin', label: 'Marketing Admin' }),
   Object.freeze({ value: 'hr_admin', label: 'HR & Administration' }),
   Object.freeze({ value: 'blog_editor', label: 'Blog Editor' }),
+  Object.freeze({ value: 'iks_editor', label: 'IKS Editor' }),
 ]);
 
 const ROLE_LABELS = Object.freeze({
