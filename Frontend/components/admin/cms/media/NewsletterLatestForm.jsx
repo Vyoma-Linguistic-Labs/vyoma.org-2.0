@@ -4,9 +4,11 @@ const inputClass = 'w-full rounded-md border border-[var(--border-subtle)] px-2.
 const field = (label) => 'mb-1 block font-sans text-xs font-bold text-charcoal/60 ' + label;
 
 // NEWSLETTER_LATEST is a single object, not an array — {label, title,
-// summary, url?} — matches media.js's base shape plus an optional `url`
-// (the issue's PDF or flipbook destination; absent/blank is safe — the
-// public page simply shows no Read/Download action for this issue).
+// summary, url?, pdfUrl?} — matches media.js's base shape plus an optional
+// `url` (the issue's PDF or flipbook destination; absent/blank is safe — the
+// public page simply shows no Read/Download action for this issue) and an
+// optional `pdfUrl`: the PDF offered as Download when `url` is a flipbook
+// (same field and rules as the Archive issue form, issueDownloadPdf()).
 export function NewsletterLatestForm({ value, onChange }) {
   return (
     <div className="max-w-lg space-y-3">
@@ -31,6 +33,19 @@ export function NewsletterLatestForm({ value, onChange }) {
           placeholder="https://…"
           className={inputClass}
         />
+      </div>
+      <div>
+        <label className={field('')}>PDF download URL (optional — when the destination is a flipbook)</label>
+        <input
+          type="text"
+          value={value.pdfUrl || ''}
+          onChange={(e) => onChange({ ...value, pdfUrl: e.target.value })}
+          placeholder="https://….pdf"
+          className={inputClass}
+        />
+        <p className="mt-1 font-sans text-xs text-charcoal/55">
+          Shown as Download next to Read online. Add the same PDF URL to this issue in Archive, so it keeps its Download after a newer issue becomes the latest.
+        </p>
       </div>
     </div>
   );
