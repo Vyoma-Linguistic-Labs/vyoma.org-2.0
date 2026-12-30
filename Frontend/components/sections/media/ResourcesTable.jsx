@@ -173,6 +173,21 @@ function ResourcesTableInner({ categories, rows }) {
                     <a href={r.link} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap font-bold text-vyoma-blue">
                       Visit →
                     </a>
+                    {(r.desc || '').match(/https?:\/\/[^\s),;]+/gi)?.map((rawUrl, ui) => {
+                      const cleanUrl = rawUrl.replace(/[.,;)]+$/, '');
+                      if (!cleanUrl || cleanUrl === r.link) return null;
+                      return (
+                        <a
+                          key={`${cleanUrl}-${ui}`}
+                          href={cleanUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 block whitespace-nowrap text-xs font-semibold text-vyoma-blue hover:underline"
+                        >
+                          Link {ui + 2} ↗
+                        </a>
+                      );
+                    })}
                   </td>
                 </tr>
               ))}

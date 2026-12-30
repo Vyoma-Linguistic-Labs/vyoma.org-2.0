@@ -159,7 +159,15 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
   },
   'pages/faq': { SEO: 'seo' },
   'pages/contact': { SEO: 'seo', CONTACT_REASONS: 'form-routing', REGISTRATION_NOTE: 'regulatory' },
-  'pages/media': { MEDIA_SECTIONS: 'structural' },
+  'pages/media': {
+    MEDIA_SECTIONS: 'structural',
+    WHAT_SANSKRIT_CATEGORIES: 'core-decision',
+    WHAT_SANSKRIT_ROWS: 'core-decision',
+    WHERE_IKS_SERIES: 'core-decision',
+    WHERE_IKS_CATEGORIES: 'core-decision',
+    WHERE_IKS_CATEGORY_META: 'core-decision',
+    WHERE_IKS_ROWS: 'core-decision',
+  },
   'pages/privacy': { SEO: 'seo' },
   'pages/terms': { SEO: 'seo' },
 });
