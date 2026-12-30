@@ -109,6 +109,17 @@ function sectionCount(contents, type, section) {
   return available({ items: value.length, active: value.length - inactive, inactive });
 }
 
+// Press clippings are grouped as PRESS_CLIPPING_SECTIONS [{ heading, items }]
+// (the retired flat PRESS_CLIPPINGS/PRESS_FEATURED lists are no longer
+// published), so the clipping count is the total across all sections.
+function pressClippingCount(contents) {
+  const sections = sectionCount(contents, 'pages/media', 'PRESS_CLIPPING_SECTIONS');
+  if (sections.status !== 'available') return sections;
+  const value = contents['pages/media'].data.PRESS_CLIPPING_SECTIONS;
+  const items = value.reduce((n, section) => n + (Array.isArray(section?.items) ? section.items.length : 0), 0);
+  return available({ items, sections: value.length });
+}
+
 function ownedSections(department) {
   const out = [];
   for (const [type, sections] of Object.entries(CMS_SECTION_OWNERSHIP)) {
@@ -287,8 +298,7 @@ async function marketingDashboard(now) {
       submissions: enquiries['testimonial-submission'],
     }),
     press: available({
-      clippings: media('PRESS_CLIPPINGS'),
-      featured: media('PRESS_FEATURED'),
+      clippings: pressClippingCount(contents),
       publications: media('PRESS_PUBLICATIONS'),
       radio: media('PRESS_RADIO'),
       enquiries: enquiries['press-media'],

@@ -26,6 +26,7 @@ import assert from 'node:assert/strict';
 import { setupTestEnv, teardownTestEnv, createTestUser } from '../auth/authTestHelpers.js';
 import { signAccessToken } from '../auth/auth.service.js';
 import { RoleModel } from '../auth/role.model.js';
+import { updateSecurityConfigInDb, resetSecurityEngineForTests } from '../security/securityEngine.js';
 
 let env;
 let adminRole;
@@ -337,30 +338,41 @@ test('a CSV upload passes controller validation (reaches the S3-unconfigured sta
   assert.equal(body.code, 'MEDIA_NOT_CONFIGURED');
 });
 
-test('HTML content declared as text/plain still passes controller validation (text/plain has no content-signature check; unaffected by Content-Disposition support)', async () => {
+// text/plain and text/csv have no file-type signature check, but the Site
+// Security Center's malware scanner (on by default) inspects every upload's
+// content and blocks active HTML/script payloads in any declared type.
+const HTML_PAYLOAD = Buffer.from('<html><body><script>alert(document.domain)</script></body></html>');
+
+test('HTML content declared as text/plain is blocked by the malware scanner (422 MALWARE_SCRIPT_TAG)', async () => {
   const user = await createTestUser({ email: 'media-admin-html-as-txt@example.test', roleKey: 'admin' });
   const token = signAccessToken(user, adminRole);
-  const { res, body } = await uploadFile({
-    token,
-    mimeType: 'text/plain',
-    bytes: Buffer.from('<html><body><script>alert(document.domain)</script></body></html>'),
-    filename: 'fake.txt',
-  });
-  assert.equal(res.status, 503, 'text/plain intentionally has no content-signature check -- this task only changes delivery headers, not content validation');
-  assert.equal(body.code, 'MEDIA_NOT_CONFIGURED');
+  const { res, body } = await uploadFile({ token, mimeType: 'text/plain', bytes: HTML_PAYLOAD, filename: 'fake.txt' });
+  assert.equal(res.status, 422);
+  assert.equal(body.code, 'MALWARE_SCRIPT_TAG');
 });
 
-test('HTML content declared as text/csv still passes controller validation (text/csv has no content-signature check; unaffected by Content-Disposition support)', async () => {
+test('HTML content declared as text/csv is blocked by the malware scanner (422 MALWARE_SCRIPT_TAG)', async () => {
   const user = await createTestUser({ email: 'media-admin-html-as-csv@example.test', roleKey: 'admin' });
   const token = signAccessToken(user, adminRole);
-  const { res, body } = await uploadFile({
-    token,
-    mimeType: 'text/csv',
-    bytes: Buffer.from('<html><body><script>alert(document.domain)</script></body></html>'),
-    filename: 'fake.csv',
-  });
-  assert.equal(res.status, 503);
-  assert.equal(body.code, 'MEDIA_NOT_CONFIGURED');
+  const { res, body } = await uploadFile({ token, mimeType: 'text/csv', bytes: HTML_PAYLOAD, filename: 'fake.csv' });
+  assert.equal(res.status, 422);
+  assert.equal(body.code, 'MALWARE_SCRIPT_TAG');
+});
+
+test('with the malware scanner switched off, text/plain and text/csv still have no content-signature check (reach the S3-unconfigured stage)', async () => {
+  const user = await createTestUser({ email: 'media-admin-html-scanner-off@example.test', roleKey: 'admin' });
+  const token = signAccessToken(user, adminRole);
+  await updateSecurityConfigInDb({ malwareScanner: false });
+  try {
+    for (const [mimeType, filename] of [['text/plain', 'fake.txt'], ['text/csv', 'fake.csv']]) {
+      const { res, body } = await uploadFile({ token, mimeType, bytes: HTML_PAYLOAD, filename });
+      assert.equal(res.status, 503, mimeType);
+      assert.equal(body.code, 'MEDIA_NOT_CONFIGURED', mimeType);
+    }
+  } finally {
+    await updateSecurityConfigInDb({ malwareScanner: true });
+    resetSecurityEngineForTests();
+  }
 });
 
 test('HTML/script content declared as image/png is rejected with 422 FILE_CONTENT_MISMATCH', async () => {

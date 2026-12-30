@@ -145,16 +145,78 @@ test('malwareScanner catches PE/ELF binaries, PHP shells, and script tags; site 
   const dryScan = await runFullSiteSecurityScan({ applyAutoFix: false });
   assert.ok(dryScan.totalFindings >= 3);
   assert.equal(dryScan.fixedCount, 0);
+  assert.equal(dryScan.draftsPrepared, 0);
 
   const fixScan = await runFullSiteSecurityScan({ applyAutoFix: true, actorEmail: 'sec-admin@example.test' });
-  assert.ok(fixScan.fixedCount >= 3);
+  assert.equal(fixScan.draftsPrepared, 2, 'one cleaned draft for the page, one for the blog post');
+  assert.equal(fixScan.clean, false, 'live content is not clean until the drafts are published');
 
-  const cleanedContent = await ContentModel.findOne({ type: 'pages/test-sec' }).lean();
-  assert.doesNotMatch(cleanedContent.data.body, /<script/);
-  const cleanedBlog = await BlogPostModel.findOne({ slug: 'infected-blog-test' }).lean();
-  assert.doesNotMatch(cleanedBlog.data.body, /<script/);
-  const removedRedirect = await RedirectModel.findOne({ fromPath: '/bad-hop' }).lean();
-  assert.equal(removedRedirect, null);
+  // Live versions are untouched; the cleaned versions wait as drafts.
+  const content = await ContentModel.findOne({ type: 'pages/test-sec' }).lean();
+  assert.match(content.data.body, /<script>stealCookie\(\)<\/script>/);
+  assert.doesNotMatch(content.draftData.body, /<script/);
+  assert.match(content.draftData.body, /<p>Hello<\/p>/);
+  const blog = await BlogPostModel.findOne({ slug: 'infected-blog-test' }).lean();
+  assert.match(blog.data.body, /<script>bad\(\)<\/script>/);
+  assert.doesNotMatch(blog.draftData.body, /<script/);
+  assert.ok(fixScan.findings.some((f) => f.fixedInDraft === true));
+
+  // Unsafe redirects are reported, never deleted automatically.
+  const redirect = await RedirectModel.findOne({ fromPath: '/bad-hop' }).lean();
+  assert.ok(redirect, 'redirect is kept for an administrator to review');
+  assert.ok(fixScan.findings.some((f) => f.location === 'redirect:/bad-hop' && f.fixed === false));
+});
+
+test('auto-fix never overwrites a draft that someone saved after the scan read the document', async () => {
+  const doc = await ContentModel.create({
+    type: 'pages/test-sec-race',
+    status: 'published',
+    data: { body: '<p>Live</p><script>x()</script>' },
+    draftData: null,
+  });
+  const staleRead = await ContentModel.findById(doc._id).lean();
+  await new Promise((r) => setTimeout(r, 5));
+  await ContentModel.updateOne({ _id: doc._id }, { $set: { draftData: { body: '<p>Editor work in progress</p>' } } });
+
+  // Simulate the race by reusing the stale read: the fenced write must not match.
+  const res = await ContentModel.updateOne(
+    { _id: staleRead._id, updatedAt: staleRead.updatedAt },
+    { $set: { draftData: { body: 'cleaned' } } }
+  );
+  assert.equal(res.matchedCount, 0);
+  const after = await ContentModel.findById(doc._id).lean();
+  assert.equal(after.draftData.body, '<p>Editor work in progress</p>');
+});
+
+test('scan API: auto-fix only runs when the Security Center auto-fix switch is on', async () => {
+  const { token } = await tokenFor('admin', 'sec-admin-autofix@example.test');
+  await ContentModel.create({ type: 'pages/test-sec-switch', status: 'published', data: { body: '<script>y()</script>' }, draftData: null });
+
+  const scan = async () => {
+    const res = await fetch(`${env.baseUrl}/api/v1/admin/security/scan`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ autoFix: true }),
+    });
+    assert.equal(res.status, 200);
+    return (await res.json()).data;
+  };
+
+  const off = await scan();
+  assert.equal(off.applyAutoFix, false, 'auto-fix switch is off by default');
+  assert.equal((await ContentModel.findOne({ type: 'pages/test-sec-switch' }).lean()).draftData, null);
+
+  const toggle = await fetch(`${env.baseUrl}/api/v1/admin/security/config`, {
+    method: 'PUT',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ malwareAutoFix: true }),
+  });
+  assert.equal(toggle.status, 200);
+  const on = await scan();
+  assert.equal(on.applyAutoFix, true);
+  const doc = await ContentModel.findOne({ type: 'pages/test-sec-switch' }).lean();
+  assert.match(doc.data.body, /<script>/, 'live data unchanged');
+  assert.doesNotMatch(doc.draftData.body, /<script>/);
 });
 
 test('siteMonitor checks DB health and triggers alert flow cleanly', async () => {

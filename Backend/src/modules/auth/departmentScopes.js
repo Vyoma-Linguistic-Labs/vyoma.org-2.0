@@ -146,7 +146,7 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
   'pages/home': { SEO: 'seo', STATS: 'core-decision', CSR: 'csr-pending', COMPLIANCE_STRIP: 'regulatory' },
   'pages/about': { SEO: 'seo', PATRON_TIERS: 'legacy', PATRON_TIER_ROWS: 'legacy' },
   'pages/our-work': { SEO: 'seo' },
-  'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision' },
+  'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision' },
   'pages/credibility': { SEO: 'seo', CREDIBILITY_SECTIONS: 'structural', SOCIAL_IMPACT_ITEMS: 'proposed-inactive' },
   'pages/join-us': { SEO: 'seo', CSR_PROJECTS: 'csr-pending' },
   'pages/donate': {
@@ -161,12 +161,19 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
   'pages/contact': { SEO: 'seo', CONTACT_REASONS: 'form-routing', REGISTRATION_NOTE: 'regulatory' },
   'pages/media': {
     MEDIA_SECTIONS: 'structural',
-    WHAT_SANSKRIT_CATEGORIES: 'core-decision',
-    WHAT_SANSKRIT_ROWS: 'core-decision',
-    WHERE_IKS_SERIES: 'core-decision',
-    WHERE_IKS_CATEGORIES: 'core-decision',
-    WHERE_IKS_CATEGORY_META: 'core-decision',
-    WHERE_IKS_ROWS: 'core-decision',
+    // What Sanskrit / Where IKS: edited by core administrators and by the
+    // dedicated IKS Editor role through the IKS studio (iksStudio.js), never
+    // by a department through the generic CMS editor.
+    WHAT_SANSKRIT_META: 'iks-studio',
+    WHAT_SANSKRIT_BLOCKS: 'iks-studio',
+    WHAT_SANSKRIT_CATEGORIES: 'iks-studio',
+    WHAT_SANSKRIT_ROWS: 'iks-studio',
+    WHERE_IKS_META: 'iks-studio',
+    WHERE_IKS_BLOCKS: 'iks-studio',
+    WHERE_IKS_SERIES: 'iks-studio',
+    WHERE_IKS_CATEGORIES: 'iks-studio',
+    WHERE_IKS_CATEGORY_META: 'iks-studio',
+    WHERE_IKS_ROWS: 'iks-studio',
   },
   'pages/privacy': { SEO: 'seo' },
   'pages/terms': { SEO: 'seo' },

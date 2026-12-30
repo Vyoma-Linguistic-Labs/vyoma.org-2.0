@@ -7,6 +7,7 @@ import { getFirewallStats } from '../../middleware/securityFirewall.js';
 import { getSpamStats } from '../../middleware/spamShield.js';
 import {
   getPublicSecurityFlags,
+  isFeatureActive,
   getSecurityConfigSnapshot,
   updateSecurityConfigInDb,
   resetSecurityEngineForTests,
@@ -103,7 +104,9 @@ securityAdminRouter.put('/config', denyDepartmentRoles, requirePermission('setti
 
 securityAdminRouter.post('/scan', denyDepartmentRoles, requirePermission('settings:write'), async (req, res, next) => {
   try {
-    const autoFix = Boolean(req.body?.autoFix);
+    // Auto-fix needs both the request and the Security Center switch. Even
+    // then it only saves cleaned drafts for an administrator to publish.
+    const autoFix = Boolean(req.body?.autoFix) && isFeatureActive('malwareAutoFix');
     const result = await runFullSiteSecurityScan({
       applyAutoFix: autoFix,
       actorEmail: req.user.email,

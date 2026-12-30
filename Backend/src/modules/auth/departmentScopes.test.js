@@ -19,6 +19,7 @@ import * as media from '../../../scripts/seedData/media.js';
 import * as privacy from '../../../scripts/seedData/privacy.js';
 import * as terms from '../../../scripts/seedData/terms.js';
 import { ALLOWED_TOP_LEVEL_KEYS } from '../settings/setting.model.js';
+import { IKS_SECTION_KEYS } from '../content/iksStudio.js';
 import {
   CHANGE_CONTROLLED_RESOURCES,
   CMS_CORE_ONLY_SECTIONS,
@@ -61,13 +62,13 @@ const KNOWN_SECTIONS = {
   'pages/home': keys(home),
   'pages/about': [...keys(about), 'PATRON_TIERS', 'PATRON_TIER_ROWS'],
   'pages/our-work': keys(ourWork),
-  'pages/impact': keys(impact),
+  'pages/impact': [...keys(impact), 'IMPACT_OVERVIEW'],
   'pages/credibility': [...keys(credibility), 'AUDIT_REPORTS_ITEMS'],
   'pages/join-us': keys(joinUs),
   'pages/donate': keys(donate),
   'pages/faq': keys(faq),
   'pages/contact': keys(contact),
-  'pages/media': [...keys(media), 'GALLERY_VIDEOS'],
+  'pages/media': [...keys(media), 'GALLERY_VIDEOS', ...Object.values(IKS_SECTION_KEYS).flatMap((k) => Object.values(k))],
   'pages/privacy': keys(privacy),
   'pages/terms': keys(terms),
 };
@@ -113,7 +114,7 @@ test('SEO, structural, routing, regulatory, legacy and ambiguous sections are ne
     'pages/join-us': ['CSR_PROJECTS'],
     'pages/media': ['MEDIA_SECTIONS'],
     'pages/credibility': ['CREDIBILITY_SECTIONS', 'SOCIAL_IMPACT_ITEMS'],
-    'pages/impact': ['IMPACT', 'INPUT', 'OUTPUT'],
+    'pages/impact': ['IMPACT', 'INPUT', 'OUTPUT', 'IMPACT_OVERVIEW'],
     'pages/about': ['PATRON_TIERS', 'PATRON_TIER_ROWS'],
   };
   for (const [type, sections] of Object.entries(mustBeCoreOnly)) {

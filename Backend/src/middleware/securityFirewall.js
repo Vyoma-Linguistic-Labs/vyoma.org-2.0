@@ -7,6 +7,7 @@ import {
   resetSecurityEngineForTests,
 } from '../modules/security/securityEngine.js';
 import { inspectPayloadUrlsForPhishing } from '../modules/security/phishingBlocker.js';
+import { getVerifiedProxyClientIp } from './trustedProxyClientIp.js';
 
 // Security Firewall: combines Security Hardener headers, Hacking Blocker
 // (probe & prototype-pollution prevention), Cyber Security Guard (burst DDoS
@@ -44,8 +45,35 @@ function isLoopbackIp(ip = '') {
   return s === '127.0.0.1' || s === '::1' || s === '::ffff:127.0.0.1' || s === 'localhost' || !s;
 }
 
+// The site's own servers (server-rendered pages calling the API) must never
+// be burst-limited: on Lightsail they reach the API through nginx from the
+// instance's own private address, so every visitor's page render would share
+// one bucket. Private (RFC 1918) addresses are exempt -- an outside visitor's
+// req.ip, resolved through the trusted proxy, is never private -- plus any
+// addresses listed in SECURITY_BURST_EXEMPT_IPS (comma-separated).
+const PRIVATE_IPV4_RE = /^(?:::ffff:)?(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/;
+const EXTRA_EXEMPT_IPS = new Set(
+  String(process.env.SECURITY_BURST_EXEMPT_IPS || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean)
+);
+
+export function isBurstExemptIp(ip = '') {
+  const s = String(ip).trim();
+  return isLoopbackIp(s) || PRIVATE_IPV4_RE.test(s) || EXTRA_EXEMPT_IPS.has(s);
+}
+
+// Client identity for rate limiting and security events: the proxy-supplied
+// x-trusted-client-ip ONLY when the request also carries the matching
+// AUTH_PROXY_SHARED_SECRET (verified by the same helper the login proxy
+// uses); otherwise req.ip. The raw header alone is attacker-controlled.
+export function securityClientIp(req) {
+  return String(getVerifiedProxyClientIp(req) || req.ip || '');
+}
+
 function checkCyberBurst(ip, maxInWindow) {
-  if (isLoopbackIp(ip)) return true;
+  if (isBurstExemptIp(ip)) return true;
   const now = Date.now();
   if (cyberBuckets.size > 2000) {
     for (const [k, rec] of cyberBuckets.entries()) {
@@ -100,7 +128,7 @@ export function inspectRequestSecurity(req) {
 export function securityFirewallMiddleware(req, res, next) {
   stats.inspected += 1;
   const path = String(req.originalUrl || req.url || '');
-  const ip = String(req.headers['x-trusted-client-ip'] || req.ip || '');
+  const ip = securityClientIp(req);
 
   // 1. Security Hardener Headers
   if (isFeatureActive('securityHardener')) {

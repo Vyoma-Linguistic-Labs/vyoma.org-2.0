@@ -14,6 +14,9 @@ import { RevisionSafetyNotices, restoreConfirmationMessage } from '@/components/
 // `pageLabel`: shown as the H1. `type`: the Content type key.
 // `sections`: [{ key, label, description, publicPath, Form }] — `key` is
 // the field within this type's data object; `Form` gets {value, onChange}.
+// It also gets `data` (the whole draft) and `onSectionChange(key, value)`,
+// for a tab that presents figures stored in other sections of the same
+// document (Impact Overview); every other form ignores both.
 // `validate(data, baseline)`: optional, returns an error string or null.
 // `baseline` (QA Bug 19 Stage 5D) is supplied by useContentEditor's own
 // saveDraft/publish, each with its own operation-specific value — see that
@@ -127,7 +130,12 @@ export function ContentEditorShell({ pageLabel, type, sections, validate }) {
           />
 
           <div className="mb-8">
-            <section.Form value={draftValue[section.key]} onChange={(v) => setSectionValue(section.key, v)} />
+            <section.Form
+              value={draftValue[section.key]}
+              onChange={(v) => setSectionValue(section.key, v)}
+              data={draftValue}
+              onSectionChange={setSectionValue}
+            />
           </div>
 
           <div className="rounded-md border border-[var(--border-subtle)] bg-white p-5 shadow-card">
