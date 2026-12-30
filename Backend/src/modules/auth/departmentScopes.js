@@ -159,7 +159,21 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
   },
   'pages/faq': { SEO: 'seo' },
   'pages/contact': { SEO: 'seo', CONTACT_REASONS: 'form-routing', REGISTRATION_NOTE: 'regulatory' },
-  'pages/media': { MEDIA_SECTIONS: 'structural' },
+  'pages/media': {
+    MEDIA_SECTIONS: 'structural',
+    // What Sanskrit / Where IKS: edited by core administrators and by the
+    // dedicated IKS Editor role through the IKS studio (iksStudio.js), never
+    // by a department through the generic CMS editor.
+    WHAT_SANSKRIT_META: 'iks-studio',
+    WHAT_SANSKRIT_BLOCKS: 'iks-studio',
+    WHAT_SANSKRIT_CATEGORIES: 'iks-studio',
+    WHAT_SANSKRIT_ROWS: 'iks-studio',
+    WHERE_IKS_META: 'iks-studio',
+    WHERE_IKS_BLOCKS: 'iks-studio',
+    WHERE_IKS_SERIES: 'iks-studio',
+    WHERE_IKS_CATEGORIES: 'iks-studio',
+    WHERE_IKS_ROWS: 'iks-studio',
+  },
   'pages/privacy': { SEO: 'seo' },
   'pages/terms': { SEO: 'seo' },
 });
