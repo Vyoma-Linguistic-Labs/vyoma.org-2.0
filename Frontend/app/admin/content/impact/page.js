@@ -4,6 +4,8 @@ import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { ContentEditorShell } from '@/components/admin/cms/ContentEditorShell';
 import { SeoForm } from '@/components/admin/cms/SeoForm';
 import { SimpleRepeatableForm } from '@/components/admin/ui/SimpleRepeatableForm';
+import { ImpactOverviewForm } from '@/components/admin/cms/impact/ImpactOverviewForm';
+import { validateImpactOverview } from '@/lib/impactOverview.mjs';
 
 const TYPE = 'pages/impact';
 
@@ -25,6 +27,13 @@ function MetricsForm({ value, onChange }) {
 }
 
 const SECTIONS = [
+  {
+    key: 'IMPACT_OVERVIEW',
+    label: 'Impact Overview',
+    description: 'Everything in "The people & work behind Vyoma": heading, labels, figures, target and progress.',
+    publicPath: '/impact',
+    Form: ImpactOverviewForm,
+  },
   { key: 'IMPACT', label: 'Reach at scale', description: 'The top-line impact metrics.', publicPath: '/impact', Form: MetricsForm },
   { key: 'INPUT', label: 'What we invest', description: 'Input metrics.', publicPath: '/impact', Form: MetricsForm },
   { key: 'OUTPUT', label: "What we've built", description: 'Output metrics.', publicPath: '/impact', Form: MetricsForm },
@@ -32,7 +41,7 @@ const SECTIONS = [
 ];
 
 function ImpactCmsContent() {
-  return <ContentEditorShell pageLabel="Impact" type={TYPE} sections={SECTIONS} />;
+  return <ContentEditorShell pageLabel="Impact" type={TYPE} sections={SECTIONS} validate={validateImpactOverview} />;
 }
 
 export default function ImpactCmsPage() {

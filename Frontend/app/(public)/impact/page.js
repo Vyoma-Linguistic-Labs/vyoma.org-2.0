@@ -51,7 +51,7 @@ function MetricSection({ id, eyebrow, title, subtitle, items, bg = 'bg-white', a
 }
 
 export default async function ImpactPage() {
-  const { IMPACT, INPUT, OUTPUT } = await getImpactContent();
+  const { IMPACT, INPUT, OUTPUT, IMPACT_OVERVIEW } = await getImpactContent();
 
   return (
     <div className="font-sans">
@@ -90,7 +90,7 @@ export default async function ImpactPage() {
         </div>
       </section>
 
-      <KpiDashboard input={INPUT} impact={IMPACT} />
+      <KpiDashboard input={INPUT} impact={IMPACT} overview={IMPACT_OVERVIEW} />
       <MetricSection
         id="impact-breakdown"
         eyebrow="Impact"

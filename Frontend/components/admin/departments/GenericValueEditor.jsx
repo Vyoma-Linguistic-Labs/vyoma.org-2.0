@@ -1,7 +1,7 @@
 'use client';
 
 import { humanizeKey } from '@/lib/departmentFormat';
-import { fieldKind, isRequiredKey, emptyLike } from '@/lib/sectionFields';
+import { fieldKind, isRequiredKey, emptyLike, isSystemReferenceKey } from '@/lib/sectionFields';
 import { ImageField } from '@/components/admin/ui/ImageField';
 import { RichTextEditor } from '@/components/admin/cms/blog/RichTextEditor';
 
@@ -107,7 +107,7 @@ export function GenericValueEditor({ value, onChange, path = 'v', label, fieldKe
       return (
         <fieldset className="flex flex-col gap-2">
           {label && <legend className="mb-1 font-sans text-xs font-bold uppercase tracking-wide text-charcoal/70">{label}</legend>}
-          {Object.entries(value).map(([key, child]) => (
+          {Object.entries(value).filter(([key]) => !isSystemReferenceKey(key)).map(([key, child]) => (
             <GenericValueEditor
               key={key}
               value={child}
