@@ -15,6 +15,7 @@ import {
   highlightSegments,
   searchOmantriCatalog,
   shortenUrl,
+  sortEntriesByQuery,
 } from '@/lib/omantriSearch.mjs';
 
 function HighlightText({ text, query }) {
@@ -72,18 +73,33 @@ function FormattedCategoryIntro({ text }) {
   );
 }
 
-function SearchResultCard({ item, query }) {
+function SearchResultCard({ item, query, onJumpToCategory }) {
   const [expanded, setExpanded] = useState(false);
-  const visibleLinks = expanded ? item.resources : item.resources.slice(0, 3);
-  const hiddenCount = Math.max(0, item.resources.length - 3);
+  const rawEntries = item.entries?.length
+    ? item.entries
+    : (item.resources || []).map((href) => ({ href, desc: '' }));
+  const sortedEntries = useMemo(() => sortEntriesByQuery(rawEntries, query), [rawEntries, query]);
+  const visibleEntries = expanded ? sortedEntries : sortedEntries.slice(0, 3);
+  const hiddenCount = Math.max(0, sortedEntries.length - 3);
 
   return (
     <article className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-vyoma-blue bg-white p-4 shadow-xs transition-shadow hover:shadow-card sm:p-5">
-      {item.series && (
-        <div className="mb-1.5 inline-flex items-center rounded-full bg-sky-mist/80 px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue-deep">
-          <HighlightText text={item.series} query={query} />
-        </div>
-      )}
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+        {item.series ? (
+          <div className="inline-flex items-center rounded-full bg-sky-mist/80 px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue-deep">
+            <HighlightText text={item.series} query={query} />
+          </div>
+        ) : <span />}
+        {onJumpToCategory && item.domain && (
+          <button
+            type="button"
+            onClick={() => onJumpToCategory(item.domain)}
+            className="font-sans text-[11px] font-bold text-vyoma-blue hover:underline"
+          >
+            Open in directory ↓
+          </button>
+        )}
+      </div>
       <div className="mb-1.5 font-sans text-[13px] text-charcoal/75">
         <strong className="text-vyoma-blue-deep">Domain:</strong>{' '}
         <HighlightText text={item.domain || '-'} query={query} />
@@ -93,26 +109,32 @@ function SearchResultCard({ item, query }) {
         <HighlightText text={item.topic || 'Resources'} query={query} />
       </div>
 
-      {item.resources.length > 0 && (
+      {sortedEntries.length > 0 && (
         <div className="mt-3 rounded-lg bg-sky-tint/45 p-3">
           <div className="mb-1.5 font-sans text-xs font-bold uppercase tracking-wide text-vyoma-blue-deep">
-            Links ({item.resources.length})
+            Links ({sortedEntries.length})
           </div>
-          <div className="flex flex-col gap-1.5">
-            {visibleLinks.map((href, idx) => (
-              <a
-                key={`${href}-${idx}`}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block break-words font-sans text-sm font-medium text-vyoma-blue hover:underline"
-              >
-                <HighlightText
-                  text={shortenUrl(href)}
-                  query={query.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '')}
-                />
-                <span aria-hidden="true" className="ml-1 text-xs opacity-75">↗</span>
-              </a>
+          <div className="flex flex-col gap-2">
+            {visibleEntries.map((entry, idx) => (
+              <div key={`${entry.href}-${idx}`} className="border-b border-[var(--border-subtle)]/50 pb-1.5 last:border-b-0 last:pb-0">
+                <a
+                  href={entry.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block break-words font-sans text-sm font-medium text-vyoma-blue hover:underline"
+                >
+                  <HighlightText
+                    text={shortenUrl(entry.href)}
+                    query={query.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '')}
+                  />
+                  <span aria-hidden="true" className="ml-1 text-xs opacity-75">↗</span>
+                </a>
+                {entry.desc && (
+                  <p className="mt-0.5 font-sans text-xs leading-snug text-charcoal/75">
+                    <HighlightText text={entry.desc.length > 160 ? `${entry.desc.slice(0, 160)}…` : entry.desc} query={query} />
+                  </p>
+                )}
+              </div>
             ))}
           </div>
           {hiddenCount > 0 && (
@@ -198,6 +220,17 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
   const linkColLabel =
     metaHeaders.length >= 2 ? metaHeaders[1] : metaHeaders[0] || 'Resource Link';
   const descColLabel = metaHeaders.length >= 3 ? metaHeaders[2] : 'Description';
+
+  const handleJumpToCategory = (targetDomain) => {
+    const owner = safeSeries.find((s) => (s.categories || []).includes(targetDomain));
+    if (owner) setSeriesKey(owner.key);
+    setCategory(targetDomain);
+    setSearch('');
+    setPage(1);
+    if (typeof document !== 'undefined') {
+      document.getElementById('omantri-directory-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   if (safeSeries.length === 0) {
     return (
@@ -293,6 +326,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                     key={item.id}
                     item={item}
                     query={globalSearch.effectiveQuery || selectedKeyword}
+                    onJumpToCategory={handleJumpToCategory}
                   />
                 ))}
               </div>
@@ -302,7 +336,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
       </div>
 
       {/* Main 2-Tier Series & Category Explorer */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-hover sm:p-7">
+      <div id="omantri-directory-tabs" className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 shadow-hover sm:p-7">
         <div
           role="tablist"
           aria-label="Series"
