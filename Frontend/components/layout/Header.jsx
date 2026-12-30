@@ -528,8 +528,8 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
         id={dropdownId}
         className={
           isOpen
-            ? 'dropdown-scroll absolute left-0 top-[calc(100%+10px)] z-30 max-h-[262px] min-w-[236px] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-white/95 py-2 shadow-hover ring-1 ring-vyoma-blue/5 backdrop-blur-md transition-all duration-[var(--duration-fast)]'
-            : 'dropdown-scroll invisible pointer-events-none absolute left-0 top-[calc(100%+10px)] z-30 max-h-[262px] min-w-[236px] translate-y-1 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-white/95 py-2 opacity-0 shadow-hover ring-1 ring-vyoma-blue/5 backdrop-blur-md transition-all duration-[var(--duration-fast)]'
+            ? 'dropdown-scroll absolute left-0 top-[calc(100%+10px)] z-30 max-h-[min(460px,72vh)] min-w-[236px] overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-white/95 py-2 shadow-hover ring-1 ring-vyoma-blue/5 backdrop-blur-md transition-all duration-[var(--duration-fast)]'
+            : 'dropdown-scroll invisible pointer-events-none absolute left-0 top-[calc(100%+10px)] z-30 max-h-[min(460px,72vh)] min-w-[236px] translate-y-1 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-white/95 py-2 opacity-0 shadow-hover ring-1 ring-vyoma-blue/5 backdrop-blur-md transition-all duration-[var(--duration-fast)]'
         }
       >
         {!parentAlreadyLinked && (
