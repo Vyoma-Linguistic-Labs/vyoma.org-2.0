@@ -9,10 +9,13 @@ const securityConfigSchema = new mongoose.Schema(
     securityHardener: { type: Boolean, default: true },
     spamBlocker: { type: Boolean, default: true },
     hackingBlocker: { type: Boolean, default: true },
-    cyberGuard: { type: Boolean, default: true },
+    // Off by default: rate limiting belongs at nginx, and this burst limit
+    // must be verified on TEST before it is switched on in production.
+    cyberGuard: { type: Boolean, default: false },
     phishingBlocker: { type: Boolean, default: true },
     malwareScanner: { type: Boolean, default: true },
-    malwareAutoFix: { type: Boolean, default: true },
+    // Off by default: even when on, auto-fix only prepares drafts for review.
+    malwareAutoFix: { type: Boolean, default: false },
     siteMonitor: { type: Boolean, default: true },
     monitorAlertEmail: { type: String, default: '' },
     monitorIntervalSeconds: { type: Number, default: 120, min: 30, max: 3600 },

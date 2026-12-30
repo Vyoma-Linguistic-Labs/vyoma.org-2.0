@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { sendError } from '../utils/apiResponse.js';
 import { isFeatureActive, recordSecurityEvent } from '../modules/security/securityEngine.js';
+import { getVerifiedProxyClientIp } from './trustedProxyClientIp.js';
 
 const DISPOSABLE_DOMAINS = new Set([
   '10minutemail.com',
@@ -141,7 +142,7 @@ export function spamShieldMiddleware(req, res, next) {
       severity: 'medium',
       code: verdict.code,
       target: String(req.originalUrl || req.url || ''),
-      ip: String(req.headers['x-trusted-client-ip'] || req.ip || ''),
+      ip: String(getVerifiedProxyClientIp(req) || req.ip || ''),
       detail: `Spam reason: ${verdict.reason}`,
       action: 'blocked',
     });
