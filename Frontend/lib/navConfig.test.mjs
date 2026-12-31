@@ -117,21 +117,23 @@ test('Newsletter (/media/newsletter) is listed under Credibility and removed fro
   assert.equal(media.children.some((c) => c.href === '/media/newsletter' || c.label === 'Newsletter'), false);
 });
 
-test('Impact owns What Sanskrit? and Where Sanskrit?, while Resources is withdrawn into draft from both Impact and Media', () => {
+test('Stories menu owns What Sanskrit? and Where Sanskrit? (removed from Impact and Media), while Resources stays in draft', () => {
+  const stories = NAV.find((item) => item.label === 'Stories');
   const impact = NAV.find((item) => item.label === 'Impact');
   const media = NAV.find((item) => item.label === 'Media');
-  assert.ok(impact && Array.isArray(impact.children), 'expected Impact to have dropdown children');
+  assert.ok(stories && Array.isArray(stories.children), 'expected Stories to have dropdown children');
   assert.deepEqual(
-    impact.children.map((c) => ({ label: c.label, href: c.href })),
+    stories.children.map((c) => ({ label: c.label, href: c.href })),
     [
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
       { label: 'Where Sanskrit?', href: '/media/where-iks' },
     ]
   );
+  assert.equal(Boolean(impact.children?.length), false, 'Impact must have no submenu children after move to Stories');
   for (const hiddenOrMovedHref of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
     assert.equal(media.children.some((c) => c.href === hiddenOrMovedHref), false, `${hiddenOrMovedHref} must not be under Media`);
   }
-  assert.equal(impact.children.some((c) => c.href === '/media/resources' || c.label === 'Resources'), false);
+  assert.equal(stories.children.some((c) => c.href === '/media/resources' || c.label === 'Resources'), false);
   assert.deepEqual(HIDDEN_MEDIA_PATHS, ['/media/resources']);
   assert.equal(isHiddenMediaPath('/media/resources'), true);
   assert.equal(isHiddenMediaPath('/media/resources/'), true);
