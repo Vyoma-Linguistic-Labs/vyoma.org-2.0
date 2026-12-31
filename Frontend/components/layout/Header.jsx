@@ -156,13 +156,13 @@ export function Header() {
       </div>
 
       <nav className="border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-[68px] w-full max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[74px] w-full max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-4 xl:px-8">
           <Link
             href="/"
             prefetch={false}
             className="relative z-10 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
-            <Image src="/images/Vyoma_logo.png" alt="Vyoma" width={1552} height={754} priority className="h-10 w-auto sm:h-11" />
+            <Image src="/images/Vyoma_logo.png" alt="Vyoma" width={1552} height={754} priority className="h-11 w-auto lg:h-12 xl:h-14" />
           </Link>
 
           <div ref={navRowRef} className="hidden shrink-0 md:flex items-center gap-2 lg:gap-3 xl:gap-5">
@@ -182,12 +182,12 @@ export function Header() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <div className="hidden shrink-0 md:flex items-center gap-3 border-l border-[var(--border-subtle)] pl-4">
+            <div className="hidden shrink-0 md:flex items-center gap-3 border-l border-[var(--border-subtle)] pl-2.5">
               <SearchBox tone="light" />
               <button
                 type="button"
                 onClick={openDonate}
-                className="inline-flex shrink-0 items-center justify-center whitespace-nowrap cursor-pointer rounded-full border border-donation-gold-hover/80 bg-donation-gold px-5 py-2 font-sans text-sm font-bold text-donation-ink ring-2 ring-donation-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_3px_12px_-2px_rgba(232,165,37,0.48)]
+                className="inline-flex shrink-0 items-center justify-center whitespace-nowrap cursor-pointer rounded-full border border-donation-gold-hover/80 bg-donation-gold px-3.5 py-2 font-sans text-sm font-bold text-donation-ink ring-2 ring-donation-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_3px_12px_-2px_rgba(232,165,37,0.48)] xl:px-5
                   transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)]
                   hover:-translate-y-0.5 hover:border-donation-gold-hover hover:bg-donation-gold-hover hover:ring-donation-gold/40 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_16px_-2px_rgba(232,165,37,0.58)]
                   active:translate-y-0
@@ -493,7 +493,7 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
         aria-expanded={isOpen}
         aria-controls={dropdownId}
         onClick={() => setOpenItem(isOpen ? null : item.label)}
-        className={`inline-flex shrink-0 whitespace-nowrap cursor-pointer items-center gap-1 border-b-2 bg-transparent px-1 py-1.5 font-sans text-[13px] lg:text-[14px] xl:text-[15px] transition-colors duration-[var(--duration-fast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
+        className={`inline-flex shrink-0 whitespace-nowrap cursor-pointer items-center gap-0.5 border-b-2 bg-transparent px-0.5 py-1.5 font-sans text-[12px] lg:text-[13px] xl:px-1 xl:text-[14.5px] transition-colors duration-[var(--duration-fast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
           effectiveActive || isOpen
             ? 'border-vyoma-blue font-semibold text-vyoma-blue-deep'
             : 'border-transparent font-medium text-charcoal hover:border-vyoma-blue/30 hover:text-vyoma-blue-deep'
@@ -590,7 +590,7 @@ function NavLink({ href, active, children }) {
       href={href}
       prefetch={false}
       aria-current={active ? 'page' : undefined}
-      className={`shrink-0 whitespace-nowrap border-b-2 px-1 py-1.5 font-sans text-[13px] lg:text-[14px] xl:text-[15px] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
+      className={`shrink-0 whitespace-nowrap border-b-2 px-0.5 py-1.5 font-sans text-[12px] lg:text-[13px] xl:px-1 xl:text-[14.5px] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
         active
           ? 'border-vyoma-blue font-semibold text-vyoma-blue-deep'
           : 'border-transparent font-medium text-charcoal hover:border-vyoma-blue/30 hover:text-vyoma-blue-deep'

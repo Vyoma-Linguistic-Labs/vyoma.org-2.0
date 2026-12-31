@@ -289,9 +289,9 @@ test('public /contact page and pop-up submissions are accepted and stored exactl
 
 // --- Attachments ------------------------------------------------------------------------
 
-test('form submissions have no attachment storage: the schema has no file fields and the public endpoint is JSON-only', async () => {
+test('form submissions keep binary resume storage isolated in FormResumeModel and the public endpoint stays JSON-only', async () => {
   const paths = Object.keys(FormSubmissionModel.schema.paths).sort();
-  assert.deepEqual(paths, ['__v', '_id', 'consent', 'createdAt', 'formKey', 'handledBy', 'notes', 'notificationSent', 'sourceUrl', 'status', 'submittedAt', 'updatedAt', 'values']);
+  assert.deepEqual(paths, ['__v', '_id', 'autoReplySent', 'consent', 'createdAt', 'formKey', 'handledBy', 'notes', 'notificationSent', 'replyHistory', 'sourceUrl', 'status', 'submittedAt', 'updatedAt', 'values']);
   const form = new FormData();
   form.append('formKey', 'contact');
   form.append('file', new Blob(['%PDF-1.4 test'], { type: 'application/pdf' }), 'cv.pdf');

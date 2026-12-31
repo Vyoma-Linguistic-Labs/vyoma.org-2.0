@@ -20,7 +20,7 @@ export function CoreTeamDirectory({
   countUnit = 'Specialists',
   groupUnit = 'Wings',
   itemUnit = 'teammates',
-  crossLink = { href: '/about/leadership', label: 'Board & Advisors' },
+  crossLink = { href: '/people/leadership', label: 'Board & Advisors' },
   searchPlaceholder = 'Find by name, role, bio, or department...',
   emptyHeading = 'No matching teammates found',
   emptyHint = 'Try searching by a role like Linguist, AI, IKS, or clear the filter.',

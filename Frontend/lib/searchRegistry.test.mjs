@@ -21,11 +21,13 @@ function pageFileFor(routePath) {
   return path.join(PUBLIC_APP_DIR, rel, 'page.js');
 }
 
-// 38: /credibility/audit-reports was removed when Audit Reports was
-// withdrawn from the public website (it now redirects to /credibility).
-test('the registry has exactly the 38 verified non-dynamic public routes', () => {
-  assert.equal(SEARCH_REGISTRY.length, 38);
+// 37: /credibility/audit-reports was removed when Audit Reports was
+// withdrawn from the public website, and /media/resources was removed when
+// Resources was moved to draft.
+test('the registry has exactly the 37 verified non-dynamic public routes', () => {
+  assert.equal(SEARCH_REGISTRY.length, 37);
   assert.equal(SEARCH_REGISTRY.some((e) => e.path === '/credibility/audit-reports'), false);
+  assert.equal(SEARCH_REGISTRY.some((e) => e.path === '/media/resources'), false);
 });
 
 test('every path is unique', () => {

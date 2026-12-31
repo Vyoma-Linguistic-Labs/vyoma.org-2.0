@@ -153,6 +153,8 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
     CSR_PROJECTS: 'csr-pending',
     VOLUNTEER_STORIES: 'proposed-inactive',
     VOLUNTEER_DIRECTORY: 'proposed-inactive',
+    VOLUNTEER_OPENINGS: 'proposed-inactive',
+    VOLUNTEER_STATS: 'proposed-inactive',
   },
   'pages/donate': {
     SEO: 'seo',

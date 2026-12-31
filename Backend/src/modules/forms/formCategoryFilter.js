@@ -162,3 +162,68 @@ export function buildCategoryFilter(category) {
   const expr = KNOWN_CATEGORY_EXPRS.get(category);
   return expr ? { $expr: expr } : null;
 }
+
+function escapeLiteralRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function buildRoleFilter(role) {
+  const clean = String(role || '').trim();
+  if (!clean) return null;
+  const escaped = escapeLiteralRegex(clean);
+  const exactCi = `^${escaped}\\z`;
+  const careersSubjectCi = `^Careers:\\s*${escaped}\\z`;
+  const internSubjectCi = `^Internships\\s*-\\s*${escaped}\\z`;
+  return {
+    $or: [
+      {
+        $expr: {
+          $and: [
+            { $eq: [{ $type: '$values.appliedRole' }, 'string'] },
+            { $regexMatch: { input: '$values.appliedRole', regex: exactCi, options: 'is' } },
+          ],
+        },
+      },
+      {
+        $expr: {
+          $and: [
+            { $eq: [{ $type: '$values.subject' }, 'string'] },
+            { $regexMatch: { input: '$values.subject', regex: careersSubjectCi, options: 'is' } },
+          ],
+        },
+      },
+      {
+        $expr: {
+          $and: [
+            { $eq: [{ $type: '$values.subject' }, 'string'] },
+            { $regexMatch: { input: '$values.subject', regex: internSubjectCi, options: 'is' } },
+          ],
+        },
+      },
+    ],
+  };
+}
+
+export function buildExperienceFilter(experience) {
+  const clean = String(experience || '').trim();
+  if (!clean) return null;
+  return {
+    $expr: {
+      $and: [
+        { $eq: [{ $type: '$values.experienceLevel' }, 'string'] },
+        { $regexMatch: { input: '$values.experienceLevel', regex: `^${escapeLiteralRegex(clean)}\\z`, options: 'i' } },
+      ],
+    },
+  };
+}
+
+export function buildHasResumeFilter() {
+  return {
+    $expr: {
+      $and: [
+        { $eq: [{ $type: '$values.resume' }, 'object'] },
+        { $eq: [{ $type: '$values.resume.resumeId' }, 'string'] },
+      ],
+    },
+  };
+}

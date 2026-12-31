@@ -7,7 +7,7 @@
 // list) are new.
 
 export const TRACKS = [
-  { title: 'Volunteer', href: '/join-us/volunteer', body: 'Seva-based volunteering for teaching, translation, events, and community outreach — no fixed time commitment required.', active: true },
+  { title: 'Volunteer', href: '/people/volunteers', body: 'Seva-based volunteering for teaching, translation, events, and community outreach — no fixed time commitment required.', active: true },
   { title: 'Internship', href: '/join-us/internship', body: 'Short-term, project-based internships for students and early-career scholars in linguistics, tech, and content.', active: true },
   { title: 'CSR Projects', href: '/join-us/csr-projects', body: 'Partnership projects for corporates seeking measurable CSR impact in Sanskrit education and language technology.', active: true },
   { title: 'Corpus Fund', href: '/join-us/corpus-fund', body: 'Long-term endowment giving that sustains Vyoma’s programs beyond a single project cycle.', active: true },
@@ -15,11 +15,67 @@ export const TRACKS = [
 ];
 
 export const VOLUNTEER_CATEGORIES = [
-  { title: 'Content Development', items: ['Slides and teaching material', 'Translation and transcription', 'Quiz and assessment questions', 'Proofreading and product testing'], active: true },
-  { title: 'Online Platform Support', items: ['Uploading course content', 'Facilitating classes', 'Video timestamping and editing'], active: true },
-  { title: 'Technical', items: ['Framework design', 'App development', 'Typesetting and book design'], active: true },
-  { title: 'Outreach', items: ['Course promotions', 'Social media', 'Event assistance'], active: true },
-  { title: 'Students', items: ['Internships and short-term projects'], active: true },
+  {
+    "title": "With Content",
+    "items": [
+      "Prepare slides & teaching material",
+      "Translate / Transcribe lectures",
+      "Contribute quizzes and assessment questions",
+      "Proof-read content",
+      "Test our products"
+    ],
+    "active": true
+  },
+  {
+    "title": "Running the Online Pathashala",
+    "items": [
+      "Upload content to courses",
+      "Facilitate online classes",
+      "Timestamp videos",
+      "Edit videos and audios"
+    ],
+    "active": true
+  },
+  {
+    "title": "Technical Tasks",
+    "items": [
+      "Design robust technical frameworks",
+      "Create innovative apps",
+      "Typeset books",
+      "Design book and product covers",
+      "Develop / maintain websites"
+    ],
+    "active": true
+  },
+  {
+    "title": "Help us in Reaching More People",
+    "items": [
+      "Create engaging course promotions & trailers",
+      "Spread the word in your social media",
+      "Lend a hand in sales events",
+      "Help in establishing language labs",
+      "Bring in like-minded friends to volunteer"
+    ],
+    "active": true
+  },
+  {
+    "title": "Student Volunteering Programme",
+    "items": [
+      "Great opportunity for students who want to do their internships and short-term projects",
+      "Get upskilled (linguistic skills, soft skills, technological skills) while contributing to 3‘S’ seva"
+    ],
+    "active": true
+  },
+  {
+    "title": "Your Seva, Your Time",
+    "items": [
+      "Contribute from your home (Weekdays / Weekends)",
+      "Join us at VYOMA office in Bangalore (Weekdays)",
+      "Short-term / Medium term support projects",
+      "One-time special events (Fairs, Workshops)"
+    ],
+    "active": true
+  }
 ];
 
 // `image` URLs: real WordPress media-library attachments, verified directly
@@ -47,8 +103,8 @@ export const VOLUNTEER_FEATURED = [
   },
   {
     "name": "Smt. Mangala Nagarajan",
-    "role": "Home Maker, Chennai, Tamil Nadu",
-    "note": "A dedicated learner and volunteer at Vyoma, enriched her Sanskrit journey through courses in Vyākaraṇa, Sāhitya, Chanting, and the Pāṭhamālā series, and contributed extensively to testing our Sandhi product and Language Lab packages while teaching Bhagavad-Gītā and Samskrita Bharati classes.",
+    "role": "Volunteers of the Ayanam · Home Maker, Chennai, Tamil Nadu",
+    "note": "A dedicated learner and volunteer at Vyoma, has enriched her Sanskrit learning journey through our courses in Vyākaraṇa, Sāhitya, Chanting, and the Pāṭhamālā series. She has also contributed through extensive testing of our Sandhi product and Language Lab packages. Introduced to Vyoma by her Guru, Sri Srinivasan Mahodaya, she has completed Kāvya Dakṣatā from Central Sanskrit University and is currently pursuing a diploma in Aspects and Poetical Analysis of Kāvya Kādambarī. With a Master’s degree in English and a deep passion for literature, she has authored three novels and several short stories. She also teaches students preparing for Samskrita Bharati examinations and conducts Bhagavad-Gītā classes. At Vyoma, she has studied Vyākaraṇa under Smt. Sowmya Krishnapur, Sanskrit literature including Raghuvaṃśam, Śivalīlārṇavam, and Meghadūtam under Smt. Visalakshi Sankaran, and chanting of the Bhagavad-Gītā, Soundaryalaharī, and other śloka-s under Smt. Brunda Karanam.",
     "image": {
       "url": "https://vyoma.org/wp-content/uploads/2026/09/Smt-Mangala.png"
     },
@@ -56,11 +112,86 @@ export const VOLUNTEER_FEATURED = [
   },
   {
     "name": "Smt. Mahalakshmi Balaji",
-    "role": "Home Maker, Chennai, Tamil Nadu",
-    "note": "A dedicated learner and volunteer at Vyoma for over a decade across Śikṣā, Kovida, Bhagavad-Gītā, and Subhāṣita, who has invested immense care in reviewing our Grammar Book Series Publication and Rāmāyaṇa Uttarakāṇḍa śloka-s.",
+    "role": "Volunteers of the Ayanam · Home Maker, Chennai, Tamil Nadu",
+    "note": "A dedicated learner and volunteer at Vyoma, has been associated with us for over a decade. Her learning journey with Vyoma spans courses including Śikṣā, Kovida, Bhagavad-Gītā, Subhāṣita and other literary areas of study. Beyond Vyoma, she continues her learning through the study of Pāsuram-s and visits to Divyadeśa-s. Her long association with Vyoma and its strong teaching-learning ethos inspired her to contribute in ways that align with her Sanskrit abilities. She has invested immense time in the reviews of our Grammar Book Series Publication and reviewing of Rāmāyaṇa’s Uttarakāṇḍa śloka-s. For her, volunteering is also an opportunity for Svādhyāya — to reflect upon, revisit, and strengthen what she has learnt.",
     "image": {
       "url": "https://vyoma.org/wp-content/uploads/2026/09/Smt-Mahalakshami.png"
     },
+    "active": true
+  }
+];
+
+export const VOLUNTEER_OPENINGS = [
+  {
+    "code": "VR25-001",
+    "taskType": "BI tools",
+    "effortHours": "10 hrs",
+    "description": "Power BI Dashboard creation and Scripting (M language / Power Query Editor)",
+    "sanskritRequired": "No",
+    "languages": "English",
+    "active": true
+  },
+  {
+    "code": "VR25-002",
+    "taskType": "Scripting",
+    "effortHours": "5 hrs",
+    "description": "Python or similar scripting that can be integrated with APIs of any system at one end and Power BI on the other end",
+    "sanskritRequired": "No",
+    "languages": "English",
+    "active": true
+  },
+  {
+    "code": "VR25-004",
+    "taskType": "Audio/Video Editing",
+    "effortHours": "10 hrs",
+    "description": "Moocing the course videos",
+    "sanskritRequired": "No",
+    "languages": "English",
+    "active": true
+  },
+  {
+    "code": "VR25-040",
+    "taskType": "Typesetting (LaTeX or Adobe InDesign)",
+    "effortHours": "10 hrs",
+    "description": "Convert finalised manuscript content into professionally formatted, print-ready books using LaTeX or Adobe InDesign. Apply consistent layout for content and headers/footers, and ensure overall formatting accuracy. Requires basic knowledge of book layout, attention to detail, and the ability to follow a given style guide.",
+    "sanskritRequired": "No",
+    "languages": "English",
+    "active": true
+  },
+  {
+    "code": "VR25-069",
+    "taskType": "Testing",
+    "effortHours": "20 hrs",
+    "description": "Audio Device Testing — Listen to the initial portion of the audios and check the order of audios in the audio device.",
+    "sanskritRequired": "Yes, Intermediate",
+    "languages": "English, Sanskrit",
+    "active": true
+  },
+  {
+    "code": "VR25-070",
+    "taskType": "Video Clipping/Editing",
+    "effortHours": "50 hrs",
+    "description": "Clipping the existing videos, no editing skills required, no animation creativity required.",
+    "sanskritRequired": "No",
+    "languages": "No prior languages required",
+    "active": true
+  }
+];
+
+export const VOLUNTEER_STATS = [
+  {
+    "label": "Seva Workforce",
+    "value": "77",
+    "active": true
+  },
+  {
+    "label": "Volunteers / Freelancers",
+    "value": "208",
+    "active": true
+  },
+  {
+    "label": "Volunteering Hours",
+    "value": "51,292",
     "active": true
   }
 ];
@@ -403,7 +534,7 @@ export const VOLUNTEER_DIRECTORY = [
 // falls back to the existing contact-enquiry flow in that case. No real URL
 // is set here; the production Google Form URL is only ever set through the
 // CMS, never hardcoded in seed data.
-export const VOLUNTEER_APPLY_URL = null;
+export const VOLUNTEER_APPLY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeqt3AcujP6rvwqMIsA9bemzO058dWIAGqKeYYXoIfNpeDR-g/viewform';
 
 export const INTERNSHIP_REASONS = [
   'Work on meaningful projects that combine Sanskrit, IKS, education, and the latest technology for real-world impact.',

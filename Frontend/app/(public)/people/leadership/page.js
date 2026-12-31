@@ -15,7 +15,7 @@ import { CoreTeamDirectory } from '../core-team/CoreTeamDirectory';
 export const dynamic = 'force-dynamic';
 
 export const metadata = pageMetadata({
-  path: '/about/leadership',
+  path: '/people/leadership',
   title: 'Leadership',
   description: 'Vyoma is led by a team of scholars, technologists, and institution-builders, guided by an experienced advisory board.',
 });
@@ -237,7 +237,7 @@ export default async function LeadershipPage() {
           </a>
 
           <Link
-            href="/about/core-team"
+            href="/people/core-team"
             prefetch={false}
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
@@ -256,7 +256,7 @@ export default async function LeadershipPage() {
         countUnit="Leaders"
         groupUnit="Councils"
         itemUnit="leaders"
-        crossLink={{ href: '/about/core-team', label: 'Explore Core Team' }}
+        crossLink={{ href: '/people/core-team', label: 'Explore Core Team' }}
         searchPlaceholder="Find by name, council, or executive role..."
         emptyHeading="No matching leaders found"
         emptyHint="Try searching by a role like CEO, Advisor, Strategy, or clear the filter."

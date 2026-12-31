@@ -12,6 +12,8 @@ const formSubmissionSchema = new mongoose.Schema(
     handledBy: { type: String, default: null },
     notes: { type: String, default: null },
     notificationSent: { type: Boolean, default: false },
+    autoReplySent: { type: Boolean, default: false },
+    replyHistory: { type: [mongoose.Schema.Types.Mixed], default: [] },
   },
   { timestamps: true }
 );

@@ -50,7 +50,7 @@ test('the logo stays on the left, never horizontally centered', () => {
 });
 
 test('the compact logo height and intrinsic 1552x754 aspect-ratio props are preserved on desktop', () => {
-  assert.match(source, /<Image src="\/images\/Vyoma_logo\.png" alt="Vyoma" width=\{1552\} height=\{754\} priority className="(?:h-9 w-auto xl:h-11|h-10 w-auto sm:h-11)" \/>/);
+  assert.match(source, /<Image src="\/images\/Vyoma_logo\.png" alt="Vyoma" width=\{1552\} height=\{754\} priority className="(?:h-11 w-auto lg:h-12 xl:h-14|h-9 w-auto xl:h-11|h-10 w-auto sm:h-11)" \/>/);
   assert.match(source, /backdrop-blur-sm/);
 });
 

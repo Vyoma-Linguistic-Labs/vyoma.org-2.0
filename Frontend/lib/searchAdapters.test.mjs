@@ -203,7 +203,7 @@ test('coreTeamGroupsToSearchEntries includes only active people in active groups
   const result = coreTeamGroupsToSearchEntries(CORE_TEAM_GROUPS);
   assert.equal(result.length, 1);
   assert.equal(result[0].title, 'Sripriya Krishnamoorthy');
-  assert.equal(result[0].href, '/about/core-team');
+  assert.equal(result[0].href, '/people/core-team');
   assertAllowlistedShape(result[0]);
 });
 
@@ -228,7 +228,7 @@ test('coreTeamGroupsToSearchEntries is defensive against malformed groups', () =
 test('leadershipMemberToSearchEntry maps an active member to the allowlisted shape', () => {
   const entry = leadershipMemberToSearchEntry({ name: 'Dr. B. Mahadevan', role: 'Chief Advisor', bio: 'Retired Professor.', active: true });
   assertAllowlistedShape(entry);
-  assert.equal(entry.href, '/about/leadership');
+  assert.equal(entry.href, '/people/leadership');
   assert.equal(entry.title, 'Dr. B. Mahadevan');
   assert.equal(entry.text, 'Chief Advisor — Retired Professor.');
 });

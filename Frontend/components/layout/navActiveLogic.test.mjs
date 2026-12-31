@@ -56,8 +56,8 @@ test('isRouteActive: "/" (Home) only ever matches the root path exactly, never e
 });
 
 test('isRouteActive: trailing slashes on either side are normalized away', () => {
-  assert.equal(isRouteActive('/about/leadership/', '/about/leadership'), true);
-  assert.equal(isRouteActive('/about/leadership', '/about/leadership/'), true);
+  assert.equal(isRouteActive('/people/leadership/', '/people/leadership'), true);
+  assert.equal(isRouteActive('/people/leadership', '/people/leadership/'), true);
 });
 
 test('isRouteActive: an unrelated path never matches', () => {
@@ -67,20 +67,20 @@ test('isRouteActive: an unrelated path never matches', () => {
 
 // --- getActiveSubmenuHref: desktop candidates, the exact reported bugs ----
 
-test('reported bug 1 — /about/leadership: Leadership only under People, and About is not spuriously active', () => {
+test('reported bug 1 — /people/leadership: Leadership only under People, and About is not spuriously active', () => {
   const people = groupByLabel('People');
   const about = groupByLabel('About');
-  const active = getActiveSubmenuHref('/about/leadership', desktopCandidates(people));
-  assert.equal(active, '/about/leadership');
-  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/about/leadership', href)), true);
-  assert.equal(isNavGroupActive(about, NAV, (href) => isRouteActive('/about/leadership', href)), false);
+  const active = getActiveSubmenuHref('/people/leadership', desktopCandidates(people));
+  assert.equal(active, '/people/leadership');
+  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/people/leadership', href)), true);
+  assert.equal(isNavGroupActive(about, NAV, (href) => isRouteActive('/people/leadership', href)), false);
 });
 
-test('/join-us/volunteer highlights People only, and Join Us is not spuriously active', () => {
+test('/people/volunteers highlights People only, and Join Us is not spuriously active', () => {
   const people = groupByLabel('People');
   const joinUs = groupByLabel('Join Us');
-  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/join-us/volunteer', href)), true);
-  assert.equal(isNavGroupActive(joinUs, NAV, (href) => isRouteActive('/join-us/volunteer', href)), false);
+  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/people/volunteers', href)), true);
+  assert.equal(isNavGroupActive(joinUs, NAV, (href) => isRouteActive('/people/volunteers', href)), false);
 });
 
 test('reported bug 2 — /our-work/current: Current Work only, not Seven Schools', () => {
@@ -154,12 +154,16 @@ test('/media/newsletter activates Newsletter under Credibility only, and Media i
   assert.equal(isNavGroupActive(media, NAV, (href) => isRouteActive('/media/newsletter', href)), false);
 });
 
-test('/media/resources, /media/what-sanskrit, and /media/where-iks activate Impact only, and Media is not spuriously active', () => {
+test('/media/what-sanskrit and /media/where-iks activate Stories only, and Impact and Media are not spuriously active (Resources removed)', () => {
+  const stories = groupByLabel('Stories');
   const impact = groupByLabel('Impact');
   const media = groupByLabel('Media');
-  for (const href of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
-    assert.equal(getActiveSubmenuHref(href, desktopCandidates(impact)), href);
-    assert.equal(isNavGroupActive(impact, NAV, (candidate) => isRouteActive(href, candidate)), true);
+  assert.equal(stories.children.some((c) => c.href === '/media/resources' || c.label === 'Resources'), false);
+  assert.equal(Boolean(impact.children?.length), false);
+  for (const href of ['/media/what-sanskrit', '/media/where-iks']) {
+    assert.equal(getActiveSubmenuHref(href, desktopCandidates(stories)), href);
+    assert.equal(isNavGroupActive(stories, NAV, (candidate) => isRouteActive(href, candidate)), true);
+    assert.equal(isNavGroupActive(impact, NAV, (candidate) => isRouteActive(href, candidate)), false);
     assert.equal(isNavGroupActive(media, NAV, (candidate) => isRouteActive(href, candidate)), false);
   }
 });
@@ -205,8 +209,8 @@ test('mobile Our Work — /our-work/all (menu item removed) activates Seven Scho
   assert.equal(active, '/our-work');
 });
 
-test('mobile — groups with no Overview link (About/Credibility/Impact/Media/Join Us) never had the duplicate bug, confirmed still exactly one match', () => {
-  for (const label of ['About', 'People', 'Impact', 'Credibility', 'Media', 'Join Us']) {
+test('mobile — groups with no Overview link (About/People/Stories/Credibility/Media/Join Us) never had the duplicate bug, confirmed still exactly one match', () => {
+  for (const label of ['About', 'People', 'Stories', 'Credibility', 'Media', 'Join Us']) {
     const item = groupByLabel(label);
     for (const href of mobileCandidates(item)) {
       assert.equal(getActiveSubmenuHref(href, mobileCandidates(item)), href, `"${label}" at ${href} (mobile)`);
