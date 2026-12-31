@@ -6,6 +6,7 @@ import { MetricCard } from '@/components/sections/impact/MetricCard';
 import { KpiDashboard } from '@/components/sections/impact/KpiDashboard';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
+import { resolveSectionSubtitle } from '@/lib/impactSectionSubtitles.mjs';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
 // (DNS failure, transient outage) cannot fail `next build` — see
@@ -51,7 +52,7 @@ function MetricSection({ id, eyebrow, title, subtitle, items, bg = 'bg-white', a
 }
 
 export default async function ImpactPage() {
-  const { IMPACT, INPUT, OUTPUT, IMPACT_OVERVIEW } = await getImpactContent();
+  const { IMPACT, INPUT, OUTPUT, IMPACT_OVERVIEW, SECTION_SUBTITLES } = await getImpactContent();
 
   return (
     <div className="font-sans">
@@ -95,7 +96,7 @@ export default async function ImpactPage() {
         id="impact-breakdown"
         eyebrow="Impact"
         title="Reach at scale"
-        subtitle="Learners, touch-prints, and global digital footprint"
+        subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'IMPACT')}
         items={IMPACT}
         bg="bg-sky-mist"
         accent="blue"
@@ -103,7 +104,7 @@ export default async function ImpactPage() {
       <MetricSection
         eyebrow="Input"
         title="What we invest"
-        subtitle="Dedicated scholars, staff hours, and community efforts"
+        subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'INPUT')}
         items={INPUT}
         bg="bg-white"
         accent="teal"
@@ -111,7 +112,7 @@ export default async function ImpactPage() {
       <MetricSection
         eyebrow="Output achieved"
         title="What we've built"
-        subtitle="Courses, research publications, and open Sanskrit resources"
+        subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'OUTPUT')}
         items={OUTPUT}
         bg="bg-sky-mist"
         accent="gold"
