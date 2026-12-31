@@ -7,6 +7,7 @@ import { KpiDashboard } from '@/components/sections/impact/KpiDashboard';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
 import { resolveSectionSubtitle } from '@/lib/impactSectionSubtitles.mjs';
+import { formatImpactMetricItems, splitInputAndEvents } from '@/lib/impactMetricsFormat.mjs';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
 // (DNS failure, transient outage) cannot fail `next build` — see
@@ -52,7 +53,13 @@ function MetricSection({ id, eyebrow, title, subtitle, items, bg = 'bg-white', a
 }
 
 export default async function ImpactPage() {
-  const { IMPACT, INPUT, OUTPUT, IMPACT_OVERVIEW, SECTION_SUBTITLES } = await getImpactContent();
+  const { IMPACT, INPUT, OUTPUT, EVENTS, IMPACT_OVERVIEW, SECTION_SUBTITLES } = await getImpactContent();
+  const formattedImpact = formatImpactMetricItems(toActiveContentArray(IMPACT));
+  const { input: formattedInput, events: splitEvents } = splitInputAndEvents(toActiveContentArray(INPUT));
+  const formattedEvents = Array.isArray(EVENTS) && EVENTS.length > 0
+    ? formatImpactMetricItems(toActiveContentArray(EVENTS))
+    : splitEvents;
+  const formattedOutput = formatImpactMetricItems(toActiveContentArray(OUTPUT));
 
   return (
     <div className="font-sans">
@@ -97,7 +104,7 @@ export default async function ImpactPage() {
         eyebrow="Impact"
         title="Reach at scale"
         subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'IMPACT')}
-        items={IMPACT}
+        items={formattedImpact}
         bg="bg-sky-mist"
         accent="blue"
       />
@@ -105,16 +112,25 @@ export default async function ImpactPage() {
         eyebrow="Input"
         title="What we invest"
         subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'INPUT')}
-        items={INPUT}
+        items={formattedInput}
         bg="bg-white"
         accent="teal"
       />
+      {formattedEvents.length > 0 && (
+        <MetricSection
+          eyebrow="Events / Talks"
+          title="Events / Talks"
+          items={formattedEvents}
+          bg="bg-sky-mist"
+          accent="blue"
+        />
+      )}
       <MetricSection
-        eyebrow="Output achieved"
+        eyebrow="Output Achieved"
         title="What we've built"
         subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'OUTPUT')}
-        items={OUTPUT}
-        bg="bg-sky-mist"
+        items={formattedOutput}
+        bg={formattedEvents.length > 0 ? 'bg-white' : 'bg-sky-mist'}
         accent="gold"
       />
 

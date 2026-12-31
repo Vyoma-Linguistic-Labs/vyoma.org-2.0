@@ -48,12 +48,12 @@ export const HERO_SLIDES = [
 ];
 
 export const STATS = [
-  { value: '124,193', label: 'Transformed Individuals', active: true },
-  { value: '17.8M+', label: 'Touch-Prints', active: true },
-  { value: '136', label: 'Dedicated Teachers & Scholars', active: true },
-  { value: '49,642', label: 'Volunteering Hours', active: true },
-  { value: '485,680', label: 'E-Learning Man-Hours', active: true },
-  { value: '18', label: 'Direct Benefited Organizations', active: true },
+  { value: '136,075', label: 'Transformed Individuals', active: true },
+  { value: '22.3M+', label: 'Touch-Prints', active: true },
+  { value: '133', label: 'Dedicated Teachers & Scholars', active: true },
+  { value: '51,292', label: 'Volunteering Hours', active: true },
+  { value: '552,640', label: 'E-Learning Man-Hours', active: true },
+  { value: '22', label: 'Direct Benefited organizations', active: true },
 ];
 
 export const STATS_UPDATED_ON = 'December 2026';
