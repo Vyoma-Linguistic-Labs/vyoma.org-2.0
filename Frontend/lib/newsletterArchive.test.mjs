@@ -108,3 +108,10 @@ test('Latest issue Download PDF is a secondary outlined button matching Read onl
   const row = readFileSync(new URL('../components/sections/media/IssueRow.jsx', import.meta.url), 'utf8');
   assert.match(row, /rounded-pill border border-vyoma-blue\/25 bg-sky-tint px-3\.5 py-1\.5 font-sans text-xs font-bold text-vyoma-blue-deep/, 'Archive Download styling unchanged');
 });
+
+test('Stay Connected subscription section sits below Browse the Archive on the Newsletter page', () => {
+  const page = readFileSync(new URL('../app/(public)/media/newsletter/page.js', import.meta.url), 'utf8');
+  const archiveIdx = page.indexOf('Browse the Archive');
+  const stayIdx = page.indexOf('Stay Connected');
+  assert.ok(archiveIdx !== -1 && stayIdx !== -1 && archiveIdx < stayIdx, 'Browse the Archive must precede Stay Connected');
+});
