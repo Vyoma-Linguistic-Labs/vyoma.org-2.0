@@ -1,5 +1,6 @@
 import { ContentModel } from './content.model.js';
 import { twinBaselineForPublish } from './publicContentTwins.js';
+import { assertTwinDraftMirror, assertTwinPublishMirror, assertTwinUnpublishMirror } from './mediaTwinWriteGuard.js';
 import { ContentRevisionModel } from './contentRevision.model.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import { recordAudit } from '../audit/audit.service.js';
@@ -332,6 +333,9 @@ export async function upsertDraftContent(req, res, next) {
       const validationError = validateTestimonialContent(type, data, baseline);
       if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
     }
+    // The legacy 'media' twin accepts only a faithful mirror of 'pages/media'
+    // (mediaTwinWriteGuard.js); no other type is affected.
+    await assertTwinDraftMirror(type, data);
 
     // CMS-001: the whole draft is still replaced (existing semantics), but
     // only while the document is exactly as read, and never by overwriting
@@ -442,6 +446,11 @@ export async function publishContent(req, res, next) {
       const validationError = validateTestimonialContent(type, nextData, doc.data);
       if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
     }
+    // Legacy 'media' twin: publishes only a faithful mirror of 'pages/media'
+    // and never replaces an independent legacy edit (mediaTwinWriteGuard.js).
+    // The content write below matches only while the twin is unchanged since
+    // this read, so exactly the checked data goes live.
+    await assertTwinPublishMirror(type, nextData, doc);
 
     // CMS-001/CMS-002: revision written first with a concurrency-safe
     // version; the content write matches only if the document is unchanged
@@ -486,6 +495,8 @@ export async function unpublishContent(req, res, next) {
     const type = requireType(req);
     const doc = await ContentModel.findOne({ type });
     if (!doc) throw new ApiError(404, 'CONTENT_NOT_FOUND', `No content record for type "${type}".`);
+    // Legacy 'media' twin: only follows an unpublish of 'pages/media'.
+    await assertTwinUnpublishMirror(type);
 
     doc.status = 'draft';
     await doc.save();
@@ -586,6 +597,8 @@ export async function restoreRevision(req, res, next) {
       const validationError = validateTestimonialContent(type, revision.data, doc.data);
       if (validationError) throw new ApiError(422, 'VALIDATION_ERROR', validationError);
     }
+    // Legacy 'media' twin: same rule as publish (mediaTwinWriteGuard.js).
+    await assertTwinPublishMirror(type, revision.data, doc);
 
     // CMS-006: see publicContentTwins.js (null unless this is a twin source in sync).
     const twinBaseline = await twinBaselineForPublish(type);

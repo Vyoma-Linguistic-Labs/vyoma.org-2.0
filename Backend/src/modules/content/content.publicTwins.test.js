@@ -170,13 +170,24 @@ test('decision states: in sync, stale mirror of an earlier version, missing twin
   assert.deepEqual(await resolvePublicContentType('pages/about'), { type: 'pages/about', state: 'not-a-twin' });
 });
 
-test('core administrator publishing is unchanged and still mirrors into the legacy record', async () => {
+test('core administrator publishing still mirrors into the legacy record; an independent legacy edit is refused', async () => {
+  // Media write protection: a direct edit of only the legacy record (the old
+  // generic editor) is refused and changes nothing.
   const doc = (await call('admin', 'GET', '/admin/content?type=media')).body.data;
-  assert.equal((await call('admin', 'PUT', '/admin/content', { type: 'media', data: { ...doc.data, PRESS_RADIO: [{ title: 'Core legacy edit' }] } })).status, 200);
+  const legacyEdit = await call('admin', 'PUT', '/admin/content', { type: 'media', data: { ...doc.data, PRESS_RADIO: [{ title: 'Core legacy edit' }] } });
+  assert.equal(legacyEdit.status, 409);
+  assert.equal(legacyEdit.body.code, 'MEDIA_TWIN_READ_ONLY');
+  assert.equal((await resolvePublicContentType('media')).state, 'in-sync');
+  // The dedicated editors' flow (primary first, then the mirror) still works.
+  const core = (await call('admin', 'GET', '/admin/content?type=pages/media')).body.data;
+  const next = { ...core.data, PRESS_RADIO: [{ title: 'Core edit' }] };
+  assert.equal((await call('admin', 'PUT', '/admin/content', { type: 'pages/media', data: next, baseRevision: core.revision })).status, 200);
+  assert.equal((await call('admin', 'PUT', '/admin/content', { type: 'media', data: next })).status, 200);
+  const saved = (await call('admin', 'GET', '/admin/content?type=pages/media')).body.data;
+  assert.equal((await call('admin', 'POST', '/admin/content/publish', { type: 'pages/media', baseRevision: saved.revision })).status, 200);
   assert.equal((await call('admin', 'POST', '/admin/content/publish', { type: 'media' })).status, 200);
-  // Core edited only the legacy record (through the legacy editor): a conflict, so it stays visible.
-  assert.equal((await resolvePublicContentType('media')).state, 'conflict');
-  assert.deepEqual((await publicMedia()).PRESS_RADIO, [{ title: 'Core legacy edit' }]);
+  assert.equal((await resolvePublicContentType('media')).state, 'in-sync');
+  assert.deepEqual((await publicMedia()).PRESS_RADIO, [{ title: 'Core edit' }]);
 });
 
 test('a legacy-record edit made after a department publish is detected as a conflict (fingerprint no longer matches)', async () => {
