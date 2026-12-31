@@ -5,6 +5,7 @@ import { useContentEditor } from '@/lib/useContentEditor';
 import { Tabs } from '@/components/admin/ui/Tabs';
 import { ConfirmDialog } from '@/components/admin/ui/ConfirmDialog';
 import { SectionEditorHeader } from '@/components/admin/cms/SectionEditorHeader';
+import { ContentPageLivePreview } from '@/components/admin/cms/ContentPageLivePreview';
 import { Button } from '@/components/common/Button';
 import { RevisionSafetyNotices, restoreConfirmationMessage } from '@/components/admin/cms/RevisionSafetyNotices';
 
@@ -40,13 +41,15 @@ export function ContentEditorShell({ pageLabel, type, sections, validate }) {
     pendingDepartmentDrafts,
   } = useContentEditor(type);
   const [activeTab, setActiveTab] = useState(sections[0].key);
+  const [workspaceMode, setWorkspaceMode] = useState('split');
   const [confirmUnpublish, setConfirmUnpublish] = useState(false);
   const [confirmRestore, setConfirmRestore] = useState(null);
 
   const section = sections.find((s) => s.key === activeTab);
+  const containerWidthClass = workspaceMode === 'editor' ? 'max-w-[960px]' : 'max-w-[1640px]';
 
   return (
-    <div className="mx-auto mt-8 max-w-[900px] px-4 pb-16">
+    <div className={`mx-auto mt-6 px-4 pb-16 transition-all ${containerWidthClass}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="font-sans text-h2 font-bold text-vyoma-blue">{pageLabel}</h1>
@@ -120,7 +123,69 @@ export function ContentEditorShell({ pageLabel, type, sections, validate }) {
 
       {!loading && draftValue && (
         <>
-          <Tabs tabs={sections.map((s) => ({ key: s.key, label: s.label }))} active={activeTab} onChange={setActiveTab} />
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-default bg-sky-tint/40 px-4 py-2.5">
+            <p className="font-sans text-xs text-ink-body">
+              <span className="font-semibold text-vyoma-blue">Visual Page Builder:</span>{' '}
+              Edit sections on the left and see live visual updates on the right before saving or publishing.
+            </p>
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border-default bg-white p-1">
+              <button
+                type="button"
+                onClick={() => setWorkspaceMode('split')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-sans text-xs font-semibold transition ${
+                  workspaceMode === 'split'
+                    ? 'bg-vyoma-blue text-white'
+                    : 'text-charcoal/75 hover:bg-sky-tint'
+                }`}
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M12 3v18" />
+                </svg>
+                Split Builder + Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setWorkspaceMode('preview')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-sans text-xs font-semibold transition ${
+                  workspaceMode === 'preview'
+                    ? 'bg-vyoma-blue text-white'
+                    : 'text-charcoal/75 hover:bg-sky-tint'
+                }`}
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                Full Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => setWorkspaceMode('editor')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-sans text-xs font-semibold transition ${
+                  workspaceMode === 'editor'
+                    ? 'bg-vyoma-blue text-white'
+                    : 'text-charcoal/75 hover:bg-sky-tint'
+                }`}
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                </svg>
+                Focused Editor
+              </button>
+            </div>
+          </div>
+
+          <div
+            className={
+              workspaceMode === 'split'
+                ? 'grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start'
+                : 'space-y-6'
+            }
+          >
+            {workspaceMode !== 'preview' && (
+              <div className={workspaceMode === 'split' ? 'lg:col-span-5' : 'w-full'}>
+                <Tabs tabs={sections.map((s) => ({ key: s.key, label: s.label }))} active={activeTab} onChange={setActiveTab} />
 
           <SectionEditorHeader
             pageName={pageLabel}
@@ -163,6 +228,24 @@ export function ContentEditorShell({ pageLabel, type, sections, validate }) {
                 </li>
               ))}
             </ul>
+          </div>
+              </div>
+            )}
+
+            {workspaceMode !== 'editor' && (
+              <div className={workspaceMode === 'split' ? 'lg:col-span-7 lg:sticky lg:top-6 lg:self-start' : 'w-full'}>
+                <ContentPageLivePreview
+                  pageLabel={pageLabel}
+                  sections={sections}
+                  draftValue={draftValue}
+                  activeSectionKey={activeTab}
+                  onSelectSection={(key) => {
+                    setActiveTab(key);
+                    if (workspaceMode === 'preview') setWorkspaceMode('split');
+                  }}
+                />
+              </div>
+            )}
           </div>
         </>
       )}
