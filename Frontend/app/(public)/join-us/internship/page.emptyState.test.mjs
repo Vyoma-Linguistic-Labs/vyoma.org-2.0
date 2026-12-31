@@ -21,6 +21,11 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8');
+// Phase 1 CMS: the wording now lives in lib/joinUsPageText.mjs (INTERNSHIP_TEXT
+// defaults, shared with Admin) and the CTA in lib/ctaStrips.mjs; the page
+// renders them. These checks follow the text to where it is defined.
+const textSource = fs.readFileSync(path.join(__dirname, '../../../../lib/joinUsPageText.mjs'), 'utf8');
+const ctaSource = fs.readFileSync(path.join(__dirname, '../../../../lib/ctaStrips.mjs'), 'utf8');
 
 function emptyStateBlock() {
   const start = source.indexOf('INTERNSHIP_OPENINGS.length === 0');
@@ -32,9 +37,10 @@ function emptyStateBlock() {
 
 test('the approved general-application message is shown in the empty state', () => {
   const block = emptyStateBlock();
+  assert.match(block, /\{text\.emptyStateText\}/);
   assert.match(
-    block,
-    /Vyoma welcomes internship applications throughout the year\. We encourage interested candidates to\s*\n\s*apply\. Our team will review your application based on suitable opportunities\./
+    textSource,
+    /Vyoma welcomes internship applications throughout the year\. We encourage interested candidates to apply\. Our team will review your application based on suitable opportunities\./
   );
 });
 
@@ -53,7 +59,8 @@ test('active internship vacancies still render through the existing CMS data flo
   assert.match(source, /const INTERNSHIP_OPENINGS = toActiveContentArray\(OPENINGS_ALL\);/);
   assert.match(source, /\{INTERNSHIP_OPENINGS\.map\(\(o, i\) => \(/);
   assert.match(source, /\{o\.role\}/);
-  assert.match(source, /Skill required: \{o\.skill\}/);
+  assert.match(source, /\{labelled\(text\.skillLabel, o\.skill\)\}/);
+  assert.match(textSource, /skillLabel: 'Skill required:',/);
 });
 
 // QA Bug — Internship Apply button fix: the per-vacancy "Apply →" affordance
@@ -63,21 +70,22 @@ test('active internship vacancies still render through the existing CMS data flo
 // internshipApplyLogic.test.mjs and InternshipApplyButton.wiring.test.mjs.
 test('each vacancy renders a real InternshipApplyButton (not the old dead <span>), passing the CMS role through', () => {
   assert.match(source, /import \{ InternshipApplyButton \} from '@\/components\/sections\/joinUs\/InternshipApplyButton';/);
-  assert.match(source, /<InternshipApplyButton role=\{o\.role\} \/>/);
+  assert.match(source, /<InternshipApplyButton role=\{o\.role\} label=\{text\.applyLabel\} \/>/);
   assert.doesNotMatch(source, /<span className="flex-shrink-0 font-sans text-sm font-bold text-vyoma-blue">Apply →<\/span>/, 'the old dead span must be gone');
 });
 
 test('INTERNSHIP_REASONS ("Why intern at Vyoma?") is untouched', () => {
   assert.match(source, /const INTERNSHIP_REASONS = toContentArray\(REASONS_ALL\);/);
-  assert.match(source, /Why intern at Vyoma\?/);
+  assert.match(textSource, /reasonsHeading: 'Why intern at Vyoma\?',/);
 });
 
 test('Apply Now (ContactCta subject="Internships") is present exactly once, unconditionally -- outside the vacancy ternary, never hidden by vacancy count', () => {
-  const matches = source.match(/<ContactCta subject="Internships">Apply Now<\/ContactCta>/g) || [];
-  assert.equal(matches.length, 1, 'expected exactly one Apply Now CTA');
+  const matches = source.match(/<CmsCtaStrip strips=\{CTA_STRIPS\} type="pages\/join-us" stripId="internship" \/>/g) || [];
+  assert.equal(matches.length, 1, 'expected exactly one Apply Now CTA strip');
+  assert.match(ctaSource, /internship: \{[\s\S]*?actions: \[CONTACT\('apply', 'Apply Now', 'Internships'\)\]/);
 
-  const ctaIndex = source.indexOf('<ContactCta subject="Internships">Apply Now</ContactCta>');
-  const openingsSectionEnd = source.indexOf('</section>', source.indexOf('Current Internship Opportunities'));
+  const ctaIndex = source.indexOf('<CmsCtaStrip strips={CTA_STRIPS} type="pages/join-us" stripId="internship" />');
+  const openingsSectionEnd = source.indexOf('</section>', source.indexOf('text.openingsHeading'));
   assert.ok(ctaIndex > openingsSectionEnd, 'Apply Now must be rendered after (outside) the vacancy section, not inside the empty-state/vacancy ternary');
 });
 

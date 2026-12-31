@@ -7,6 +7,7 @@ import {
   currentMonthYearLabel,
   formatStatsUpdatedLabel,
 } from '@/lib/homeStatsUpdated.mjs';
+import { HomeTextGroups } from '@/components/admin/cms/home/HomeTextForm';
 
 const inputClass =
   'w-full rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 font-sans text-sm text-charcoal';
@@ -22,6 +23,9 @@ export function StatsForm({ value, onChange, data, onSectionChange }) {
 
   return (
     <div className="space-y-4">
+      {/* Section heading texts (HOME_TEXT, Super Admin only). */}
+      <HomeTextGroups value={data?.HOME_TEXT} onChange={(next) => onSectionChange?.('HOME_TEXT', next)} groups={['impact']} />
+
       <div className="rounded-xl border border-vyoma-blue/20 bg-sky-tint/50 p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>

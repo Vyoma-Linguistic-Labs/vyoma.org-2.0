@@ -3,8 +3,11 @@
 import { useState } from 'react';
 import { SmartImage } from '@/components/common/SmartImage';
 import { ZoomableImageModal } from '@/components/common/ZoomableImageModal';
+import { VOLUNTEER_TEXT_DEFAULTS } from '@/lib/joinUsPageText.mjs';
 
-export function VolunteerPhotoShowcase({ stories = [], directory = [] }) {
+// `text`: the resolved VOLUNTEER_TEXT (headings are CMS-managed; empty hides).
+
+export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VOLUNTEER_TEXT_DEFAULTS }) {
   const [activeGroup, setActiveGroup] = useState('All');
   const [storyZoom, setStoryZoom] = useState(null);
   const [memberZoom, setMemberZoom] = useState(null);
@@ -23,7 +26,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [] }) {
   const storyModalImages = visibleStories.map((s, idx) => ({
     url: s.image.url,
     caption: s.title || `Volunteer Transformation Story ${idx + 1}`,
-    subtitle: 'Transformation Stories from our Volunteers',
+    subtitle: text.reflectionsHeading,
   }));
 
   const allShownMembers = filteredGroups.flatMap((g) =>
@@ -39,18 +42,26 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [] }) {
       {visibleStories.length > 0 && (
         <section className="bg-white px-4 py-10 sm:px-8 sm:py-12">
           <div className="mx-auto max-w-[1100px]">
-            <div className="mb-2 flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                <span>Volunteer Reflections</span>
-              </span>
-            </div>
-            <h2 className="mb-2 text-center font-sans text-h2 font-bold text-vyoma-blue">
-              Transformation Stories from our Volunteers
-            </h2>
-            <p className="mx-auto mb-7 max-w-[600px] text-center font-sans text-sm text-charcoal/75">
-              Click any story card to zoom in and read how volunteers experience seva and Sanskrit learning at Vyoma.
-            </p>
+            {text.reflectionsEyebrow && (
+              <div className="mb-2 flex justify-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                  <span>{text.reflectionsEyebrow}</span>
+                </span>
+              </div>
+            )}
+            {text.reflectionsHeading && (
+              <h2 className="mb-2 text-center font-sans text-h2 font-bold text-vyoma-blue">
+                {text.reflectionsHeading}
+              </h2>
+            )}
+            {text.reflectionsSubtitle ? (
+              <p className="mx-auto mb-7 max-w-[600px] text-center font-sans text-sm text-charcoal/75">
+                {text.reflectionsSubtitle}
+              </p>
+            ) : (
+              (text.reflectionsEyebrow || text.reflectionsHeading) && <div aria-hidden="true" className="mb-5" />
+            )}
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visibleStories.map((s, idx) => (
@@ -81,15 +92,19 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [] }) {
       {visibleGroups.length > 0 && (
         <section id="volunteer-directory" className="bg-sky-tint/55 px-4 py-10 sm:px-8 sm:py-12">
           <div className="mx-auto max-w-[1100px]">
-            <div className="mb-2 flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                <span>Our Volunteer Community</span>
-              </span>
-            </div>
-            <h2 className="mb-6 text-center font-sans text-h2 font-bold text-vyoma-blue">
-              Meet Our Volunteers
-            </h2>
+            {text.directoryEyebrow && (
+              <div className={`${text.directoryHeading ? 'mb-2' : 'mb-6'} flex justify-center`}>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                  <span>{text.directoryEyebrow}</span>
+                </span>
+              </div>
+            )}
+            {text.directoryHeading && (
+              <h2 className="mb-6 text-center font-sans text-h2 font-bold text-vyoma-blue">
+                {text.directoryHeading}
+              </h2>
+            )}
 
             <div className="mb-8 flex flex-wrap justify-center gap-2">
               {['All', ...visibleGroups.map((g) => g.title)].map((tab) => (
@@ -104,7 +119,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [] }) {
                       : 'border border-vyoma-blue/15 bg-white text-vyoma-blue-deep hover:border-vyoma-blue/40 hover:bg-sky-mist'
                   }`}
                 >
-                  {tab === 'All' ? 'All Volunteers' : tab}
+                  {tab === 'All' ? text.directoryAllTab : tab}
                 </button>
               ))}
             </div>

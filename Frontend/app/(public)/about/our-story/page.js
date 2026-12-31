@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getAboutContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { OurStoryTimeline } from '@/components/sections/about/OurStoryTimeline';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
@@ -20,7 +19,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function OurStoryPage() {
-  const { TIMELINE_FULL } = await getAboutContent();
+  const { TIMELINE_FULL, CTA_STRIPS } = await getAboutContent();
   const TIMELINE = toActiveContentArray(TIMELINE_FULL);
   const datedCount = TIMELINE.filter((t) => /\d{4}/.test(String(t.year || ''))).length;
   const upcomingCount = TIMELINE.filter((t) => String(t.year || '').trim() === '[TBC]').length;
@@ -77,14 +76,7 @@ export default async function OurStoryPage() {
 
       <OurStoryTimeline items={TIMELINE} />
 
-      <CtaStrip
-        badge="Support our mission"
-        heading="Help keep Sanskrit alive for the next generation."
-        subtext="Your support brings free, authentic Sanskrit learning to people who could never otherwise access it."
-      >
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/about" stripId="support" />
     </div>
   );
 }

@@ -69,7 +69,9 @@ async function twinMatchesCommittedHistory(sourceType, twinData) {
 // The single classification used both to serve public requests and to decide
 // what a publish may record (CMS-008), so the two can never disagree:
 // 'in-sync' | 'source-newer' (fingerprint or committed-history match) | 'conflict'.
-async function classifyTwin(sourceType, twin, source) {
+// Exported for the legacy-twin write guard (mediaTwinWriteGuard.js), so the
+// guard and the public resolver can never disagree on what a conflict is.
+export async function classifyTwin(sourceType, twin, source) {
   if (isDeepStrictEqual(twin.data ?? null, source.data ?? null)) return 'in-sync';
   if (source.publicTwinBaseline?.fingerprint && source.publicTwinBaseline.fingerprint === twinFingerprint(twin.data)) return 'source-newer';
   return (await twinMatchesCommittedHistory(sourceType, twin.data)) ? 'source-newer' : 'conflict';

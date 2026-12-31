@@ -18,7 +18,7 @@ test('the STATS/impact-metrics section sits on a white surface with Vyoma Blue l
 });
 
 test('the Impact page link uses Vyoma Blue for accessible contrast', () => {
-  assert.match(source, /<Link[\s\S]*?href="\/impact"[\s\S]*?text-vyoma-blue"/);
+  assert.match(source, /<Link[\s\S]*?href=\{impactLink\.href\}[\s\S]*?text-vyoma-blue"/);
 });
 
 test('the category navigation strip (TOPICS) and compliance trust strip (COMPLIANCE_STRIP) are preserved', () => {
@@ -27,7 +27,7 @@ test('the category navigation strip (TOPICS) and compliance trust strip (COMPLIA
 });
 
 test('STATS data mapping, slide composition and section order are preserved', () => {
-  assert.match(source, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\} \/>/);
+  assert.match(source, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\}[^>]*\/>/);
   assert.match(source, /\{stats\.map\(\(s, idx\) => \(/);
   assert.match(source, /<StatCard key=\{s\.label\} value=\{s\.value\} label=\{s\.label\} icon=\{/);
 });

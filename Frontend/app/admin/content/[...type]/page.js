@@ -1,11 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useAdminAuth } from '@/lib/AdminAuthContext';
 import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { ContentEditor } from '@/components/admin/content/ContentEditor';
 import { RevisionHistory } from '@/components/admin/content/RevisionHistory';
+import { isReadOnlyLegacyType, MEDIA_DEDICATED_EDITORS } from '@/lib/legacyContentTypes';
 
 function ContentTypeEditorContent() {
   const { apiFetch, syncFrontendCache } = useAdminAuth();
@@ -206,10 +208,44 @@ function ContentTypeEditorContent() {
   );
 }
 
+// The legacy 'media' twin is read-only here (lib/legacyContentTypes.js): a
+// direct visit shows where Media is edited instead of an editable form.
+function ReadOnlyLegacyTypeNotice({ type }) {
+  return (
+    <div className="mx-auto mt-10 max-w-[900px] px-4">
+      <h1 className="mb-1 font-sans text-h2 font-bold text-vyoma-blue">{type}</h1>
+      <div role="status" className="mt-4 rounded-md border border-amber-gold bg-amber-50 p-4">
+        <p className="mb-3 font-sans text-sm text-charcoal">
+          The Media content is managed through its dedicated editors. Direct edits to the legacy &lsquo;media&rsquo; record are disabled.
+        </p>
+        <ul className="flex flex-wrap gap-2">
+          {MEDIA_DEDICATED_EDITORS.map((editor) => (
+            <li key={editor.href}>
+              <Link
+                href={editor.href}
+                className="inline-block rounded-md border border-vyoma-blue px-3 py-1.5 font-sans text-sm font-semibold text-vyoma-blue"
+              >
+                {editor.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function ContentTypeRoute() {
+  const params = useParams();
+  const type = Array.isArray(params.type) ? params.type.join('/') : String(params.type);
+  if (isReadOnlyLegacyType(type)) return <ReadOnlyLegacyTypeNotice type={type} />;
+  return <ContentTypeEditorContent />;
+}
+
 export default function ContentTypeEditorPage() {
   return (
     <RequireAdminAuth>
-      <ContentTypeEditorContent />
+      <ContentTypeRoute />
     </RequireAdminAuth>
   );
 }

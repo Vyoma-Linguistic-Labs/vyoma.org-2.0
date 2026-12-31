@@ -5,12 +5,15 @@ import { Button } from '@/components/common/Button';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { useModal } from '@/components/layout/ModalProvider';
 import { resolveHeroSlideMedia } from '@/lib/heroSlideMedia.mjs';
+import { DEFAULT_HOME_TEXT, resolveHeroSlideCaption } from '@/lib/homePageText.mjs';
 
 // Phase B: slide count is now data-driven (was hardcoded `const N = 5`,
 // which silently ignored any slide added/removed/reordered/hidden via the
 // admin CMS). `slides` is expected pre-filtered to `active` items by the
 // caller (Home page.js), same as every other section.
-export function HeroCarousel({ slides }) {
+// `eyebrow` / `supportLabel` come from the CMS HOME_TEXT setting (resolved by
+// the Home page): undefined -> today's text, '' -> that element is hidden.
+export function HeroCarousel({ slides, eyebrow = DEFAULT_HOME_TEXT.heroEyebrow, supportLabel = DEFAULT_HOME_TEXT.heroSupportLabel }) {
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovering, setHovering] = useState(false);
@@ -39,6 +42,10 @@ export function HeroCarousel({ slides }) {
   if (n === 0) return null;
   const currentIdx = idx % n;
   const slide = slides[currentIdx];
+  const caption = resolveHeroSlideCaption(slide);
+  // The caption row is removed only when an admin saved an empty caption;
+  // otherwise it renders exactly as on main (even if alt/heading are empty).
+  const showCaption = Boolean(caption) || typeof slide?.caption !== 'string';
 
   const handleTouchStart = (e) => {
     touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
@@ -64,10 +71,12 @@ export function HeroCarousel({ slides }) {
 
       <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-7 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
         <div className="min-w-0">
-          <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs backdrop-blur-sm">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-            <span>Saṃskṛta · Saṃskṛti · Saṃskāra</span>
-          </div>
+          {eyebrow && (
+            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs backdrop-blur-sm">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <span>{eyebrow}</span>
+            </div>
+          )}
 
           <h1
             key={currentIdx}
@@ -85,28 +94,32 @@ export function HeroCarousel({ slides }) {
             {slide.body}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            {slide.cta?.label && (
-              <Button
-                href={slide.cta.href}
-                target={slide.cta.external ? '_blank' : undefined}
-                rel={slide.cta.external ? 'noopener noreferrer' : undefined}
-                variant="solid"
-                size="lg"
-                className="max-w-full whitespace-normal sm:whitespace-nowrap"
-              >
-                {slide.cta.label}
-              </Button>
-            )}
-            <Button
-              variant="donation"
-              size="lg"
-              className="max-w-full whitespace-normal sm:whitespace-nowrap"
-              onClick={openDonate}
-            >
-              Support Vyoma
-            </Button>
-          </div>
+          {(slide.cta?.label || supportLabel) && (
+            <div className="mt-5 flex flex-wrap gap-3">
+              {slide.cta?.label && (
+                <Button
+                  href={slide.cta.href}
+                  target={slide.cta.external ? '_blank' : undefined}
+                  rel={slide.cta.external ? 'noopener noreferrer' : undefined}
+                  variant="solid"
+                  size="lg"
+                  className="max-w-full whitespace-normal sm:whitespace-nowrap"
+                >
+                  {slide.cta.label}
+                </Button>
+              )}
+              {supportLabel && (
+                <Button
+                  variant="donation"
+                  size="lg"
+                  className="max-w-full whitespace-normal sm:whitespace-nowrap"
+                  onClick={openDonate}
+                >
+                  {supportLabel}
+                </Button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="min-w-0">
@@ -245,13 +258,22 @@ export function HeroCarousel({ slides }) {
             </div>
 
             {/* Integrated Caption + Controls Bar */}
-            <div className="flex flex-col gap-2.5 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4">
-              <div className="flex min-w-0 items-start gap-2 sm:items-center">
-                <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-gold sm:mt-0" />
-                <span className="min-w-0 font-sans text-xs font-semibold leading-snug text-vyoma-blue-deep sm:truncate sm:text-[13px]">
-                  {slide.image?.alt || slide.heading}
-                </span>
-              </div>
+            {/* Caption: the slide's own caption when set in Admin; never set ->
+                the photo alt text (else heading), as before; saved empty ->
+                no caption (the controls stay). */}
+            <div
+              className={`flex flex-col gap-2.5 bg-white px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3 sm:px-4 ${
+                showCaption ? 'sm:justify-between' : 'sm:justify-end'
+              }`}
+            >
+              {showCaption && (
+                <div className="flex min-w-0 items-start gap-2 sm:items-center">
+                  <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-gold sm:mt-0" />
+                  <span className="min-w-0 font-sans text-xs font-semibold leading-snug text-vyoma-blue-deep sm:truncate sm:text-[13px]">
+                    {caption}
+                  </span>
+                </div>
+              )}
 
               <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
                 {n > 1 && (

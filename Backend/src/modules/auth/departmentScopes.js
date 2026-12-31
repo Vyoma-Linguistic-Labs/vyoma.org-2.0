@@ -142,12 +142,15 @@ export const CMS_SECTION_OWNERSHIP = deepFreeze({
 // 'proposed-inactive' = a department owner is proposed (see
 // CMS_PROPOSED_SECTION_OWNERSHIP) but not yet approved, so it stays core-only;
 // 'csr-pending' = CSR ownership awaiting management confirmation.
+// 'page-text' = website-wide CMS page text, headings, notes and call-to-action
+// strips (Phase 1, decision D2): Super Admin / core administrators only until
+// management grants a department ownership of a specific setting.
 export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
-  'pages/home': { SEO: 'seo', STATS: 'core-decision', STATS_UPDATED_ON: 'core-decision', CSR: 'csr-pending', COMPLIANCE_STRIP: 'regulatory' },
-  'pages/about': { SEO: 'seo', PATRON_TIERS: 'legacy', PATRON_TIER_ROWS: 'legacy' },
-  'pages/our-work': { SEO: 'seo' },
-  'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision', SECTION_SUBTITLES: 'core-decision' },
-  'pages/credibility': { SEO: 'seo', CREDIBILITY_SECTIONS: 'structural', SOCIAL_IMPACT_ITEMS: 'proposed-inactive' },
+  'pages/home': { SEO: 'seo', STATS: 'core-decision', STATS_UPDATED_ON: 'core-decision', CSR: 'csr-pending', COMPLIANCE_STRIP: 'regulatory', HOME_TEXT: 'page-text', ECOSYSTEM_CARDS: 'page-text' },
+  'pages/about': { SEO: 'seo', PATRON_TIERS: 'legacy', PATRON_TIER_ROWS: 'legacy', CTA_STRIPS: 'page-text' },
+  'pages/our-work': { SEO: 'seo', CTA_STRIPS: 'page-text' },
+  'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision', SECTION_SUBTITLES: 'core-decision', IMPACT_PAGE_TEXT: 'page-text', SECTION_HEADINGS: 'page-text', CTA_STRIPS: 'page-text' },
+  'pages/credibility': { SEO: 'seo', CREDIBILITY_SECTIONS: 'structural', SOCIAL_IMPACT_ITEMS: 'proposed-inactive', CTA_STRIPS: 'page-text' },
   'pages/join-us': {
     SEO: 'seo',
     CSR_PROJECTS: 'csr-pending',
@@ -155,6 +158,16 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
     VOLUNTEER_DIRECTORY: 'proposed-inactive',
     VOLUNTEER_OPENINGS: 'proposed-inactive',
     VOLUNTEER_STATS: 'proposed-inactive',
+    JOIN_US_TEXT: 'page-text',
+    CAREERS_TEXT: 'page-text',
+    INTERNSHIP_TEXT: 'page-text',
+    VOLUNTEER_TEXT: 'page-text',
+    VOLUNTEER_HIGHLIGHTS: 'page-text',
+    CSR_TEXT: 'page-text',
+    CSR_FLAGSHIP: 'page-text',
+    CORPUS_FUND_TEXT: 'page-text',
+    CORPUS_FUND_PILLARS: 'page-text',
+    CTA_STRIPS: 'page-text',
   },
   'pages/donate': {
     SEO: 'seo',
@@ -164,8 +177,8 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
     COMPLIANCE_STRIP: 'regulatory',
     DONATION_SCHEMES: 'legacy',
   },
-  'pages/faq': { SEO: 'seo' },
-  'pages/contact': { SEO: 'seo', CONTACT_REASONS: 'form-routing', REGISTRATION_NOTE: 'regulatory' },
+  'pages/faq': { SEO: 'seo', CTA_STRIPS: 'page-text' },
+  'pages/contact': { SEO: 'seo', CONTACT_REASONS: 'form-routing', REGISTRATION_NOTE: 'regulatory', CONTACT_TEXT: 'page-text', CLOSING_LINK: 'page-text' },
   'pages/media': {
     MEDIA_SECTIONS: 'structural',
     // What Sanskrit / Where IKS: edited by core administrators and by the

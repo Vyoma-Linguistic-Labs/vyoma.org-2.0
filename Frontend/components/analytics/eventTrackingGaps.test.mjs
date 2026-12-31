@@ -14,6 +14,7 @@ import { resetTrackingMemoryForTests, trackEvent, trackFormSuccess, trackingStat
 import { ACTIVATED_PENDING_EVENTS, COURSE_ACTION_TYPES, EVENT_SCHEMAS, LINK_DESTINATIONS, PARAM_RULES } from '../../lib/analyticsEvents.js';
 import { CONTACT_REASONS } from '../../lib/mockData/contact.js';
 import { CSR } from '../../lib/mockData/home.js';
+import { CTA_STRIP_DEFINITIONS } from '../../lib/ctaStrips.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -65,6 +66,11 @@ test('CSR: every CSR topic used by the public site maps to enquiry_category csr'
   const subjects = new Set();
   for (const f of publicSources()) {
     for (const m of read(f).matchAll(/<ContactCta subject="([^"]+)"/g)) subjects.add(m[1]);
+  }
+  // Phase 1 CMS: call-to-action strip buttons keep their fixed routing
+  // subjects in lib/ctaStrips.mjs (rendered by CmsCtaStrip as <ContactCta subject=...>).
+  for (const strips of Object.values(CTA_STRIP_DEFINITIONS)) {
+    for (const def of Object.values(strips)) for (const a of def.actions) if (a.subject) subjects.add(a.subject);
   }
   const csrSubjects = [...subjects].filter((s) => /csr|corporate social responsibility/i.test(s));
   assert.ok(csrSubjects.length > 0);

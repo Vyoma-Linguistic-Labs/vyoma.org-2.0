@@ -58,6 +58,7 @@ test('system references (id) are hidden from the generic editor and never copied
   assert.deepEqual(emptyLike({ id: 'metric-1', value: '133+', label: 'Teachers', active: true }), { value: '', label: '', active: true });
   const fs = await import('node:fs');
   const editor = fs.readFileSync(new URL('../components/admin/departments/GenericValueEditor.jsx', import.meta.url), 'utf8');
-  assert.match(editor, /Object\.entries\(value\)\.filter\(\(\[key\]\) => !isSystemReferenceKey\(key\)\)\.map\(/);
+  // (a list's registered extra item fields -- LIST_ITEM_EXTRA_FIELDS -- are also left to their dedicated control)
+  assert.match(editor, /Object\.entries\(value\)\.filter\(\(\[key\]\) => !isSystemReferenceKey\(key\)( && [^)]*\)\))?\)\.map\(/);
   assert.match(editor, /onChange=\{\(next\) => onChange\(\{ \.\.\.value, \[key\]: next \}\)\}/, 'edits spread the object, so a hidden id is preserved');
 });

@@ -4,6 +4,7 @@ import { PageHero } from '@/components/sections/PageHero';
 import { ContactPageForm } from '@/components/sections/contact/ContactPageForm';
 import { pageMetadata } from '@/lib/seo';
 import { PUBLIC_CONTACT_EMAIL } from '@/lib/publicContact';
+import { resolveClosing, resolveContactText } from '@/lib/contactPageText.mjs';
 
 const SOCIAL_ICON_PATH = {
   linkedin:
@@ -66,8 +67,15 @@ function MapPinIcon() {
 }
 
 export default async function ContactPage() {
-  const { HERO, CONTACT_REASONS, ADDRESS, OFFICE_HOURS, PHONE, CLOSING_LINE, REGISTRATION_NOTE } = await getContactContent();
+  const { HERO, CONTACT_REASONS, ADDRESS, OFFICE_HOURS, PHONE, CLOSING_LINE, REGISTRATION_NOTE, CONTACT_TEXT, CLOSING_LINK } = await getContactContent();
   const settings = await getPublicSettings();
+  // CMS page text (lib/contactPageText.mjs): never saved -> the original
+  // wording; saved empty -> that element is not rendered at all.
+  const text = resolveContactText(CONTACT_TEXT);
+  const closing = resolveClosing(CLOSING_LINE, CLOSING_LINK);
+  const showFormIntro = Boolean(text.formEyebrow || text.formHeading || text.formIntro);
+  const showMapHeader = Boolean(text.mapTitle || text.mapSubtitle || text.mapButtonLabel);
+  const showChannelsHeader = Boolean(text.channelsEyebrow || text.channelsHeading);
   // Phase D: social links now come from Settings (a global reusable
   // value, admin-editable at Settings, not page content) instead of a
   // separate Content field with permanently-dead "#" hrefs.
@@ -90,42 +98,54 @@ export default async function ContactPage() {
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-85"
                 />
-                <div className="mb-5">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                    <span>Send a Message</span>
+                {showFormIntro && (
+                  <div className="mb-5">
+                    {text.formEyebrow && (
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                        <span>{text.formEyebrow}</span>
+                      </div>
+                    )}
+                    {text.formHeading && (
+                      <h2 className={`${text.formEyebrow ? 'mt-2 ' : ''}font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep`}>
+                        {text.formHeading}
+                      </h2>
+                    )}
+                    {text.formIntro && (
+                      <p className={`${text.formEyebrow || text.formHeading ? 'mt-1 ' : ''}font-sans text-sm text-charcoal/75`}>{text.formIntro}</p>
+                    )}
                   </div>
-                  <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep">
-                    Write to our team
-                  </h2>
-                  <p className="mt-1 font-sans text-sm text-charcoal/75">
-                    Choose a topic below so your message reaches the right coordinator right away.
-                  </p>
-                </div>
-                <ContactPageForm reasons={CONTACT_REASONS} />
+                )}
+                <ContactPageForm reasons={CONTACT_REASONS} text={text} />
               </div>
 
               <div className="overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-white shadow-card">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-sky-tint/60 px-5 py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-vyoma-blue ring-1 ring-vyoma-blue/12 shadow-xs">
-                      <MapPinIcon />
-                    </span>
-                    <div>
-                      <div className="font-display text-base font-semibold text-vyoma-blue-deep">Working Office Location</div>
-                      <div className="font-sans text-xs text-charcoal/70">Nagarabhavi · Bengaluru</div>
-                    </div>
+                {showMapHeader && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-sky-tint/60 px-5 py-3.5">
+                    {(text.mapTitle || text.mapSubtitle) && (
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-vyoma-blue ring-1 ring-vyoma-blue/12 shadow-xs">
+                          <MapPinIcon />
+                        </span>
+                        <div>
+                          {text.mapTitle && <div className="font-display text-base font-semibold text-vyoma-blue-deep">{text.mapTitle}</div>}
+                          {text.mapSubtitle && <div className="font-sans text-xs text-charcoal/70">{text.mapSubtitle}</div>}
+                        </div>
+                      </div>
+                    )}
+                    {text.mapButtonLabel && (
+                      <a
+                        href={ADDRESS.mapLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/20 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue-deep shadow-xs transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
+                      >
+                        <span>{text.mapButtonLabel}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </div>
-                  <a
-                    href={ADDRESS.mapLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/20 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue-deep shadow-xs transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
-                  >
-                    <span>Open in Maps</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
+                )}
                 <div className="bg-sky-tint/40">
                   <iframe
                     title="Vyoma working office location"
@@ -152,13 +172,17 @@ export default async function ContactPage() {
                 />
 
                 <div className="relative">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold backdrop-blur-sm">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                    <span>Direct Channels</span>
-                  </div>
-                  <h2 className="mt-2 font-display text-2xl font-semibold text-white">Contact details</h2>
+                  {text.channelsEyebrow && (
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold backdrop-blur-sm">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                      <span>{text.channelsEyebrow}</span>
+                    </div>
+                  )}
+                  {text.channelsHeading && (
+                    <h2 className={`${text.channelsEyebrow ? 'mt-2 ' : ''}font-display text-2xl font-semibold text-white`}>{text.channelsHeading}</h2>
+                  )}
 
-                  <div className="mt-4 flex flex-col gap-3">
+                  <div className={`${showChannelsHeader ? 'mt-4 ' : ''}flex flex-col gap-3`}>
                     {/* QA Bug 4: the public address is the confirmed
                         organisational email, never Settings.contactInboxEmail
                         (the internal form recipient) -- see lib/publicContact.js. */}
@@ -170,7 +194,9 @@ export default async function ContactPage() {
                         <MailIcon />
                       </span>
                       <div className="min-w-0">
-                        <div className="font-sans text-[11px] font-bold uppercase tracking-wider text-sky-mist/80">Email</div>
+                        {text.channelEmailLabel && (
+                          <div className="font-sans text-[11px] font-bold uppercase tracking-wider text-sky-mist/80">{text.channelEmailLabel}</div>
+                        )}
                         <div className="mt-0.5 truncate font-sans text-sm font-semibold text-white group-hover:text-amber-gold sm:text-base">
                           {PUBLIC_CONTACT_EMAIL}
                         </div>
@@ -185,9 +211,9 @@ export default async function ContactPage() {
                         <PhoneIcon />
                       </span>
                       <div className="min-w-0">
-                        <div className="font-sans text-[11px] font-bold uppercase tracking-wider text-sky-mist/80">
-                          Call / SMS / WhatsApp
-                        </div>
+                        {text.channelPhoneLabel && (
+                          <div className="font-sans text-[11px] font-bold uppercase tracking-wider text-sky-mist/80">{text.channelPhoneLabel}</div>
+                        )}
                         <div className="mt-0.5 font-sans text-base font-semibold text-white group-hover:text-amber-gold">
                           {PHONE}
                         </div>
@@ -203,36 +229,42 @@ export default async function ContactPage() {
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-85"
                 />
-                <h3 className="font-display text-xl font-semibold text-vyoma-blue-deep">Offices &amp; Community</h3>
+                {text.officesHeading && <h3 className="font-display text-xl font-semibold text-vyoma-blue-deep">{text.officesHeading}</h3>}
 
-                <div className="mt-4 flex flex-col gap-3">
+                <div className={`${text.officesHeading ? 'mt-4 ' : ''}flex flex-col gap-3`}>
                   <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-teal bg-sky-tint/55 p-4">
-                    <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-teal">
-                      <MapPinIcon />
-                      <span>Registered Office</span>
-                    </div>
+                    {text.registeredOfficeLabel && (
+                      <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-teal">
+                        <MapPinIcon />
+                        <span>{text.registeredOfficeLabel}</span>
+                      </div>
+                    )}
                     <div className="whitespace-pre-line font-sans text-sm leading-relaxed text-charcoal/85">
                       {ADDRESS.registeredOffice}
                     </div>
                   </div>
 
                   <div className="rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-vyoma-blue bg-sky-tint/55 p-4">
-                    <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue">
-                      <MapPinIcon />
-                      <span>Working Office</span>
-                    </div>
+                    {text.workingOfficeLabel && (
+                      <div className="mb-1 flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-vyoma-blue">
+                        <MapPinIcon />
+                        <span>{text.workingOfficeLabel}</span>
+                      </div>
+                    )}
                     <div className="whitespace-pre-line font-sans text-sm leading-relaxed text-charcoal/85">
                       {ADDRESS.workingOffice}
                     </div>
-                    <a
-                      href={ADDRESS.mapLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue shadow-xs transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
-                    >
-                      <span>View on Google Maps</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                    {text.mapLinkLabel && (
+                      <a
+                        href={ADDRESS.mapLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue shadow-xs transition-colors hover:border-vyoma-blue hover:bg-sky-mist"
+                      >
+                        <span>{text.mapLinkLabel}</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -242,9 +274,9 @@ export default async function ContactPage() {
 
                 {socialLinks.length > 0 && (
                   <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
-                    <div className="mb-2.5 font-sans text-xs font-bold uppercase tracking-wider text-charcoal/65">
-                      Follow us
-                    </div>
+                    {text.followUsLabel && (
+                      <div className="mb-2.5 font-sans text-xs font-bold uppercase tracking-wider text-charcoal/65">{text.followUsLabel}</div>
+                    )}
                     <div className="flex flex-wrap gap-2">
                       {socialLinks.map(([slug, url]) => (
                         <a
@@ -266,18 +298,25 @@ export default async function ContactPage() {
                   </div>
                 )}
 
-                <p className="mt-4 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm leading-normal text-charcoal/85">
-                  {CLOSING_LINE}{' '}
-                  <a
-                    href="https://sanskritfromhome.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-vyoma-blue underline-offset-2 hover:underline"
-                  >
-                    sanskritfromhome.org
-                  </a>
-                  .
-                </p>
+                {closing && (
+                  <p className="mt-4 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm leading-normal text-charcoal/85">
+                    {closing.text}
+                    {closing.text && closing.link ? ' ' : null}
+                    {closing.link && (
+                      <>
+                        <a
+                          href={closing.link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-vyoma-blue underline-offset-2 hover:underline"
+                        >
+                          {closing.link.label}
+                        </a>
+                        .
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
           </div>

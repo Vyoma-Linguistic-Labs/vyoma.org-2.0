@@ -32,7 +32,7 @@ test('CSR content, badge, heading and ContactCta button are wired identically', 
 });
 
 test('the homepage Hero/Stats sections and Co-Sponsors marquee are present', () => {
-  assert.match(source, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\} \/>/);
+  assert.match(source, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\}[^>]*\/>/);
   assert.match(source, /mx-auto flex max-w-\[1240px\] flex-col items-center gap-5/);
   assert.match(source, /sponsor-marquee-track/);
 });

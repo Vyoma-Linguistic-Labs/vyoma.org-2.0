@@ -57,7 +57,10 @@ test('/impact custom hero (embeds a DonateCta button, so it cannot use PageHero)
   assert.match(src, /font-display text-2xl font-semibold leading-\[1\.12\] tracking-tight text-vyoma-blue-deep/);
   assert.match(src, /max-w-\[660px\] font-sans text-sm leading-relaxed text-charcoal\/80/);
   assert.match(src, /tracking-eyebrow text-teal/);
-  assert.match(src, /<DonateCta variant="solid">Support this work<\/DonateCta>/);
+  // Phase 1 CMS: the label is editable (IMPACT_PAGE_TEXT.donateLabel); the
+  // default stays "Support this work" and the CTA stays the solid variant.
+  assert.match(src, /<DonateCta variant="solid">\{text\.donateLabel\}<\/DonateCta>/);
+  assert.match(read('lib', 'impactPageText.mjs'), /donateLabel: 'Support this work'/);
 });
 
 test('/donate custom hero: uses sky-tint / vyoma-blue-deep / charcoal with subscription/schemes CTA and donation gold button', () => {
@@ -72,9 +75,14 @@ test('/donate custom hero: uses sky-tint / vyoma-blue-deep / charcoal with subsc
 test('/join-us/csr-projects custom hero (embeds a Badge below the body): uses sky-tint / vyoma-blue-deep / charcoal and teal badge', () => {
   const src = read('app', '(public)', 'join-us', 'csr-projects', 'page.js');
   assert.match(src, /<section className="relative overflow-hidden border-b border-\[var\(--border-subtle\)\] bg-sky-tint px-4 py-4 text-center sm:px-6 sm:py-5">/);
-  assert.match(src, /text-vyoma-blue-deep sm:text-\[26px\]">CSR Projects<\/h1>/);
+  // Phase 1 CMS: heading and badge text come from CSR_TEXT (defaults "CSR Projects"
+  // and "CSR-registered with MCA · ..." in lib/joinUsPageText.mjs); colours unchanged.
+  assert.match(src, /text-vyoma-blue-deep sm:text-\[26px\]">\{text\.pageTitle\}<\/h1>/);
   assert.match(src, /font-sans text-xs leading-snug text-charcoal\/80 sm:text-\[13px\]">/);
-  assert.match(src, /<Badge tone="teal">CSR-registered with MCA/);
+  assert.match(src, /<Badge tone="teal">\{text\.registrationBadge\}<\/Badge>/);
+  const defaults = read('lib', 'joinUsPageText.mjs');
+  assert.match(defaults, /pageTitle: 'CSR Projects',/);
+  assert.match(defaults, /registrationBadge: 'CSR-registered with MCA/);
 });
 
 test('/search custom hero: corrected to Sky Mist/Vyoma Blue/Charcoal', () => {
@@ -96,7 +104,7 @@ test('protected sections keep their Vyoma Blue Deep + white text CTA treatment',
   assert.match(currentWorkSrc, /<section className="bg-sky-mist px-8 pb-10 pt-14">/, 'Current Work was already corrected in UI-07 and must not change again');
 
   const homeSrc = read('app', '(public)', 'page.js');
-  assert.match(homeSrc, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\} \/>/);
+  assert.match(homeSrc, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\}[^>]*\/>/);
 });
 
 test('ContactCta\'s own shared default variant (outline-inverse, used by every CtaStrip call site on a dark background) is unchanged -- only the two specific light-background call sites above pass an explicit override', () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  MAX_HEADING_LENGTH,
   METRIC_SECTIONS,
   mergeOverviewConfig,
   findLinkedMetric,
@@ -153,15 +154,33 @@ export function ImpactOverviewForm({ value, onChange, data, onSectionChange }) {
         there too; nothing is stored twice.
       </p>
 
+      <label className="flex items-center gap-2 font-sans text-sm text-charcoal">
+        <input
+          type="checkbox"
+          id="impact-overview-visible"
+          checked={cfg.visible}
+          onChange={(e) => commit(({ overview, lists }) => ({ overview: { ...overview, visible: e.target.checked }, lists }))}
+        />
+        Show this overview on the Impact page
+      </label>
+      {!cfg.visible && (
+        <p className="font-sans text-xs text-charcoal/60">
+          The overview is hidden on the website. Its settings below are kept.
+        </p>
+      )}
+
       <div>
-        <label className={labelClass} htmlFor="impact-overview-heading">Section heading</label>
+        <label className={labelClass} htmlFor="impact-overview-heading">Section heading (optional)</label>
         <input
           id="impact-overview-heading"
           type="text"
           value={cfg.heading}
+          maxLength={MAX_HEADING_LENGTH}
+          placeholder="Empty = hidden on the website"
           onChange={(e) => commit(({ overview, lists }) => ({ overview: { ...overview, heading: e.target.value }, lists }))}
           className={inputClass}
         />
+        <p className="mt-1 font-sans text-xs text-charcoal/55">Leave empty to hide the heading; the figures stay.</p>
       </div>
 
       <fieldset className="space-y-2">

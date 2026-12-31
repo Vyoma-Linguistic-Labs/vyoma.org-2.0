@@ -4,6 +4,12 @@ import { RepeatableList } from '@/components/admin/ui/RepeatableList';
 import { ImageField } from '@/components/admin/ui/ImageField';
 import { LinkField } from '@/components/admin/ui/LinkField';
 import { resolveHeroSlideMedia } from '@/lib/heroSlideMedia.mjs';
+import { heroSlideCaptionFallback } from '@/lib/homePageText.mjs';
+
+// Optional per-slide `caption` (H-03): missing -> the public caption bar keeps
+// showing the photo alt text (else heading); '' -> no caption; text -> text.
+const hasOwnCaption = (item) => typeof item?.caption === 'string';
+const heroSlideCaptionFieldValue = (item) => (hasOwnCaption(item) ? item.caption : heroSlideCaptionFallback(item));
 
 const inputClass =
   'w-full rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 font-sans text-sm text-charcoal';
@@ -121,6 +127,41 @@ export function HeroSlidesForm({ value, onChange }) {
                   onChange={(image) => onItemChange({ ...item, image })}
                 />
               )}
+
+              <div>
+                <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">
+                  Caption shown under the photo (optional)
+                </label>
+                <input
+                  type="text"
+                  value={heroSlideCaptionFieldValue(item)}
+                  onChange={(e) => onItemChange({ ...item, caption: e.target.value })}
+                  placeholder="Empty = no caption on the website"
+                  maxLength={200}
+                  className={inputClass}
+                />
+                <span className="mt-1 block font-sans text-xs text-charcoal/55">
+                  {hasOwnCaption(item)
+                    ? 'The alt text above stays the description for screen readers.'
+                    : 'Not set: the website shows the photo alt text (or the heading) here.'}
+                  {hasOwnCaption(item) && (
+                    <>
+                      {' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const rest = { ...item };
+                          delete rest.caption;
+                          onItemChange(rest);
+                        }}
+                        className="font-semibold text-vyoma-blue underline"
+                      >
+                        Use the photo alt text instead
+                      </button>
+                    </>
+                  )}
+                </span>
+              </div>
 
               <div>
                 <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Call to action</label>
