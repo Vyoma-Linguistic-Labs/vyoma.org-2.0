@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const VYOMA_INITIAL_GREETING =
-  "Ram Ram Ram! I am your Vyoma digital receptionist. I can help you explore Vyoma's public projects, resources, and initiatives. How may I help you today?";
+  'Welcome to Vyoma!\n\nI am Vyoma’s Digital Receptionist, here to assist you in exploring Vyoma’s public projects, resources, initiatives, and activities.\n\nHow may I assist you today?';
 
 const VYOMA_DEFAULT_SUGGESTIONS = [
   'What is Vyoma?',

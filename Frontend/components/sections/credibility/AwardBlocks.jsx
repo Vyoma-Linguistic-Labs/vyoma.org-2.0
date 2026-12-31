@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
+import { ZoomableImageModal } from '@/components/common/ZoomableImageModal';
 import { toActiveContentArray } from '@/lib/contentArrays';
 
 function extractYearLabel(title = '') {
@@ -54,6 +55,7 @@ function LaurelTrophyIcon() {
 //Vyoma honour crest emblem instead of a blank placeholder box.
 function AwardMediaHeader({ images, title, yearLabel, kindLabel }) {
   const [index, setIndex] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const photos = images.filter((img) => img && img.url);
 
   if (photos.length === 0) {
@@ -100,10 +102,16 @@ function AwardMediaHeader({ images, title, yearLabel, kindLabel }) {
   const go = (delta) => setIndex((i) => (i + delta + photos.length) % photos.length);
 
   return (
-    <div className="group/photo relative h-[200px] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-sky-mist">
-      <div className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-        <ImagePlaceholder src={photos[index]?.url} alt={photos[index]?.alt || title} shape="rect" caption="Photo" />
-      </div>
+    <>
+      <div className="group/photo relative h-[200px] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-sky-mist">
+        <button
+          type="button"
+          onClick={() => setZoomOpen(true)}
+          aria-label={`Open and zoom award photo: ${photos[index]?.alt || title}`}
+          className="block h-full w-full cursor-zoom-in transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        >
+          <ImagePlaceholder src={photos[index]?.url} alt={photos[index]?.alt || title} shape="rect" caption="Photo" />
+        </button>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-14 bg-gradient-to-t from-vyoma-blue-darker/40 via-vyoma-blue-darker/10 to-transparent"
@@ -148,7 +156,19 @@ function AwardMediaHeader({ images, title, yearLabel, kindLabel }) {
           </div>
         </>
       )}
-    </div>
+      </div>
+
+      <ZoomableImageModal
+        open={zoomOpen}
+        src={photos[index]?.url}
+        alt={photos[index]?.alt || title}
+        caption={title}
+        counterLabel={photos.length > 1 ? `${index + 1} / ${photos.length}` : ''}
+        onPrev={photos.length > 1 ? () => go(-1) : null}
+        onNext={photos.length > 1 ? () => go(1) : null}
+        onClose={() => setZoomOpen(false)}
+      />
+    </>
   );
 }
 

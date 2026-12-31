@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { useModal } from '@/components/layout/ModalProvider';
+import { resolveHeroSlideMedia } from '@/lib/heroSlideMedia.mjs';
 
 // Phase B: slide count is now data-driven (was hardcoded `const N = 5`,
 // which silently ignored any slide added/removed/reordered/hidden via the
@@ -13,15 +14,18 @@ export function HeroCarousel({ slides }) {
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [playingSlide, setPlayingSlide] = useState(null);
   const touchStartXRef = useRef(null);
   const { openDonate } = useModal();
   const n = slides.length;
 
   const goPrev = useCallback(() => {
+    setPlayingSlide(null);
     setIdx((i) => (i - 1 + n) % n);
   }, [n]);
 
   const goNext = useCallback(() => {
+    setPlayingSlide(null);
     setIdx((i) => (i + 1) % n);
   }, [n]);
 
@@ -121,6 +125,8 @@ export function HeroCarousel({ slides }) {
             <div className="relative aspect-[16/9] max-h-[320px] w-full overflow-hidden bg-sky-mist">
               {slides.map((s, i) => {
                 const isActive = i === currentIdx;
+                const media = resolveHeroSlideMedia(s);
+                const isPlayingEmbed = media.kind === 'embed' && isActive && (playingSlide === i || !media.posterUrl);
                 return (
                   <div
                     key={i}
@@ -131,14 +137,73 @@ export function HeroCarousel({ slides }) {
                       pointerEvents: isActive ? 'auto' : 'none',
                     }}
                   >
-                    <ImagePlaceholder
-                      src={s.image?.url}
-                      alt={s.image?.alt || s.heading}
-                      caption={`Hero photo ${i + 1}`}
-                      shape="rect"
-                      fit="cover"
-                      sizes="(max-width: 1024px) 100vw, 660px"
-                    />
+                    {media.kind === 'embed' ? (
+                      isPlayingEmbed ? (
+                        <iframe
+                          src={`${media.embedUrl}${playingSlide === i ? '?autoplay=1&rel=0' : '?rel=0'}`}
+                          title={media.alt || `Hero video ${i + 1}`}
+                          className="h-full w-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <div className="relative h-full w-full">
+                          <ImagePlaceholder
+                            src={media.posterUrl}
+                            alt={media.alt || s.heading}
+                            caption={`Hero video ${i + 1}`}
+                            shape="rect"
+                            fit="cover"
+                            sizes="(max-width: 1024px) 100vw, 660px"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPaused(true);
+                              setPlayingSlide(i);
+                            }}
+                            aria-label={`Play hero video: ${s.heading || `Slide ${i + 1}`}`}
+                            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/25 transition-colors hover:bg-black/40"
+                          >
+                            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-vyoma-blue shadow-lg transition-transform hover:scale-110">
+                              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M8 5.14v14l11-7-11-7z" />
+                              </svg>
+                            </span>
+                          </button>
+                        </div>
+                      )
+                    ) : media.kind === 'video' ? (
+                      isActive ? (
+                        <video
+                          controls
+                          playsInline
+                          muted
+                          poster={media.posterUrl || undefined}
+                          src={media.src}
+                          onPlay={() => setPaused(true)}
+                          className="h-full w-full bg-black object-cover"
+                        />
+                      ) : (
+                        <ImagePlaceholder
+                          src={media.posterUrl}
+                          alt={media.alt || s.heading}
+                          caption={`Hero video ${i + 1}`}
+                          shape="rect"
+                          fit="cover"
+                          sizes="(max-width: 1024px) 100vw, 660px"
+                        />
+                      )
+                    ) : (
+                      <ImagePlaceholder
+                        src={s.image?.url}
+                        alt={s.image?.alt || s.heading}
+                        caption={`Hero photo ${i + 1}`}
+                        shape="rect"
+                        fit="cover"
+                        sizes="(max-width: 1024px) 100vw, 660px"
+                      />
+                    )}
                   </div>
                 );
               })}
@@ -242,7 +307,10 @@ export function HeroCarousel({ slides }) {
                         <button
                           key={i}
                           type="button"
-                          onClick={() => setIdx(i)}
+                          onClick={() => {
+                            setPlayingSlide(null);
+                            setIdx(i);
+                          }}
                           aria-label={`Show photo ${i + 1}`}
                           title={s.heading}
                           aria-current={active ? 'true' : undefined}

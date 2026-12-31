@@ -22,12 +22,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(__dirname, '..', '..');
 const read = (...parts) => fs.readFileSync(path.join(frontendRoot, ...parts), 'utf8');
 
-test('shared PageHero component: light sky-tint surface, Vyoma Blue Deep heading, Charcoal description, Teal eyebrow', () => {
+test('shared PageHero component removes the centered banner while keeping light sky-tint background on embedded child strips and sr-only heading', () => {
   const src = read('components', 'sections', 'PageHero.jsx');
   assert.match(src, /bg-sky-tint/);
-  assert.match(src, /text-vyoma-blue-deep/);
-  assert.match(src, /text-charcoal/);
-  assert.match(src, /tracking-eyebrow text-teal/);
+  assert.match(src, /sr-only/);
   assert.doesNotMatch(src, /<section className="bg-vyoma-blue/);
   assert.doesNotMatch(src, /text-h1 font-bold leading-tight text-white/);
 });

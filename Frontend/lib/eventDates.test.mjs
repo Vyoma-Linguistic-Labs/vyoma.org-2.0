@@ -12,6 +12,8 @@ const NOW = new Date('2026-12-29T06:00:00Z');
 
 test('parses every date format used by the migrated events, without inventing dates', () => {
   assert.equal(span('23 May 2024 – 16 Jul 2024'), '2024-05-23..2024-07-16 day');
+  assert.equal(span('08-Feb-2024'), '2024-02-08..2024-02-08 day');
+  assert.equal(span('01-Oct-2014'), '2014-10-01..2014-10-01 day');
   assert.equal(span('21 Mar 2026 – 29 Mar 2026'), '2026-03-21..2026-03-29 day');
   assert.equal(span('30 Mar 2026'), '2026-03-30..2026-03-30 day');
   assert.equal(span('Feb 2026'), '2026-02-01..2026-02-28 month');

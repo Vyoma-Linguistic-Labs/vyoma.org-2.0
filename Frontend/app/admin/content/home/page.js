@@ -9,6 +9,7 @@ import { ComplianceStripForm } from '@/components/admin/cms/home/ComplianceStrip
 import { ActivitiesForm } from '@/components/admin/cms/home/ActivitiesForm';
 import { TestimonialsForm } from '@/components/admin/cms/home/TestimonialsForm';
 import { validateHomeTestimonialsContent } from '@/lib/testimonialCms.mjs';
+import { validateHeroSlideMedia } from '@/lib/heroSlideMedia.mjs';
 import { CsrForm } from '@/components/admin/cms/home/CsrForm';
 import { SponsorsForm } from '@/components/admin/cms/home/SponsorsForm';
 import { SeoForm } from '@/components/admin/cms/home/SeoForm';
@@ -39,13 +40,21 @@ function findLinkError(link, where) {
 // for each operation's baseline) -- same baseline-diffing reasoning as
 // validateTestimonialsContent().
 function validateHomeContent(data, baselineData) {
-  for (const slide of data.HERO_SLIDES || []) {
+  for (const [i, slide] of (data.HERO_SLIDES || []).entries()) {
     const err = findLinkError(slide.cta, `Hero Carousel "${slide.heading || 'Untitled'}"`);
     if (err) return err;
+    const mediaErr = validateHeroSlideMedia(slide, i);
+    if (mediaErr) return mediaErr;
   }
   for (const a of data.HOME_ACTIVITIES || []) {
     const err = findLinkError(a.link, `Vyoma's Activities "${a.title || 'Untitled'}"`);
     if (err) return err;
+  }
+  for (const s of data?.SPONSORS || []) {
+    const rawSite = typeof s.website === 'string' ? s.website.trim() : '';
+    if (rawSite && !/^https?:\/\//i.test(rawSite)) {
+      return `Co-Sponsor "${s.name || 'Untitled'}": website URL must start with http:// or https://.`;
+    }
   }
   const testimonialsError = validateHomeTestimonialsContent(data, baselineData);
   if (testimonialsError) return testimonialsError;
@@ -57,13 +66,13 @@ function validateHomeContent(data, baselineData) {
 // navigation aid within one editor, not a reordering of the public page.
 const SECTIONS = [
   { key: 'HERO_SLIDES', label: 'Hero Carousel', Form: HeroSlidesForm, description: 'The rotating banner at the top of the homepage.', publicPath: '/' },
-  { key: 'STATS', label: 'Statistics', Form: StatsForm, description: 'The blue strip of impact numbers.', publicPath: '/' },
+  { key: 'STATS', label: 'Statistics', Form: StatsForm, description: 'Transforming Sanskrit access at scale — monthly impact numbers and "Updated on" label.', publicPath: '/' },
   { key: 'TOPICS', label: 'Topics', Form: TopicsForm, description: 'The row of topic pills below the statistics.', publicPath: '/' },
   { key: 'COMPLIANCE_STRIP', label: 'Compliance strip', Form: ComplianceStripForm, description: 'The blue compliance strip between Topics and Activities.', publicPath: '/' },
   { key: 'HOME_ACTIVITIES', label: "Vyoma's Activities", Form: ActivitiesForm, description: 'The four-card "What/Why/How/Where SSS" grid.', publicPath: '/' },
   { key: 'HOME_TESTIMONIALS', label: 'Testimonials', Form: TestimonialsForm, description: '"What People Are Saying" section.', publicPath: '/' },
   { key: 'CSR', label: 'CSR', Form: CsrForm, description: 'The CSR partnership banner.', publicPath: '/' },
-  { key: 'SPONSORS', label: 'Co-Sponsors', Form: SponsorsForm, description: 'The sponsor logo strip at the bottom.', publicPath: '/' },
+  { key: 'SPONSORS', label: 'Co-Sponsors', Form: SponsorsForm, description: 'Upload, edit, reorder, stage as Draft, or delete partner logos (auto-sized for the homepage strip).', publicPath: '/' },
   { key: 'SEO', label: 'SEO', Form: SeoForm, description: 'Page title, meta description, canonical URL, and social image.', publicPath: '/' },
 ];
 

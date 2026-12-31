@@ -148,7 +148,23 @@ export default async function NewsletterPage() {
         </div>
       </section>
 
-      <section className="bg-white px-4 py-12 sm:px-8">
+      <section id="archive" className="bg-white px-4 py-12 sm:px-8">
+        <div className="mx-auto max-w-[1160px]">
+          <div className="mb-8 text-center">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <span>{archiveView.range ? `${archiveView.range.replace('–', ' – ')} Chronicle` : 'Chronicle'}</span>
+            </div>
+            <h2 className="font-display text-h2 font-semibold text-vyoma-blue-deep">Browse the Archive</h2>
+            <p className="mx-auto mt-1.5 max-w-[540px] font-sans text-sm text-charcoal/80">
+              Explore every milestone issue by year, including our commemorative 7-year and 10-year special editions.
+            </p>
+          </div>
+          <NewsletterArchiveClient archive={archiveView.groups} special={special} />
+        </div>
+      </section>
+
+      <section className="bg-sky-mist px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-[1160px]">
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-vyoma-blue-deep via-vyoma-blue-darker to-vyoma-blue-deep p-7 text-white shadow-[0_18px_46px_-16px_rgba(0,30,86,0.45)] sm:p-10">
             <div
@@ -183,22 +199,6 @@ export default async function NewsletterPage() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section id="archive" className="bg-sky-mist px-4 py-12 sm:px-8">
-        <div className="mx-auto max-w-[1160px]">
-          <div className="mb-8 text-center">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-              <span>{archiveView.range ? `${archiveView.range.replace('–', ' – ')} Chronicle` : 'Chronicle'}</span>
-            </div>
-            <h2 className="font-display text-h2 font-semibold text-vyoma-blue-deep">Browse the Archive</h2>
-            <p className="mx-auto mt-1.5 max-w-[540px] font-sans text-sm text-charcoal/80">
-              Explore every milestone issue by year, including our commemorative 7-year and 10-year special editions.
-            </p>
-          </div>
-          <NewsletterArchiveClient archive={archiveView.groups} special={special} />
         </div>
       </section>
 

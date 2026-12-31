@@ -2,6 +2,7 @@ import { getJoinUsContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
 import { CtaStrip } from '@/components/sections/CtaStrip';
 import { ContactCta } from '@/components/sections/CtaButtons';
+import { VolunteerPhotoShowcase } from '@/components/sections/joinUs/VolunteerPhotoShowcase';
 import { Button } from '@/components/common/Button';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { pageMetadata } from '@/lib/seo';
@@ -20,9 +21,17 @@ export const metadata = pageMetadata({
 });
 
 export default async function VolunteerPage() {
-  const { VOLUNTEER_CATEGORIES: CATEGORIES_ALL, VOLUNTEER_FEATURED: FEATURED_ALL, VOLUNTEER_APPLY_URL } = await getJoinUsContent();
+  const {
+    VOLUNTEER_CATEGORIES: CATEGORIES_ALL,
+    VOLUNTEER_FEATURED: FEATURED_ALL,
+    VOLUNTEER_STORIES: STORIES_ALL = [],
+    VOLUNTEER_DIRECTORY: DIRECTORY_ALL = [],
+    VOLUNTEER_APPLY_URL,
+  } = await getJoinUsContent();
   const VOLUNTEER_CATEGORIES = toActiveContentArray(CATEGORIES_ALL);
   const VOLUNTEER_FEATURED = toActiveContentArray(FEATURED_ALL);
+  const VOLUNTEER_STORIES = toActiveContentArray(STORIES_ALL);
+  const VOLUNTEER_DIRECTORY = toActiveContentArray(DIRECTORY_ALL);
   const totalWays = VOLUNTEER_CATEGORIES.reduce((sum, c) => sum + (Array.isArray(c.items) ? c.items.length : 0), 0);
 
   return (
@@ -204,7 +213,7 @@ export default async function VolunteerPage() {
                 </div>
                 <div className="flex flex-1 flex-col justify-center p-5 text-center sm:p-6 sm:text-left">
                   <span className="mb-1.5 inline-flex self-center rounded-full border border-vyoma-blue/12 bg-sky-tint px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal sm:self-start">
-                    Volunteer Spotlight
+                    {v.role || 'Volunteer Spotlight'}
                   </span>
                   <div className="mb-2 font-display text-xl font-semibold text-vyoma-blue-deep">{v.name}</div>
                   <p className="m-0 font-sans text-[15px] leading-relaxed text-charcoal/85">{v.note}</p>
@@ -214,6 +223,8 @@ export default async function VolunteerPage() {
           </div>
         </div>
       </section>
+
+      <VolunteerPhotoShowcase stories={VOLUNTEER_STORIES} directory={VOLUNTEER_DIRECTORY} />
 
       <section className="bg-white px-4 py-8 sm:px-8">
         <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-3.5 sm:grid-cols-3">
