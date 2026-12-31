@@ -11,10 +11,10 @@ const field = (label) => 'mb-1 block font-sans text-xs font-bold text-charcoal/6
 function HeroForm({ value, onChange }) {
   return (
     <div className="max-w-lg space-y-3">
-      {['verse', 'citation', 'title', 'body', 'ctaLabel'].map((k) => (
+      {['verse', 'citation', 'title', 'body', 'ctaLabel', 'ctaHref'].map((k) => (
         <div key={k}>
           <label className={field('')}>{k}</label>
-          <input type="text" value={value[k]} onChange={(e) => onChange({ ...value, [k]: e.target.value })} className={inputClass} />
+          <input type="text" value={value[k] || ''} onChange={(e) => onChange({ ...value, [k]: e.target.value })} className={inputClass} />
         </div>
       ))}
     </div>
@@ -28,12 +28,13 @@ function OtherWaysForm({ value, onChange }) {
         ['subscriptionHeading', 'Subscription heading'],
         ['subscriptionBody', 'Subscription body'],
         ['subscriptionCtaLabel', 'Subscription button label'],
+        ['subscriptionCtaHref', 'Subscription button URL'],
         ['csrHeading', 'CSR & Corpus heading'],
         ['csrBody', 'CSR & Corpus body'],
       ].map(([k, label]) => (
         <div key={k}>
           <label className={field('')}>{label}</label>
-          <input type="text" value={value[k]} onChange={(e) => onChange({ ...value, [k]: e.target.value })} className={inputClass} />
+          <input type="text" value={value[k] || ''} onChange={(e) => onChange({ ...value, [k]: e.target.value })} className={inputClass} />
         </div>
       ))}
     </div>

@@ -60,13 +60,13 @@ test('/impact custom hero (embeds a DonateCta button, so it cannot use PageHero)
   assert.match(src, /<DonateCta variant="solid">Support this work<\/DonateCta>/);
 });
 
-test('/donate custom hero: uses sky-tint / vyoma-blue-deep / charcoal with #schemes anchor and donation gold CTA', () => {
+test('/donate custom hero: uses sky-tint / vyoma-blue-deep / charcoal with subscription/schemes CTA and donation gold button', () => {
   const src = read('app', '(public)', 'donate', 'page.js');
   assert.match(src, /<section className="relative overflow-hidden border-b border-\[var\(--border-subtle\)\] bg-sky-tint px-6 py-7 text-center sm:px-8 sm:py-8">/);
   assert.match(src, /text-vyoma-blue-deep sm:text-\[28px\] lg:text-\[30px\]">\s*\n\s*\{HERO\.title\}/);
   assert.match(src, /text-vyoma-blue-deep sm:text-\[15px\]">\{HERO\.verse\}/);
   assert.match(src, /tracking-eyebrow text-teal">\{HERO\.citation\}/);
-  assert.match(src, /<Button variant="donation" size="lg" href="#schemes">/);
+  assert.match(src, /<Button[\s\S]*?variant="donation"[\s\S]*?href=\{heroHref\}/);
 });
 
 test('/join-us/csr-projects custom hero (embeds a Badge below the body): uses sky-tint / vyoma-blue-deep / charcoal and teal badge', () => {

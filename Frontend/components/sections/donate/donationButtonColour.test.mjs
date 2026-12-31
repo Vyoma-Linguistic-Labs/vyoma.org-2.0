@@ -24,8 +24,8 @@ const quickDonateSource = read('QuickDonate.jsx');
 const heroCarouselSource = read('..', 'home', 'HeroCarousel.jsx');
 const corpusWidgetSource = read('..', 'joinUs', 'CorpusDonateWidget.jsx');
 
-test('/donate hero CTA ("Donate Now") uses variant="donation", not the previous outline -- href="#schemes" anchor-jump behaviour unchanged', () => {
-  assert.match(donateHeroSource, /<Button variant="donation" size="lg" href="#schemes">/);
+test('/donate hero CTA uses variant="donation", not the previous outline, with HERO.ctaHref || "#schemes"', () => {
+  assert.match(donateHeroSource, /<Button[\s\S]*?variant="donation"[\s\S]*?size="lg"[\s\S]*?href=\{heroHref\}/);
   assert.doesNotMatch(donateHeroSource, /variant="outline" size="lg" href="#schemes"/);
 });
 
