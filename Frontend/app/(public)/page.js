@@ -11,6 +11,7 @@ import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
 import { formatStatsUpdatedLabel } from '@/lib/homeStatsUpdated.mjs';
 import { resolveSponsorDisplayFrame } from '@/lib/sponsorLogoSizing.mjs';
+import { isHiddenMediaPath } from '@/lib/navConfig';
 import { ChildConsentNotice } from '@/components/sections/media/ChildConsentNotice';
 
 const active = (items) => toActiveContentArray(items);
@@ -152,7 +153,11 @@ export default async function HomePage() {
   const stats = active(STATS);
   const statsUpdatedLabel = formatStatsUpdatedLabel(STATS_UPDATED_ON);
   const topics = active(TOPICS);
-  const activities = active(HOME_ACTIVITIES);
+  const activities = active(HOME_ACTIVITIES).map((item) =>
+    isHiddenMediaPath(item?.link?.href)
+      ? { ...item, link: { ...item.link, href: '/media/where-iks' } }
+      : item
+  );
   const testimonials = active(HOME_TESTIMONIALS);
   const rawSponsors = active(SPONSORS);
   const seenSponsors = new Set();

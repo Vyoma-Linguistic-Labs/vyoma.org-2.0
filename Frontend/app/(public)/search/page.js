@@ -220,7 +220,7 @@ export default async function SearchPage({ searchParams }) {
                 <div className="flex flex-wrap gap-3 font-sans text-sm">
                   <Link href="/donate" prefetch={false} className="font-semibold text-vyoma-blue hover:underline">Donate Schemes</Link>
                   <Link href="/our-work" prefetch={false} className="font-semibold text-vyoma-blue hover:underline">Our Work</Link>
-                  <Link href="/about/leadership" prefetch={false} className="font-semibold text-vyoma-blue hover:underline">Leadership &amp; Team</Link>
+                  <Link href="/people/leadership" prefetch={false} className="font-semibold text-vyoma-blue hover:underline">Leadership &amp; Team</Link>
                   <Link href="/credibility/annual-reports" prefetch={false} className="font-semibold text-vyoma-blue hover:underline">Annual Reports</Link>
                   <Link href="/faq" prefetch={false} className="font-semibold text-vyoma-blue hover:underline">FAQ</Link>
                 </div>

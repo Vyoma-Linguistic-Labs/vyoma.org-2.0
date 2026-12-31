@@ -139,8 +139,8 @@ test('Core Team and Leadership are both derived from a single getAboutContent() 
   };
   const result = await searchPublicContent('Member', { services: { ...BASE_SERVICES, fetchAboutContent: about } });
   assert.equal(calls, 1, 'getAboutContent() must be called exactly once, reused for both Core Team and Leadership');
-  assert.ok(result.results.some((r) => r.href === '/about/core-team'));
-  assert.ok(result.results.some((r) => r.href === '/about/leadership'));
+  assert.ok(result.results.some((r) => r.href === '/people/core-team'));
+  assert.ok(result.results.some((r) => r.href === '/people/leadership'));
 });
 
 // --- Unicode (Tamil / Devanagari) end-to-end -------------------------------

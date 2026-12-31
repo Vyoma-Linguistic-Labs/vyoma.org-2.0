@@ -9,7 +9,7 @@ import { toActiveContentArray } from '@/lib/contentArrays';
 import { CoreTeamDirectory } from './CoreTeamDirectory';
 
 export const metadata = pageMetadata({
-  path: '/about/core-team',
+  path: '/people/core-team',
   title: 'Core Team',
   description: 'Behind every course, tool, and initiative is a dedicated team of teachers, technologists, and coordinators who bring Sanskrit to learners across the world.',
 });
@@ -70,7 +70,7 @@ export default async function CoreTeamPage() {
           </div>
 
           <Link
-            href="/about/leadership"
+            href="/people/leadership"
             prefetch={false}
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >

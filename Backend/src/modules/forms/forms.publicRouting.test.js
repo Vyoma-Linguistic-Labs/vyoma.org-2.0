@@ -132,16 +132,17 @@ const PUBLIC_FORMS = [
 ];
 
 for (const form of PUBLIC_FORMS) {
-  test(`${form.label}: notification goes to support@vyomalabs.in with the submitter as Reply-To`, async () => {
+  test(`${form.label}: notification goes to support@vyomalabs.in with the submitter as Reply-To, and thank-you auto-reply goes to submitter`, async () => {
     const { res, body } = await submit(form.formKey, { ...form.values }, form.sourceUrl);
     assert.equal(res.status, 201);
     assert.ok(body.data.submissionId);
-    assert.equal(sent.length, 1, 'exactly one notification email');
-    const mime = sent[0];
+    assert.equal(sent.length, 2, 'admin notification plus thank-you auto-reply');
+    const [mime, autoReplyMime] = sent;
     assert.equal(header(mime, 'To'), 'support@vyomalabs.in');
     assert.equal(header(mime, 'Reply-To'), form.values.email);
     assert.equal(header(mime, 'From'), SENDER_ACCOUNT, 'sender account is unchanged');
     assert.doesNotMatch(mime, /@gmail\.com/i, 'no personal Gmail address anywhere in the message');
+    assert.equal(header(autoReplyMime, 'To'), form.values.email);
 
     const stored = await FormSubmissionModel.findById(body.data.submissionId).lean();
     assert.equal(stored.formKey, form.formKey);
@@ -149,6 +150,7 @@ for (const form of PUBLIC_FORMS) {
     assert.equal(stored.values.message, form.values.message);
     assert.equal(stored.sourceUrl, form.sourceUrl);
     assert.equal(stored.notificationSent, true);
+    assert.equal(stored.autoReplySent, true);
   });
 }
 
@@ -207,7 +209,7 @@ test('an identical resubmission within the duplicate window is rejected and send
   const second = await submit('contact', { ...values });
   assert.equal(second.res.status, 429);
   assert.equal(second.body.code, 'SPAM_DUPLICATE_SUBMISSION');
-  assert.equal(sent.length, 1);
+  assert.equal(sent.length, 2, 'only the first submission sent admin notification + auto-reply');
   assert.equal(await FormSubmissionModel.countDocuments({ 'values.email': 'dup@example.test' }), before);
 });
 

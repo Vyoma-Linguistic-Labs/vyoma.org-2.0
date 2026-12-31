@@ -22,22 +22,19 @@ export const DONATION_SCHEMES = [
 // themselves come from Settings.donationBankDetails (already existed,
 // previously unused by any page) — only the surrounding copy lives here.
 export const HERO = {
-  verse: 'शतहस्त समाहार सहस्रहस्त सं किर',
-  citation: 'Atharva Saṃhitā 5.30.5',
-  title: 'Earn with a hundred hands, give with a thousand.',
-  body: 'Your gift keeps Sanskrit education free and open to all across India.',
-  ctaLabel: 'Donate Now',
+  verse: '|| शतहस्त समाहार सहस्रहस्त सं किर ||',
+  citation: 'Atharvasamhita 5.30.5',
+  title: 'Earn with Hundred Hands and Donate with Thousand Hands',
+  body: '',
+  ctaLabel: 'Annual Subscription Plan - Donate Now',
+  ctaHref: 'https://subscribe.sanskritfromhome.org/',
 };
 
 export const OTHER_WAYS = {
   subscriptionHeading: 'Annual Subscription Plan',
   subscriptionBody: 'Give regularly through the year.',
-  subscriptionCtaLabel: 'Set up a plan',
-  // Real, verified, currently-live Razorpay payment link for this exact
-  // button ("Annual Subscription Plan - Donate Now") on the live
-  // WordPress donation hub (https://vyoma.org/donors/) — not a new
-  // recurring-payment system, just restoring the existing destination.
-  subscriptionCtaHref: 'https://rzp.io/l/QY77Y4TDc',
+  subscriptionCtaLabel: 'Annual Subscription Plan - Donate Now',
+  subscriptionCtaHref: 'https://subscribe.sanskritfromhome.org/',
   csrHeading: 'CSR & Corpus',
   csrBody: 'For companies and endowment gifts.',
 };

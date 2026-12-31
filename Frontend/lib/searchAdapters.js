@@ -153,9 +153,9 @@ export function csrProjectsToSearchEntries(projects) {
 // -- a person nested inside an inactive group must not leak into search
 // just because the person object itself has no explicit `active: false`.
 // All Core Team entries share the one documented public destination
-// (/about/core-team) -- same dedup caveat as CSR projects above applies
+// (/people/core-team) -- same dedup caveat as CSR projects above applies
 // here too.
-const CORE_TEAM_HREF = '/about/core-team';
+const CORE_TEAM_HREF = '/people/core-team';
 
 export function coreTeamGroupsToSearchEntries(groups) {
   const out = [];
@@ -180,8 +180,8 @@ export function coreTeamGroupsToSearchEntries(groups) {
 // confirmed optionally null on real entries (e.g. BOARD's own CEO/COO
 // rows), so it is defaulted to '' rather than assumed present. All three
 // arrays render on the one documented public destination
-// (/about/leadership) -- same dedup caveat as above applies.
-const LEADERSHIP_HREF = '/about/leadership';
+// (/people/leadership) -- same dedup caveat as above applies.
+const LEADERSHIP_HREF = '/people/leadership';
 
 export function leadershipMemberToSearchEntry(member) {
   if (!member || member.active === false) return null;

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { draftMode } from 'next/headers';
+import { notFound } from 'next/navigation';
 import { getResources } from '@/services/mediaService';
 import { PageHero } from '@/components/sections/PageHero';
 import { ResourcesTable } from '@/components/sections/media/ResourcesTable';
@@ -8,13 +10,27 @@ import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = pageMetadata({
-  path: '/media/resources',
-  title: 'Where Sanskrit?',
-  description: 'A curated compilation of Sanskrit-related websites, digital libraries, dictionaries, OCR/typing tools, and e-learning platforms.',
-});
+export const metadata = {
+  ...pageMetadata({
+    path: '/media/resources',
+    title: 'Where Sanskrit?',
+    description: 'A curated compilation of Sanskrit-related websites, digital libraries, dictionaries, OCR/typing tools, and e-learning platforms.',
+  }),
+  robots: { index: false, follow: false },
+};
 
 export default async function MediaResourcesPage() {
+  let isDraftPreview = false;
+  try {
+    isDraftPreview = (await draftMode()).isEnabled;
+  } catch {
+    isDraftPreview = false;
+  }
+
+  if (!isDraftPreview) {
+    notFound();
+  }
+
   const { categories, rows } = await getResources();
 
   return (

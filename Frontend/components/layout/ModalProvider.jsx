@@ -26,7 +26,7 @@ import { computeContactModalState, CLOSED_CONTACT_ROLE_STATE } from './modalCont
 // is the same, only its behavior.
 const ModalContext = createContext(null);
 
-export function ModalProvider({ children }) {
+export function ModalProvider({ children, careerRoles = [] }) {
   const router = useRouter();
   const [contactOpen, setContactOpen] = useState(false);
   const [contactSubject, setContactSubject] = useState('General inquiry');
@@ -41,6 +41,7 @@ export function ModalProvider({ children }) {
 
   const value = {
     openDonate: () => router.push('/donate'),
+    careerRoles,
     contactOpen,
     contactSubject,
     contactShowRoleBanner,

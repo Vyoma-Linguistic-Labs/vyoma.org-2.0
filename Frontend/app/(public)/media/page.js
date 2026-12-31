@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getMediaContent } from '@/services/pageService';
+import { isHiddenMediaPath } from '@/lib/navConfig';
 import { PageHero } from '@/components/sections/PageHero';
 import { MediaCta } from '@/components/sections/media/MediaCta';
 import { pageMetadata } from '@/lib/seo';
@@ -18,6 +19,7 @@ export const metadata = pageMetadata({
 
 export default async function MediaPage() {
   const { MEDIA_SECTIONS } = await getMediaContent();
+  const visibleSections = (MEDIA_SECTIONS || []).filter((s) => s?.active !== false && !isHiddenMediaPath(s.href));
 
   return (
     <div className="font-sans">
@@ -30,7 +32,7 @@ export default async function MediaPage() {
 
       <section className="bg-white px-6 py-7 sm:px-8 sm:py-8">
         <div className="mx-auto grid max-w-[1240px] gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {MEDIA_SECTIONS.map((s) => (
+          {visibleSections.map((s) => (
             <Link
               key={s.title}
               href={s.href}

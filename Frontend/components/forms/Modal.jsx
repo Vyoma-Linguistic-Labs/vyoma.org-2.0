@@ -67,7 +67,7 @@ export function Modal({ open, title, onClose, children }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative w-full max-w-[440px] rounded-lg bg-white p-8 font-sans shadow-hover"
+        className="relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-lg bg-white p-6 font-sans shadow-hover sm:p-8"
       >
         <button
           onClick={onClose}

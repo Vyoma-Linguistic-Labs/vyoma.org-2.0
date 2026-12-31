@@ -47,18 +47,18 @@ export const HERO_SLIDES = [
     heading: 'Follow your passion for seva',
     body: 'Become a Vyoma volunteer.',
     image: heroImage('hero-5.jpg', 'Vyoma volunteers engaged in seva'),
-    cta: { label: 'Volunteer', href: '/join-us/volunteer', external: false },
+    cta: { label: 'Volunteer', href: '/people/volunteers', external: false },
     active: true,
   },
 ];
 
 export const STATS = [
-  { value: '124,193', label: 'Transformed Individuals', active: true },
-  { value: '17.8M+', label: 'Touch-Prints', active: true },
-  { value: '136', label: 'Dedicated Teachers & Scholars', active: true },
-  { value: '49,642', label: 'Volunteering Hours', active: true },
-  { value: '485,680', label: 'E-Learning Man-Hours', active: true },
-  { value: '18', label: 'Direct Benefited Organizations', active: true },
+  { value: '136,075', label: 'Transformed Individuals', active: true },
+  { value: '22.3M+', label: 'Touch-Prints', active: true },
+  { value: '133', label: 'Dedicated Teachers & Scholars', active: true },
+  { value: '51,292', label: 'Volunteering Hours', active: true },
+  { value: '552,640', label: 'E-Learning Man-Hours', active: true },
+  { value: '22', label: 'Direct Benefited organizations', active: true },
 ];
 
 export const STATS_UPDATED_ON = 'December 2026';
@@ -109,7 +109,7 @@ export const HOME_ACTIVITIES = [
     title: 'Where SSS?',
     description: null,
     icon: null,
-    link: { label: 'Explore Now', href: '/media/resources', external: false },
+    link: { label: 'Explore Now', href: '/media/where-iks', external: false },
     active: true,
   },
 ];

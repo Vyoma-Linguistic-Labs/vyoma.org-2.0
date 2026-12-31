@@ -27,7 +27,13 @@ export async function generateMetadata() {
 
 export default async function AboutPage() {
   const { EXPLORE_MORE_LINKS: LINKS_ALL } = await getAboutContent();
-  const EXPLORE_MORE_LINKS = LINKS_ALL.filter((l) => l.active !== false);
+  const ABOUT_TO_PEOPLE = {
+    '/about/leadership': '/people/leadership',
+    '/about/core-team': '/people/core-team',
+  };
+  const EXPLORE_MORE_LINKS = (LINKS_ALL || [])
+    .filter((l) => l.active !== false)
+    .map((l) => ({ ...l, href: ABOUT_TO_PEOPLE[l.href] || l.href }));
 
   return (
     <div className="font-sans">

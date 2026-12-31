@@ -80,6 +80,8 @@ export default async function DonatePage({ searchParams }) {
   const { HERO, OTHER_WAYS, BANK_TRANSFER, COMPLIANCE_STRIP, CLOSING_TAGLINE } = content.donateContent;
   const { schemes, settings } = content;
   const bank = settings.donationBankDetails || {};
+  const heroHref = HERO.ctaHref || '#schemes';
+  const heroIsExternal = /^https?:\/\//i.test(heroHref);
 
   return (
     <div className="font-sans">
@@ -88,20 +90,32 @@ export default async function DonatePage({ searchParams }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_70%)]"
         />
-        <div className="relative mx-auto max-w-[740px]">
+        <div className="relative mx-auto max-w-[780px]">
           <div className="mb-2 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-full border border-vyoma-blue/15 bg-white/80 px-3.5 py-0.5 shadow-xs backdrop-blur-sm">
             <span className="font-sans text-sm font-medium text-vyoma-blue-deep sm:text-[15px]">{HERO.verse}</span>
-            <span aria-hidden="true" className="text-vyoma-blue/25">·</span>
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-eyebrow text-teal">{HERO.citation}</span>
+            {HERO.citation && (
+              <>
+                <span aria-hidden="true" className="text-vyoma-blue/25">·</span>
+                <span className="font-sans text-[11px] font-semibold uppercase tracking-eyebrow text-teal">{HERO.citation}</span>
+              </>
+            )}
           </div>
-          <h1 className="mx-auto max-w-[780px] font-display text-2xl font-semibold leading-tight tracking-tight text-vyoma-blue-deep sm:text-[28px] lg:text-[30px]">
+          <h1 className="mx-auto max-w-[820px] font-display text-2xl font-semibold leading-tight tracking-tight text-vyoma-blue-deep sm:text-[28px] lg:text-[30px]">
             {HERO.title}
           </h1>
-          <p className="mx-auto mt-2 max-w-[580px] font-sans text-[15px] leading-relaxed text-charcoal/80 sm:text-base">
-            {HERO.body}
-          </p>
-          <div className="mt-4">
-            <Button variant="donation" size="lg" href="#schemes">
+          {HERO.body && (
+            <p className="mx-auto mt-2 max-w-[580px] font-sans text-[15px] leading-relaxed text-charcoal/80 sm:text-base">
+              {HERO.body}
+            </p>
+          )}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Button
+              variant="donation"
+              size="lg"
+              href={heroHref}
+              target={heroIsExternal ? '_blank' : undefined}
+              rel={heroIsExternal ? 'noopener noreferrer' : undefined}
+            >
               {HERO.ctaLabel}
             </Button>
           </div>

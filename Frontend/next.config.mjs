@@ -78,11 +78,15 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/credibility/audit-reports', destination: '/credibility', permanent: false },
+      { source: '/about/leadership', destination: '/people/leadership', permanent: true },
+      { source: '/about/core-team', destination: '/people/core-team', permanent: true },
+      { source: '/join-us/volunteer', destination: '/people/volunteers', permanent: true },
+      { source: '/people/volunteer', destination: '/people/volunteers', permanent: true },
       { source: '/media/blog', destination: '/blog', permanent: true },
       { source: '/media/blog/:path*', destination: '/blog/:path*', permanent: true },
       { source: '/where-iks', destination: '/media/where-iks', permanent: true },
       { source: '/what-sanskrit', destination: '/media/what-sanskrit', permanent: true },
-      { source: '/where-sanskrit', destination: '/media/resources', permanent: true },
+      { source: '/where-sanskrit', destination: '/media/where-iks', permanent: false },
       { source: '/why-sanskrit', destination: '/blog/why-sanskrit-is-not-finished-it-is-alive', permanent: true },
     ];
   },

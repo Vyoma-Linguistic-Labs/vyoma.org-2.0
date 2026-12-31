@@ -47,7 +47,7 @@ function SubmissionDetailContent() {
       {loading && <p className="font-sans text-sm text-charcoal/60">Loading…</p>}
       {error && <p className="mb-3 font-sans text-sm text-red-600">{error}</p>}
       {notice && <p className="mb-3 font-sans text-sm text-green-700">{notice}</p>}
-      {!loading && submission && <SubmissionDetail submission={submission} onUpdate={handleUpdate} saving={saving} />}
+      {!loading && submission && <SubmissionDetail submission={submission} onUpdate={handleUpdate} onReload={load} saving={saving} />}
     </div>
   );
 }

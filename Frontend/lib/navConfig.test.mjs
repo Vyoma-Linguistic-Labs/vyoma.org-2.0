@@ -9,7 +9,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NAV, CONTACT_LINK, DONATE_LINK, FAQ_LINK, FOOTER_LINKS, PLATFORM_LINKS, HIDDEN_CREDIBILITY_PATHS, isHiddenCredibilityPath } from './navConfig.js';
+import {
+  NAV,
+  CONTACT_LINK,
+  DONATE_LINK,
+  FAQ_LINK,
+  FOOTER_LINKS,
+  PLATFORM_LINKS,
+  HIDDEN_CREDIBILITY_PATHS,
+  isHiddenCredibilityPath,
+  HIDDEN_MEDIA_PATHS,
+  isHiddenMediaPath,
+} from './navConfig.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_APP_DIR = path.resolve(__dirname, '../app/(public)');
@@ -86,17 +97,17 @@ test('People menu exists and owns Leadership, Core Team, and Volunteers (removed
   assert.deepEqual(
     people.children.map((c) => ({ label: c.label, href: c.href })),
     [
-      { label: 'Leadership', href: '/about/leadership' },
-      { label: 'Core Team', href: '/about/core-team' },
-      { label: 'Volunteers', href: '/join-us/volunteer' },
+      { label: 'Leadership', href: '/people/leadership' },
+      { label: 'Core Team', href: '/people/core-team' },
+      { label: 'Volunteers', href: '/people/volunteers' },
     ]
   );
 
   const about = NAV.find((item) => item.label === 'About');
-  assert.equal(about.children.some((c) => c.href === '/about/leadership' || c.href === '/about/core-team'), false);
+  assert.equal(about.children.some((c) => c.href === '/about/leadership' || c.href === '/about/core-team' || c.href === '/people/leadership' || c.href === '/people/core-team'), false);
 
   const joinUs = NAV.find((item) => item.label === 'Join Us');
-  assert.equal(joinUs.children.some((c) => c.href === '/join-us/volunteer'), false);
+  assert.equal(joinUs.children.some((c) => c.href === '/join-us/volunteer' || c.href === '/people/volunteers'), false);
 });
 
 test('Newsletter (/media/newsletter) is listed under Credibility and removed from Media', () => {
@@ -106,26 +117,34 @@ test('Newsletter (/media/newsletter) is listed under Credibility and removed fro
   assert.equal(media.children.some((c) => c.href === '/media/newsletter' || c.label === 'Newsletter'), false);
 });
 
-test('Impact owns Resources, What Sanskrit?, and Where Sanskrit? (renamed from Where IKS), and none remain under Media', () => {
+test('Stories menu owns What Sanskrit? and Where Sanskrit? (removed from Impact and Media), while Resources stays in draft', () => {
+  const stories = NAV.find((item) => item.label === 'Stories');
   const impact = NAV.find((item) => item.label === 'Impact');
   const media = NAV.find((item) => item.label === 'Media');
-  assert.ok(impact && Array.isArray(impact.children), 'expected Impact to have dropdown children');
+  assert.ok(stories && Array.isArray(stories.children), 'expected Stories to have dropdown children');
   assert.deepEqual(
-    impact.children.map((c) => ({ label: c.label, href: c.href })),
+    stories.children.map((c) => ({ label: c.label, href: c.href })),
     [
-      { label: 'Resources', href: '/media/resources' },
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
       { label: 'Where Sanskrit?', href: '/media/where-iks' },
     ]
   );
-  for (const movedHref of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
-    assert.equal(media.children.some((c) => c.href === movedHref), false, `${movedHref} must be removed from Media`);
+  assert.equal(Boolean(impact.children?.length), false, 'Impact must have no submenu children after move to Stories');
+  for (const hiddenOrMovedHref of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
+    assert.equal(media.children.some((c) => c.href === hiddenOrMovedHref), false, `${hiddenOrMovedHref} must not be under Media`);
   }
+  assert.equal(stories.children.some((c) => c.href === '/media/resources' || c.label === 'Resources'), false);
+  assert.deepEqual(HIDDEN_MEDIA_PATHS, ['/media/resources']);
+  assert.equal(isHiddenMediaPath('/media/resources'), true);
+  assert.equal(isHiddenMediaPath('/media/resources/'), true);
+  assert.equal(isHiddenMediaPath('/media/where-iks'), false);
 });
 
-test('every PLATFORM_LINKS entry is marked external and is a real https URL (never checked against local page.js files)', () => {
+test('every PLATFORM_LINKS entry is marked external and is a real https URL, and excludes Vyoma USA', () => {
   for (const item of PLATFORM_LINKS) {
     assert.equal(item.external, true, `${item.label} must be marked external`);
     assert.match(item.href, /^https:\/\//, `${item.label} must be a real https URL`);
+    assert.equal(/vyomausa/i.test(item.href), false, 'vyomausa.org must not appear in footer PLATFORM_LINKS');
   }
+  assert.equal(PLATFORM_LINKS.some((item) => item.label === 'Vyoma USA'), false);
 });

@@ -3,7 +3,7 @@ import { env } from '../../config/env.js';
 
 const CONTENT_TYPE_TO_ROUTES = {
   'pages/home': ['/'],
-  'pages/about': ['/about', '/about/our-story', '/about/roadmap', '/about/leadership', '/about/core-team', '/about/patrons'],
+  'pages/about': ['/about', '/about/our-story', '/about/roadmap', '/people/leadership', '/people/core-team', '/about/patrons'],
   'pages/our-work': ['/our-work', '/our-work/current', '/our-work/all'],
   'pages/impact': ['/impact'],
   'pages/credibility': [
@@ -15,7 +15,7 @@ const CONTENT_TYPE_TO_ROUTES = {
     '/credibility/awards-recognition',
   ],
   'pages/media': ['/media', '/media/press', '/media/events', '/media/testimonials', '/media/newsletter', '/media/gallery', '/media/resources'],
-  'pages/join-us': ['/join-us', '/join-us/volunteer', '/join-us/internship', '/join-us/csr-projects', '/join-us/corpus-fund', '/join-us/careers'],
+  'pages/join-us': ['/join-us', '/people/volunteers', '/join-us/internship', '/join-us/csr-projects', '/join-us/corpus-fund', '/join-us/careers'],
   'pages/donate': ['/donate'],
   'pages/faq': ['/faq'],
   'pages/contact': ['/contact'],
