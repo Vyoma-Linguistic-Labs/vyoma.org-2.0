@@ -9,6 +9,7 @@ import { ComplianceStripForm } from '@/components/admin/cms/home/ComplianceStrip
 import { ActivitiesForm } from '@/components/admin/cms/home/ActivitiesForm';
 import { TestimonialsForm } from '@/components/admin/cms/home/TestimonialsForm';
 import { validateHomeTestimonialsContent } from '@/lib/testimonialCms.mjs';
+import { validateHeroSlideMedia } from '@/lib/heroSlideMedia.mjs';
 import { CsrForm } from '@/components/admin/cms/home/CsrForm';
 import { SponsorsForm } from '@/components/admin/cms/home/SponsorsForm';
 import { SeoForm } from '@/components/admin/cms/home/SeoForm';
@@ -39,9 +40,11 @@ function findLinkError(link, where) {
 // for each operation's baseline) -- same baseline-diffing reasoning as
 // validateTestimonialsContent().
 function validateHomeContent(data, baselineData) {
-  for (const slide of data.HERO_SLIDES || []) {
+  for (const [i, slide] of (data.HERO_SLIDES || []).entries()) {
     const err = findLinkError(slide.cta, `Hero Carousel "${slide.heading || 'Untitled'}"`);
     if (err) return err;
+    const mediaErr = validateHeroSlideMedia(slide, i);
+    if (mediaErr) return mediaErr;
   }
   for (const a of data.HOME_ACTIVITIES || []) {
     const err = findLinkError(a.link, `Vyoma's Activities "${a.title || 'Untitled'}"`);
