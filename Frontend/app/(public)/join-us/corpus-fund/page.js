@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { PageHero } from '@/components/sections/PageHero';
 import { CtaStrip } from '@/components/sections/CtaStrip';
 import { ContactCta } from '@/components/sections/CtaButtons';
-import { CorpusDonateWidget } from '@/components/sections/joinUs/CorpusDonateWidget';
+import { DanamojoWidget } from '@/components/sections/donate/DanamojoWidget';
+import { DANAMOJO_LAYOUT, DANAMOJO_SCHEMES, danamojoHref } from '@/components/sections/donate/danamojoProducts.mjs';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -30,6 +31,8 @@ const CORPUS_PILLARS = [
 ];
 
 export default function CorpusFundPage() {
+  const corpusScheme = DANAMOJO_SCHEMES.corpus;
+
   return (
     <div className="font-sans">
       <PageHero
@@ -41,8 +44,8 @@ export default function CorpusFundPage() {
       />
 
       <section className="bg-sky-tint/45 px-4 py-8 sm:px-8 sm:py-10">
-        <div className="mx-auto grid max-w-[1060px] grid-cols-1 items-start gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
-          <div className="rounded-2xl border border-vyoma-blue/12 bg-white p-6 shadow-card sm:p-7">
+        <div className="mx-auto max-w-[1060px] space-y-8">
+          <div className="rounded-2xl border border-vyoma-blue/12 bg-white p-6 shadow-card sm:p-8">
             <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Endowment Seva</span>
@@ -61,7 +64,7 @@ export default function CorpusFundPage() {
               For this Seva to continue, a corpus fund is needed, through the interest of which, regular activities of Vyoma can be conducted.
             </p>
 
-            <div className="mt-5 grid gap-3">
+            <div className="mt-5 grid gap-3 md:grid-cols-3">
               {CORPUS_PILLARS.map((item) => (
                 <div
                   key={item.num}
@@ -84,18 +87,39 @@ export default function CorpusFundPage() {
               <span className="font-sans text-xs text-charcoal/70">
                 Looking for active donation schemes or direct bank transfer today?
               </span>
-              <Link
-                href="/donate"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sky-mist px-3.5 py-1.5 font-sans text-xs font-semibold text-vyoma-blue transition-colors hover:bg-vyoma-blue hover:text-white"
-              >
-                <span>Explore active schemes</span>
-                <span aria-hidden="true">→</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href={danamojoHref('corpus')}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-vyoma-blue px-4 py-1.5 font-sans text-xs font-semibold text-white shadow-xs transition-colors hover:bg-vyoma-blue-deep"
+                >
+                  <span>Direct DanaMojo page</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <Link
+                  href="/donate"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sky-mist px-3.5 py-1.5 font-sans text-xs font-semibold text-vyoma-blue transition-colors hover:bg-vyoma-blue hover:text-white"
+                >
+                  <span>Explore active schemes</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="flex justify-center lg:justify-end">
-            <CorpusDonateWidget />
+          <div id="donate-corpus" className="space-y-4">
+            <div className="text-center">
+              <h2 className="font-display text-2xl font-semibold text-vyoma-blue-deep sm:text-[26px]">
+                Contribute to the Corpus Fund
+              </h2>
+              <p className="mx-auto mt-1 max-w-[600px] font-sans text-sm text-charcoal/75">
+                Give once or monthly via DanaMojo. Tax exemption (80G) and instant receipt are provided after completion.
+              </p>
+            </div>
+            <DanamojoWidget
+              productIds={corpusScheme.products.join(',')}
+              qrCode={corpusScheme.qrCode}
+              layout={DANAMOJO_LAYOUT}
+            />
           </div>
         </div>
       </section>
