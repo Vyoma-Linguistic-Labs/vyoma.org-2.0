@@ -60,7 +60,7 @@ function validateHomeContent(data, baselineData) {
 // navigation aid within one editor, not a reordering of the public page.
 const SECTIONS = [
   { key: 'HERO_SLIDES', label: 'Hero Carousel', Form: HeroSlidesForm, description: 'The rotating banner at the top of the homepage.', publicPath: '/' },
-  { key: 'STATS', label: 'Statistics', Form: StatsForm, description: 'The blue strip of impact numbers.', publicPath: '/' },
+  { key: 'STATS', label: 'Statistics', Form: StatsForm, description: 'Transforming Sanskrit access at scale — monthly impact numbers and "Updated on" label.', publicPath: '/' },
   { key: 'TOPICS', label: 'Topics', Form: TopicsForm, description: 'The row of topic pills below the statistics.', publicPath: '/' },
   { key: 'COMPLIANCE_STRIP', label: 'Compliance strip', Form: ComplianceStripForm, description: 'The blue compliance strip between Topics and Activities.', publicPath: '/' },
   { key: 'HOME_ACTIVITIES', label: "Vyoma's Activities", Form: ActivitiesForm, description: 'The four-card "What/Why/How/Where SSS" grid.', publicPath: '/' },

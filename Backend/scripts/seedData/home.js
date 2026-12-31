@@ -61,6 +61,8 @@ export const STATS = [
   { value: '18', label: 'Direct Benefited Organizations', active: true },
 ];
 
+export const STATS_UPDATED_ON = 'December 2026';
+
 export const TOPICS = [
   { label: 'Core Linguistics', active: true },
   { label: 'Shastras', active: true },

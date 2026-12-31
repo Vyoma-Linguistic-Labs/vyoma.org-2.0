@@ -143,7 +143,7 @@ export const CMS_SECTION_OWNERSHIP = deepFreeze({
 // CMS_PROPOSED_SECTION_OWNERSHIP) but not yet approved, so it stays core-only;
 // 'csr-pending' = CSR ownership awaiting management confirmation.
 export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
-  'pages/home': { SEO: 'seo', STATS: 'core-decision', CSR: 'csr-pending', COMPLIANCE_STRIP: 'regulatory' },
+  'pages/home': { SEO: 'seo', STATS: 'core-decision', STATS_UPDATED_ON: 'core-decision', CSR: 'csr-pending', COMPLIANCE_STRIP: 'regulatory' },
   'pages/about': { SEO: 'seo', PATRON_TIERS: 'legacy', PATRON_TIER_ROWS: 'legacy' },
   'pages/our-work': { SEO: 'seo' },
   'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision' },
