@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getBlogPosts, getBlogPost } from '@/services/blogService';
 import { PageHero } from '@/components/sections/PageHero';
 import { SmartImage } from '@/components/common/SmartImage';
+import { ZoomableImageTrigger } from '@/components/common/ZoomableImageTrigger';
 import { BlogCard, selectInlineImage } from '@/components/sections/media/BlogCard';
 import {
   BlogReaderExperience,
@@ -159,13 +160,21 @@ export default async function BlogPostPage({ params }) {
             )}
           </div>
           {post.featuredImage?.url ? (
-            <div className="mx-auto my-7 aspect-[16/9] max-h-[360px] w-full max-w-[680px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-md">
+            <ZoomableImageTrigger
+              src={post.featuredImage.url}
+              alt={post.featuredImage.alt || post.title}
+              className="mx-auto my-7 aspect-[16/9] max-h-[360px] w-full max-w-[680px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-md"
+            >
               <SmartImage src={post.featuredImage.url} alt={post.featuredImage.alt || post.title} priority fit="auto" />
-            </div>
+            </ZoomableImageTrigger>
           ) : inlineHeroImage?.url ? (
-            <div className="mx-auto my-7 aspect-[16/9] max-h-[360px] w-full max-w-[680px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-md">
+            <ZoomableImageTrigger
+              src={inlineHeroImage.url}
+              alt={inlineHeroImage.alt || post.title}
+              className="mx-auto my-7 aspect-[16/9] max-h-[360px] w-full max-w-[680px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] border-b-[3px] border-b-amber-gold bg-sky-tint shadow-md"
+            >
               <SmartImage src={inlineHeroImage.url} alt={inlineHeroImage.alt || post.title} priority fit="auto" />
-            </div>
+            </ZoomableImageTrigger>
           ) : null}
           {/* BLOG-08: the public "By {author} · {date}" line below the
               featured image is removed -- post.author/post.publishedAt

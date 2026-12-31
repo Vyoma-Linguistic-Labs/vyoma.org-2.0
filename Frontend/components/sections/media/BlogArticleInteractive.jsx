@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BlogBookmarkButton } from './BlogReadingMemory';
+import { ZoomableImageModal } from '@/components/common/ZoomableImageModal';
 import {
   clearArticleMemory,
   computeArticleReadMetrics,
@@ -728,41 +729,13 @@ export function BlogReaderExperience({
         </div>
       </div>
 
-      {/* Click-to-Enlarge Lightbox Modal */}
-      {lightbox && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Enlarged article image"
-          onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-vyoma-blue-darker/80 p-4 backdrop-blur-sm"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl border border-white/20 bg-white p-3 shadow-hover sm:p-4"
-          >
-            <button
-              type="button"
-              onClick={() => setLightbox(null)}
-              aria-label="Close image preview"
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-vyoma-blue/20 bg-white font-sans text-lg font-bold text-vyoma-blue-deep shadow-sm hover:bg-sky-mist"
-            >
-              ×
-            </button>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={lightbox.src}
-              alt={lightbox.alt}
-              className="max-h-[76vh] w-auto max-w-full rounded-xl object-contain"
-            />
-            {lightbox.alt && (
-              <p className="mt-2.5 text-center font-sans text-xs font-medium text-charcoal/80">
-                {lightbox.alt}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+      {/* Click-to-Enlarge Zoomable Lightbox Modal */}
+      <ZoomableImageModal
+        open={Boolean(lightbox)}
+        src={lightbox?.src}
+        alt={lightbox?.alt || title || 'Article image'}
+        onClose={() => setLightbox(null)}
+      />
 
       {showBackToTop && (
         <button
