@@ -109,5 +109,4 @@ export const PLATFORM_LINKS = [
   { label: 'Sanskrit From Home', href: 'https://www.sanskritfromhome.org/', external: true },
   { label: 'Digital Sanskrit', href: 'https://digitalsanskrit.com/', external: true },
   { label: 'Digital Sanskrit Guru', href: 'https://digitalsanskritguru.com/?v=13b5bfe96f3e', external: true },
-  { label: 'Vyoma USA', href: 'https://vyomausa.org/', external: true },
 ];

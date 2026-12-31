@@ -123,9 +123,11 @@ test('Impact owns Resources, What Sanskrit?, and Where Sanskrit? (renamed from W
   }
 });
 
-test('every PLATFORM_LINKS entry is marked external and is a real https URL (never checked against local page.js files)', () => {
+test('every PLATFORM_LINKS entry is marked external and is a real https URL, and excludes Vyoma USA', () => {
   for (const item of PLATFORM_LINKS) {
     assert.equal(item.external, true, `${item.label} must be marked external`);
     assert.match(item.href, /^https:\/\//, `${item.label} must be a real https URL`);
+    assert.equal(/vyomausa/i.test(item.href), false, 'vyomausa.org must not appear in footer PLATFORM_LINKS');
   }
+  assert.equal(PLATFORM_LINKS.some((item) => item.label === 'Vyoma USA'), false);
 });
