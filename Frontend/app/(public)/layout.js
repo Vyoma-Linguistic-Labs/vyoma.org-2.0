@@ -7,12 +7,21 @@ import { Vyoma360Chatbot } from '@/components/layout/Vyoma360Chatbot';
 import { MobileAppBar } from '@/components/layout/MobileAppBar';
 import { AnalyticsTag } from '@/components/analytics/AnalyticsTag';
 import { AnalyticsConsentBanner } from '@/components/analytics/AnalyticsConsentBanner';
+import { getJoinUsContent } from '@/services/pageService';
+import { toActiveContentArray } from '@/lib/contentArrays';
 
 export default async function PublicLayout({ children }) {
   const { isEnabled } = await draftMode();
+  let careerRoles = [];
+  try {
+    const joinUs = await getJoinUsContent();
+    careerRoles = [...new Set(toActiveContentArray(joinUs?.CAREER_ROLES).map((r) => String(r?.title || '').trim()).filter(Boolean))];
+  } catch {
+    careerRoles = [];
+  }
 
   return (
-    <ModalProvider>
+    <ModalProvider careerRoles={careerRoles}>
       {/* Visually hidden until keyboard-focused; first focusable element on
           every public route, so a keyboard/screen-reader user never has to
           tab through the full header nav just to reach the page content. */}

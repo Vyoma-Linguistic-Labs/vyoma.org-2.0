@@ -1,8 +1,18 @@
 import { FormSubmissionModel } from './formSubmission.model.js';
+import { FormResumeModel } from './formResume.model.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import { expectScalarQueryParam } from '../../utils/queryValidation.js';
 import { recordAudit } from '../audit/audit.service.js';
-import { CATEGORY_KEYS, buildCategoryFilter } from './formCategoryFilter.js';
+import { csvRow } from '../../utils/csv.js';
+import { sendMail } from '../../services/mailer.js';
+import { buildApplicantReplyEmail } from '../../services/emailTemplates/formNotification.js';
+import {
+  CATEGORY_KEYS,
+  buildCategoryFilter,
+  buildRoleFilter,
+  buildExperienceFilter,
+  buildHasResumeFilter,
+} from './formCategoryFilter.js';
 
 const VALID_STATUSES = ['new', 'handled'];
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -196,6 +206,7 @@ export function buildSubmissionListQuery(query) {
   const limit = Math.min(100, Math.max(1, Number(query.limit) || 50));
 
   const filter = {};
+  const extraClauses = [];
   const formKey = expectScalarQueryParam(query.formKey, 'formKey');
   if (formKey) filter.formKey = formKey;
   // Admin Forms application-category filter -- validated against a fixed
@@ -208,7 +219,31 @@ export function buildSubmissionListQuery(query) {
     if (!CATEGORY_KEYS.includes(category)) {
       throw new ApiError(422, 'VALIDATION_ERROR', `category must be one of: ${CATEGORY_KEYS.join(', ')}.`);
     }
-    Object.assign(filter, buildCategoryFilter(category));
+    extraClauses.push(buildCategoryFilter(category));
+  }
+  const role = expectScalarQueryParam(query.role, 'role');
+  if (role) {
+    const roleClause = buildRoleFilter(role);
+    if (roleClause) extraClauses.push(roleClause);
+  }
+  const experience = expectScalarQueryParam(query.experience, 'experience');
+  if (experience) {
+    if (!['Fresher', 'Experienced'].includes(experience)) {
+      throw new ApiError(422, 'VALIDATION_ERROR', 'experience must be one of: Fresher, Experienced.');
+    }
+    extraClauses.push(buildExperienceFilter(experience));
+  }
+  const hasResume = expectScalarQueryParam(query.hasResume, 'hasResume');
+  if (hasResume !== undefined && hasResume !== '') {
+    if (!['true', 'false'].includes(hasResume)) {
+      throw new ApiError(422, 'VALIDATION_ERROR', 'hasResume must be true or false.');
+    }
+    if (hasResume === 'true') extraClauses.push(buildHasResumeFilter());
+  }
+  if (extraClauses.length === 1) {
+    Object.assign(filter, extraClauses[0]);
+  } else if (extraClauses.length > 1) {
+    filter.$and = extraClauses;
   }
   if (query.status) {
     if (!VALID_STATUSES.includes(query.status)) {
@@ -305,6 +340,252 @@ export async function getSubmission(req, res, next) {
     const doc = await FormSubmissionModel.findById(req.params.id).lean();
     if (!doc) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Submission not found.');
     return sendSuccess(res, doc);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export function extractSubmissionRoleName(values = {}) {
+  if (typeof values.appliedRole === 'string' && values.appliedRole.trim()) return values.appliedRole.trim();
+  const subj = typeof values.subject === 'string' ? values.subject.trim() : '';
+  if (/^Careers:\s*/i.test(subj)) return subj.replace(/^Careers:\s*/i, '').trim() || 'Open Application';
+  if (/^Internships\s*-\s*/i.test(subj)) return subj.replace(/^Internships\s*-\s*/i, '').trim() || 'Internship';
+  if (subj.toLowerCase() === 'careers' || String(values.reason || '').trim().toLowerCase() === 'careers') {
+    return 'Open Application';
+  }
+  if (subj.toLowerCase() === 'internships') return 'Open Internship';
+  return null;
+}
+
+export async function summarizeRolesForFilter(filter) {
+  const docs = await FormSubmissionModel.find(filter)
+    .select('status values.appliedRole values.subject values.reason values.experienceLevel values.resume')
+    .lean();
+  const byRole = new Map();
+  let totalWithResumes = 0;
+  let fresherCount = 0;
+  let experiencedCount = 0;
+
+  for (const doc of docs) {
+    const v = doc.values || {};
+    const hasResume = Boolean(v.resume?.resumeId);
+    if (hasResume) totalWithResumes += 1;
+    const exp = String(v.experienceLevel || '').trim().toLowerCase();
+    if (exp === 'fresher') fresherCount += 1;
+    else if (exp === 'experienced') experiencedCount += 1;
+
+    const roleName = extractSubmissionRoleName(v) || 'General / Other';
+    const current = byRole.get(roleName) || {
+      role: roleName,
+      total: 0,
+      newCount: 0,
+      handledCount: 0,
+      resumeCount: 0,
+      fresherCount: 0,
+      experiencedCount: 0,
+    };
+    current.total += 1;
+    if (doc.status === 'handled') current.handledCount += 1;
+    else current.newCount += 1;
+    if (hasResume) current.resumeCount += 1;
+    if (exp === 'fresher') current.fresherCount += 1;
+    else if (exp === 'experienced') current.experiencedCount += 1;
+    byRole.set(roleName, current);
+  }
+
+  const roles = [...byRole.values()].sort((a, b) => b.total - a.total || a.role.localeCompare(b.role));
+  return {
+    totalApplications: docs.length,
+    totalWithResumes,
+    fresherCount,
+    experiencedCount,
+    roles,
+  };
+}
+
+export async function getRolesSummary(req, res, next) {
+  try {
+    const { filter } = buildSubmissionListQuery(req.query);
+    const summary = await summarizeRolesForFilter(filter);
+    return sendSuccess(res, summary);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function exportSubmissionsCsvWithFilter(req, res, filter) {
+  const MAX_EXPORT = 5000;
+  const rows = await FormSubmissionModel.find(filter).sort({ submittedAt: -1 }).limit(MAX_EXPORT + 1).lean();
+  if (rows.length > MAX_EXPORT) {
+    throw new ApiError(422, 'EXPORT_TOO_LARGE', `More than ${MAX_EXPORT} matching records; please narrow filters or date range.`);
+  }
+
+  await recordAudit({
+    actor: actorOf(req),
+    action: 'forms.exported',
+    targetType: 'FormSubmission',
+    details: { count: rows.length },
+    req,
+  });
+
+  const header = [
+    'ID',
+    'Submitted At',
+    'Form Key',
+    'Category / Subject',
+    'Applied Role',
+    'Experience Level',
+    'Current Organization',
+    'Status',
+    'Name',
+    'Email',
+    'Mobile',
+    'Has Resume',
+    'Resume File',
+    'Message',
+  ];
+  const lines = [csvRow(header)];
+  for (const r of rows) {
+    const v = r.values || {};
+    lines.push(
+      csvRow([
+        String(r._id),
+        r.submittedAt ? new Date(r.submittedAt).toISOString() : '',
+        r.formKey || '',
+        v.subject || v.reason || '',
+        extractSubmissionRoleName(v) || '',
+        v.experienceLevel || '',
+        v.organization || v.organisation || '',
+        r.status || '',
+        v.name || '',
+        v.email || '',
+        v.mobile || '',
+        v.resume?.resumeId ? 'Yes' : 'No',
+        v.resume?.filename || '',
+        v.message || v.comment || '',
+      ])
+    );
+  }
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="applications-${stamp}.csv"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  return res.status(200).send(lines.join('\n'));
+}
+
+export async function exportSubmissionsCsv(req, res, next) {
+  try {
+    const { filter } = buildSubmissionListQuery(req.query);
+    return await exportSubmissionsCsvWithFilter(req, res, filter);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function serveResumeForSubmission(req, res, doc) {
+  const resumeId = doc?.values?.resume?.resumeId;
+  const resume = resumeId
+    ? await FormResumeModel.findById(resumeId).lean()
+    : await FormResumeModel.findOne({ submissionId: doc._id }).lean();
+  if (!resume) throw new ApiError(404, 'RESUME_NOT_FOUND', 'No resume attached to this submission.');
+
+  await recordAudit({
+    actor: actorOf(req),
+    action: 'forms.resume_downloaded',
+    targetType: 'FormSubmission',
+    targetId: doc._id,
+    details: { filename: resume.filename },
+    req,
+  });
+
+  const inline = req.query?.inline === '1' && resume.mimeType === 'application/pdf';
+  const safeName = String(resume.filename || 'resume.pdf').replace(/["\\\r\n]/g, '_');
+  res.setHeader('Content-Type', resume.mimeType || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename="${safeName}"`);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  return res.status(200).send(Buffer.isBuffer(resume.data) ? resume.data : Buffer.from(resume.data.buffer || resume.data));
+}
+
+export async function getSubmissionResume(req, res, next) {
+  try {
+    const doc = await FormSubmissionModel.findById(req.params.id).lean();
+    if (!doc) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Submission not found.');
+    return await serveResumeForSubmission(req, res, doc);
+  } catch (err) {
+    next(err);
+  }
+}
+
+const SIMPLE_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function sendReplyToSubmissionDoc(req, doc, department = null) {
+  const { subject, message, markHandled = true } = req.body || {};
+  const cleanSubject = typeof subject === 'string' ? subject.trim() : '';
+  const cleanMessage = typeof message === 'string' ? message.trim() : '';
+  if (!cleanSubject || cleanSubject.length > 200) {
+    throw new ApiError(422, 'VALIDATION_ERROR', 'Email subject is required (max 200 characters).', { subject: 'Subject is required.' });
+  }
+  if (!cleanMessage || cleanMessage.length > 5000) {
+    throw new ApiError(422, 'VALIDATION_ERROR', 'Email message is required (max 5000 characters).', { message: 'Message is required.' });
+  }
+
+  const recipientEmail = typeof doc.values?.email === 'string' ? doc.values.email.trim() : '';
+  if (!SIMPLE_EMAIL_RE.test(recipientEmail)) {
+    throw new ApiError(422, 'VALIDATION_ERROR', 'This submission does not have a valid recipient email address.');
+  }
+
+  const roleLabel = extractSubmissionRoleName(doc.values) || doc.values?.subject || doc.values?.reason || '';
+  const email = buildApplicantReplyEmail({
+    recipientName: doc.values?.name,
+    subject: cleanSubject,
+    message: cleanMessage,
+    senderEmail: req.user.email,
+    roleLabel,
+  });
+
+  const mailResult = await sendMail({
+    to: recipientEmail,
+    replyTo: req.user.email,
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+  });
+
+  const replyEntry = {
+    subject: cleanSubject,
+    message: cleanMessage,
+    sentBy: req.user.email,
+    sentAt: new Date(),
+    sent: !!mailResult.sent,
+    reason: mailResult.reason || null,
+  };
+
+  doc.replyHistory = [...(Array.isArray(doc.replyHistory) ? doc.replyHistory : []), replyEntry];
+  const noteLine = `[${new Date().toISOString()} — ${req.user.email} emailed applicant (${mailResult.sent ? 'delivered' : mailResult.reason || 'queued'})] Subject: ${cleanSubject}`;
+  doc.notes = doc.notes ? `${doc.notes}\n${noteLine}` : noteLine;
+  doc.handledBy = req.user.email;
+  if (markHandled !== false) doc.status = 'handled';
+  await doc.save();
+
+  await recordAudit({
+    actor: actorOf(req),
+    action: 'forms.reply_sent',
+    targetType: 'FormSubmission',
+    targetId: doc._id,
+    details: { sent: !!mailResult.sent, ...(department ? { department } : {}) },
+    req,
+  });
+
+  return { sent: !!mailResult.sent, reason: mailResult.reason || null, replyEntry, submission: doc };
+}
+
+export async function replyToSubmission(req, res, next) {
+  try {
+    const doc = await FormSubmissionModel.findById(req.params.id);
+    if (!doc) throw new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Submission not found.');
+    const outcome = await sendReplyToSubmissionDoc(req, doc);
+    return sendSuccess(res, outcome);
   } catch (err) {
     next(err);
   }

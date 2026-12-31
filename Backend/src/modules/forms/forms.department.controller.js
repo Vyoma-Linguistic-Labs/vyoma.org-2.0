@@ -2,7 +2,13 @@ import mongoose from 'mongoose';
 import { FormSubmissionModel } from './formSubmission.model.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import { recordAudit } from '../audit/audit.service.js';
-import { buildSubmissionListQuery } from './forms.admin.controller.js';
+import {
+  buildSubmissionListQuery,
+  summarizeRolesForFilter,
+  exportSubmissionsCsvWithFilter,
+  serveResumeForSubmission,
+  sendReplyToSubmissionDoc,
+} from './forms.admin.controller.js';
 import { departmentOf, buildFormScopeFilter, constrainFormFilter, classifySubmissionUpdate } from '../auth/departmentScopes.js';
 import { parseSearchTerm, buildSearchClause } from '../../utils/searchQuery.js';
 
@@ -40,7 +46,7 @@ export const FORMS_UPDATE_PERMISSIONS = Object.freeze(['forms:write', ...DEPARTM
 // Query parameters the existing list endpoint understands. A department
 // request carrying anything else (for example a search term or an operator
 // key) is refused rather than silently ignored.
-const LIST_QUERY_PARAMS = Object.freeze(['page', 'limit', 'formKey', 'category', 'status', 'dateFrom', 'dateTo', 'dateToExclusive', 'q']);
+const LIST_QUERY_PARAMS = Object.freeze(['page', 'limit', 'formKey', 'category', 'status', 'dateFrom', 'dateTo', 'dateToExclusive', 'q', 'role', 'experience', 'hasResume']);
 
 const NOT_FOUND = () => new ApiError(404, 'SUBMISSION_NOT_FOUND', 'Submission not found.');
 const VALID_STATUSES = ['new', 'handled'];
@@ -109,6 +115,65 @@ export async function getSubmissionForDepartment(req, res, next) {
     const doc = await FormSubmissionModel.findOne(filter).lean();
     if (!doc) throw NOT_FOUND();
     return sendSuccess(res, doc);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getRolesSummaryForDepartment(req, res, next) {
+  try {
+    const unexpected = Object.keys(req.query || {}).filter((key) => !LIST_QUERY_PARAMS.includes(key));
+    if (unexpected.length) {
+      throw new ApiError(422, 'VALIDATION_ERROR', `Unsupported query parameters: ${unexpected.sort().join(', ')}.`, { unexpectedParameters: unexpected.sort() });
+    }
+    const search = buildSearchClause(parseSearchTerm(req.query.q), FORM_SEARCH_FIELDS);
+    const { q: _q, ...listQuery } = req.query;
+    const { filter } = buildSubmissionListQuery(listQuery);
+    const scoped = constrainFormFilter(req.formsAccess.roleKey, search ? { $and: [filter, search] } : filter);
+    const summary = await summarizeRolesForFilter(scoped);
+    return sendSuccess(res, summary);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function exportSubmissionsCsvForDepartment(req, res, next) {
+  try {
+    const unexpected = Object.keys(req.query || {}).filter((key) => !LIST_QUERY_PARAMS.includes(key));
+    if (unexpected.length) {
+      throw new ApiError(422, 'VALIDATION_ERROR', `Unsupported query parameters: ${unexpected.sort().join(', ')}.`, { unexpectedParameters: unexpected.sort() });
+    }
+    const search = buildSearchClause(parseSearchTerm(req.query.q), FORM_SEARCH_FIELDS);
+    const { q: _q, ...listQuery } = req.query;
+    const { filter } = buildSubmissionListQuery(listQuery);
+    const scoped = constrainFormFilter(req.formsAccess.roleKey, search ? { $and: [filter, search] } : filter);
+    return await exportSubmissionsCsvWithFilter(req, res, scoped);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getSubmissionResumeForDepartment(req, res, next) {
+  try {
+    const filter = scopedIdFilter(req.formsAccess.roleKey, req.params.id);
+    if (!filter) throw NOT_FOUND();
+    const doc = await FormSubmissionModel.findOne(filter).lean();
+    if (!doc) throw NOT_FOUND();
+    return await serveResumeForSubmission(req, res, doc);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function replyToSubmissionForDepartment(req, res, next) {
+  try {
+    const { roleKey, department } = req.formsAccess;
+    const filter = scopedIdFilter(roleKey, req.params.id);
+    if (!filter) throw NOT_FOUND();
+    const doc = await FormSubmissionModel.findOne(filter);
+    if (!doc) throw NOT_FOUND();
+    const outcome = await sendReplyToSubmissionDoc(req, doc, department);
+    return sendSuccess(res, outcome);
   } catch (err) {
     next(err);
   }

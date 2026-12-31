@@ -1,10 +1,13 @@
 import { FormSubmissionModel } from './formSubmission.model.js';
+import { FormResumeModel } from './formResume.model.js';
 import { NewsletterWelcomeKeyModel } from './newsletterWelcomeKey.model.js';
 import { resolvePublicFormRecipient, resolvePublicFormReplyTo } from './publicFormRouting.js';
+import { parseAndValidateResume } from './resumeValidation.js';
 import { sendMail } from '../../services/mailer.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
 import {
   buildFormNotificationEmail,
+  buildFormAutoReplyEmail,
   buildNewsletterSubscriberConfirmationEmail,
 } from '../../services/emailTemplates/formNotification.js';
 
@@ -93,6 +96,7 @@ export function validate(values, formKey) {
     return { name: 'Invalid submission.' };
   }
   for (const [key, val] of Object.entries(values)) {
+    if (key === 'resume') continue;
     if (typeof val === 'string' && val.length > MAX_FIELD_LENGTH) {
       fieldErrors[key] = 'Too long.';
     }
@@ -154,11 +158,37 @@ export async function claimNewsletterWelcome(email) {
 export async function submitFormHandler(req, res, next) {
   try {
     const { formKey } = req.params;
-    const { values, consent, sourceUrl } = req.body || {};
+    const { values: rawValues, consent, sourceUrl } = req.body || {};
 
+    const values = rawValues && typeof rawValues === 'object' && !Array.isArray(rawValues) ? { ...rawValues } : rawValues;
     const fieldErrors = validate(values, formKey);
     if (fieldErrors) {
       throw new ApiError(422, 'VALIDATION_ERROR', 'Please check the highlighted fields.', fieldErrors);
+    }
+
+    let parsedResume = null;
+    if (values.resume !== undefined && values.resume !== null) {
+      parsedResume = parseAndValidateResume(values.resume);
+      delete values.resume;
+    }
+
+    if (typeof values.appliedRole === 'string') {
+      values.appliedRole = values.appliedRole.trim().slice(0, 200);
+      if (!values.appliedRole) delete values.appliedRole;
+    }
+    if (typeof values.experienceLevel === 'string') {
+      const exp = values.experienceLevel.trim().toLowerCase();
+      if (exp === 'fresher') values.experienceLevel = 'Fresher';
+      else if (exp === 'experienced' || exp === 'experience') values.experienceLevel = 'Experienced';
+    }
+    if (
+      formKey === 'contact' &&
+      values.appliedRole &&
+      values.appliedRole.toLowerCase() !== 'open application' &&
+      values.appliedRole.toLowerCase() !== 'other / open application' &&
+      (!values.subject || values.subject === 'Careers')
+    ) {
+      values.subject = `Careers: ${values.appliedRole}`;
     }
 
     // Newsletter: decide BEFORE recording this sign-up whether the address
@@ -174,22 +204,48 @@ export async function submitFormHandler(req, res, next) {
       sourceUrl,
     });
 
+    if (parsedResume) {
+      const resumeDoc = await FormResumeModel.create({
+        submissionId: submission._id,
+        filename: parsedResume.filename,
+        mimeType: parsedResume.mimeType,
+        sizeBytes: parsedResume.sizeBytes,
+        sha256: parsedResume.sha256,
+        data: parsedResume.buffer,
+      });
+      submission.values = {
+        ...values,
+        resume: {
+          resumeId: resumeDoc._id.toString(),
+          filename: parsedResume.filename,
+          mimeType: parsedResume.mimeType,
+          sizeBytes: parsedResume.sizeBytes,
+        },
+      };
+      submission.markModified('values');
+      await submission.save();
+    }
+
     // Best-effort notifications: a mail failure must not fail the submission
     // itself (LLD 8.1 step 7: "Return accessible success/error response").
     try {
       // MAIL-01/02/03: a professional, form-specific template, built from
       // an escaped copy of the submitted values -- the `values` object
       // already stored on `submission` above is untouched either way.
-      const { subject, html, text } = buildFormNotificationEmail(formKey, values, submission.createdAt);
+      const { subject, html, text } = buildFormNotificationEmail(formKey, submission.values, submission.createdAt);
+      const attachments = parsedResume
+        ? [{ filename: parsedResume.filename, content: parsedResume.buffer, contentType: parsedResume.mimeType }]
+        : undefined;
       // Recipient: publicFormRouting.js (support@vyomalabs.in, never a
       // stored setting). Reply-To: the submitter, so staff can answer
       // directly; the sender account itself is unchanged.
       const result = await sendMail({
         to: resolvePublicFormRecipient(),
-        replyTo: resolvePublicFormReplyTo(formKey, values),
+        replyTo: resolvePublicFormReplyTo(formKey, submission.values),
         subject,
         html,
         text,
+        attachments,
       });
       submission.notificationSent = !!result.sent;
       await submission.save();
@@ -205,6 +261,20 @@ export async function submitFormHandler(req, res, next) {
         await sendMail({ to: values.email, subject: welcome.subject, html: welcome.html, text: welcome.text });
       } catch (mailErr) {
         console.error('[forms] newsletter welcome email failed:', mailErr);
+      }
+    } else if (formKey !== 'newsletter') {
+      try {
+        const autoReply = buildFormAutoReplyEmail(formKey, submission.values, submission.createdAt);
+        const autoResult = await sendMail({
+          to: submission.values.email,
+          subject: autoReply.subject,
+          html: autoReply.html,
+          text: autoReply.text,
+        });
+        submission.autoReplySent = !!autoResult.sent;
+        await submission.save();
+      } catch (mailErr) {
+        console.error('[forms] auto-reply email failed:', mailErr);
       }
     }
 
