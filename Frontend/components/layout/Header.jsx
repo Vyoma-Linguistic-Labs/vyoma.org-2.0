@@ -156,13 +156,13 @@ export function Header() {
       </div>
 
       <nav className="border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-[68px] w-full max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-5 lg:px-6 xl:px-8">
+        <div className="mx-auto flex h-[74px] w-full max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-4 xl:px-8">
           <Link
             href="/"
             prefetch={false}
             className="relative z-10 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
-            <Image src="/images/Vyoma_logo.png" alt="Vyoma" width={1552} height={754} priority className="h-9 w-auto xl:h-11" />
+            <Image src="/images/Vyoma_logo.png" alt="Vyoma" width={1552} height={754} priority className="h-11 w-auto lg:h-12 xl:h-14" />
           </Link>
 
           <div ref={navRowRef} className="hidden shrink-0 md:flex items-center gap-2 lg:gap-3 xl:gap-5">
