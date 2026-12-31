@@ -14,7 +14,7 @@ export const DEFAULT_WHAT_SANSKRIT_META = Object.freeze({
 
 export const DEFAULT_WHERE_IKS_META = Object.freeze({
   eyebrow: 'Impact',
-  title: 'Where Sanskrit',
+  title: 'Where Sanskrit?',
   body: [
     'O-MANTRI: a curated directory of resources for Indian Knowledge Systems, organised into Universal, Domain Specific, and Auxiliary Tools series.',
   ],

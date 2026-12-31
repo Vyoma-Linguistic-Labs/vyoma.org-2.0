@@ -106,7 +106,7 @@ test('Newsletter (/media/newsletter) is listed under Credibility and removed fro
   assert.equal(media.children.some((c) => c.href === '/media/newsletter' || c.label === 'Newsletter'), false);
 });
 
-test('Impact owns Resources, What Sanskrit?, and Where Sanskrit (renamed from Where IKS), and none remain under Media', () => {
+test('Impact owns Resources, What Sanskrit?, and Where Sanskrit? (renamed from Where IKS), and none remain under Media', () => {
   const impact = NAV.find((item) => item.label === 'Impact');
   const media = NAV.find((item) => item.label === 'Media');
   assert.ok(impact && Array.isArray(impact.children), 'expected Impact to have dropdown children');
@@ -115,7 +115,7 @@ test('Impact owns Resources, What Sanskrit?, and Where Sanskrit (renamed from Wh
     [
       { label: 'Resources', href: '/media/resources' },
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
-      { label: 'Where Sanskrit', href: '/media/where-iks' },
+      { label: 'Where Sanskrit?', href: '/media/where-iks' },
     ]
   );
   for (const movedHref of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {

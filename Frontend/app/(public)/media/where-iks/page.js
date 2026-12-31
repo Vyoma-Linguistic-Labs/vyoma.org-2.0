@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = pageMetadata({
   path: '/media/where-iks',
-  title: 'Where Sanskrit',
+  title: 'Where Sanskrit?',
   description: 'O-MANTRI — a curated directory of Indian Knowledge Systems resources, organised into Universal, Domain Specific, and Auxiliary Tools series.',
 });
 
