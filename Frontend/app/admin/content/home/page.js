@@ -50,6 +50,12 @@ function validateHomeContent(data, baselineData) {
     const err = findLinkError(a.link, `Vyoma's Activities "${a.title || 'Untitled'}"`);
     if (err) return err;
   }
+  for (const s of data?.SPONSORS || []) {
+    const rawSite = typeof s.website === 'string' ? s.website.trim() : '';
+    if (rawSite && !/^https?:\/\//i.test(rawSite)) {
+      return `Co-Sponsor "${s.name || 'Untitled'}": website URL must start with http:// or https://.`;
+    }
+  }
   const testimonialsError = validateHomeTestimonialsContent(data, baselineData);
   if (testimonialsError) return testimonialsError;
   return null;
@@ -66,7 +72,7 @@ const SECTIONS = [
   { key: 'HOME_ACTIVITIES', label: "Vyoma's Activities", Form: ActivitiesForm, description: 'The four-card "What/Why/How/Where SSS" grid.', publicPath: '/' },
   { key: 'HOME_TESTIMONIALS', label: 'Testimonials', Form: TestimonialsForm, description: '"What People Are Saying" section.', publicPath: '/' },
   { key: 'CSR', label: 'CSR', Form: CsrForm, description: 'The CSR partnership banner.', publicPath: '/' },
-  { key: 'SPONSORS', label: 'Co-Sponsors', Form: SponsorsForm, description: 'The sponsor logo strip at the bottom.', publicPath: '/' },
+  { key: 'SPONSORS', label: 'Co-Sponsors', Form: SponsorsForm, description: 'Upload, edit, reorder, stage as Draft, or delete partner logos (auto-sized for the homepage strip).', publicPath: '/' },
   { key: 'SEO', label: 'SEO', Form: SeoForm, description: 'Page title, meta description, canonical URL, and social image.', publicPath: '/' },
 ];
 

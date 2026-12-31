@@ -10,6 +10,7 @@ import { ContactCta } from '@/components/sections/CtaButtons';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
 import { formatStatsUpdatedLabel } from '@/lib/homeStatsUpdated.mjs';
+import { resolveSponsorDisplayFrame } from '@/lib/sponsorLogoSizing.mjs';
 import { ChildConsentNotice } from '@/components/sections/media/ChildConsentNotice';
 
 const active = (items) => toActiveContentArray(items);
@@ -432,13 +433,14 @@ export default async function HomePage() {
 }
 
 function SponsorLogo({ s, tabbable = true }) {
+  const frame = resolveSponsorDisplayFrame(s);
   const inner = (
     <div
-      className="flex h-full w-full items-center justify-center rounded-lg px-3 py-1.5"
-      style={{ maxWidth: s.width, maxHeight: s.height, background: s.bg }}
+      className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg px-2.5 py-1.5"
+      style={{ maxWidth: frame.maxWidth, maxHeight: frame.maxHeight, background: frame.bg }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={s.logo?.url} alt={s.logo?.alt || s.name} className="max-h-full max-w-full object-contain" />
+      <img src={s.logo?.url} alt={s.logo?.alt || s.name} className="h-auto max-h-full w-auto max-w-full object-contain" />
     </div>
   );
 
