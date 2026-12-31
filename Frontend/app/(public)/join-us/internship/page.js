@@ -59,11 +59,39 @@ export default async function InternshipPage() {
               {INTERNSHIP_OPENINGS.map((o, i) => (
                 <div
                   key={i}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-[var(--border-subtle)] bg-white px-6 py-5"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-vyoma-blue/15 bg-white px-6 py-5 shadow-card"
                 >
-                  <div>
-                    <div className="font-sans text-[17px] font-bold text-vyoma-blue">{o.role}</div>
+                  <div className="max-w-[78ch]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {o.code && (
+                        <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-teal">
+                          {o.code}
+                        </span>
+                      )}
+                      {o.department && (
+                        <span className="rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep">
+                          {o.department}
+                        </span>
+                      )}
+                      {o.mode && (
+                        <span className="rounded-full bg-amber-gold/20 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-charcoal">
+                          {o.mode}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2 font-sans text-[17px] font-bold text-vyoma-blue">{o.role}</div>
                     <div className="mt-[3px] font-sans text-sm text-charcoal">Skill required: {o.skill}</div>
+                    {o.description && (
+                      <p className="mt-1.5 font-sans text-sm leading-relaxed text-charcoal/80">{o.description}</p>
+                    )}
+                    {(o.duration || o.stipend || o.startDate || o.education) && (
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs text-charcoal/70">
+                        {o.startDate && <span>Start: {o.startDate}</span>}
+                        {o.duration && <span>Duration: {o.duration}</span>}
+                        {o.stipend && <span>Stipend: {o.stipend}</span>}
+                        {o.education && <span>Eligibility: {o.education}</span>}
+                      </div>
+                    )}
                   </div>
                   <InternshipApplyButton role={o.role} />
                 </div>

@@ -148,7 +148,12 @@ export const CMS_CORE_ONLY_SECTIONS = deepFreeze({
   'pages/our-work': { SEO: 'seo' },
   'pages/impact': { SEO: 'seo', IMPACT: 'proposed-inactive', INPUT: 'core-decision', OUTPUT: 'core-decision', IMPACT_OVERVIEW: 'core-decision' },
   'pages/credibility': { SEO: 'seo', CREDIBILITY_SECTIONS: 'structural', SOCIAL_IMPACT_ITEMS: 'proposed-inactive' },
-  'pages/join-us': { SEO: 'seo', CSR_PROJECTS: 'csr-pending' },
+  'pages/join-us': {
+    SEO: 'seo',
+    CSR_PROJECTS: 'csr-pending',
+    VOLUNTEER_STORIES: 'proposed-inactive',
+    VOLUNTEER_DIRECTORY: 'proposed-inactive',
+  },
   'pages/donate': {
     SEO: 'seo',
     HERO: 'proposed-inactive',

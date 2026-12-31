@@ -27,8 +27,373 @@ export const VOLUNTEER_CATEGORIES = [
 // Backend/scripts/wordpress/import/volunteer-images-migration.mjs for the
 // full provenance note.
 export const VOLUNTEER_FEATURED = [
-  { name: 'Smt. Radha Raju', note: 'A long-standing volunteer whose work has shaped Vyoma’s teaching material and community over the years.', image: { url: 'https://vyoma.org/wp-content/uploads/2026/01/Radha-Raju.jpg' }, active: true },
-  { name: 'Smt. Bhuvaneshwari Subramanian', note: 'A dedicated contributor supporting Vyoma’s content and outreach efforts.', image: { url: 'https://vyoma.org/wp-content/uploads/2026/01/Bhuvaneshwari.jpg' }, active: true },
+  {
+    "name": "Smt. Radha Raju",
+    "role": "Featured Volunteer",
+    "note": "A long-standing volunteer whose work has shaped Vyoma’s teaching material and community over the years.",
+    "image": {
+      "url": "https://vyoma.org/wp-content/uploads/2026/01/Radha-Raju.jpg"
+    },
+    "active": true
+  },
+  {
+    "name": "Smt. Bhuvaneshwari Subramanian",
+    "role": "Featured Volunteer",
+    "note": "A dedicated contributor supporting Vyoma’s content and outreach efforts.",
+    "image": {
+      "url": "https://vyoma.org/wp-content/uploads/2026/01/Bhuvaneshwari.jpg"
+    },
+    "active": true
+  },
+  {
+    "name": "Smt. Mangala Nagarajan",
+    "role": "Home Maker, Chennai, Tamil Nadu",
+    "note": "A dedicated learner and volunteer at Vyoma, enriched her Sanskrit journey through courses in Vyākaraṇa, Sāhitya, Chanting, and the Pāṭhamālā series, and contributed extensively to testing our Sandhi product and Language Lab packages while teaching Bhagavad-Gītā and Samskrita Bharati classes.",
+    "image": {
+      "url": "https://vyoma.org/wp-content/uploads/2026/09/Smt-Mangala.png"
+    },
+    "active": true
+  },
+  {
+    "name": "Smt. Mahalakshmi Balaji",
+    "role": "Home Maker, Chennai, Tamil Nadu",
+    "note": "A dedicated learner and volunteer at Vyoma for over a decade across Śikṣā, Kovida, Bhagavad-Gītā, and Subhāṣita, who has invested immense care in reviewing our Grammar Book Series Publication and Rāmāyaṇa Uttarakāṇḍa śloka-s.",
+    "image": {
+      "url": "https://vyoma.org/wp-content/uploads/2026/09/Smt-Mahalakshami.png"
+    },
+    "active": true
+  }
+];
+
+export const VOLUNTEER_STORIES = [
+  {
+    "title": "Volunteer Transformation Story 1",
+    "image": {
+      "url": "https://vyoma.org/wp-content/uploads/2026/09/mangala_vol.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 2",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2026/02/Volunteer-info-for-Vyoma.org_.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 3",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2026/02/Volunteer-info-for-Vyoma.org-1.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 4",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2026/02/Volunteer-info-for-Vyoma.org-5.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 5",
+    "image": {
+      "url": "https://vyoma.org/wp-content/uploads/2026/09/mahalakshmi_vol.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 6",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2022/07/Volunteer-Testimonial-1.jpg"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 7",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2026/02/Volunteer-info-for-Vyoma.org-3.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 8",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2022/07/Volunteer-Testimonial-2.jpg"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 9",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2026/02/Volunteer-info-for-Vyoma.org-2.png"
+    },
+    "active": true
+  },
+  {
+    "title": "Volunteer Transformation Story 10",
+    "image": {
+      "url": "https://www.vyoma.org/wp-content/uploads/2026/02/Volunteer-info-for-Vyoma.org-4.png"
+    },
+    "active": true
+  }
+];
+
+export const VOLUNTEER_DIRECTORY = [
+  {
+    "title": "Our Linguist Volunteers",
+    "members": [
+      {
+        "name": "Sudha Srikant",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sudha-Srikant.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Sripriya Krishnamoorthy",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sripriya-Krishnamoorthy.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Smt. Janaki R",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Smt.-Janaki-R.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Sindhoora Chandramouli",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sindhoora-Chandramouli.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Sahana_L",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sahana_L.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Raghunanndana Ravindra",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Raghunanndana-Ravindra.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Nandini.-A.-P",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Nandini.-A.-P.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Nagendra Pavan",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Nagendra-Pavan.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Megha L",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Megha-L.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Malini Senthilnathan",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Malini-Senthilnathan.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Ashwini Somasundaram",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Ashwini-Somasundaram.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Ambilee Ramachandran",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Ambilee-Ramachandran.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Abhinandan Kashyap",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Abhinandan-Kashyap.png"
+        },
+        "active": true
+      }
+    ],
+    "active": true
+  },
+  {
+    "title": "Our Technology Volunteers",
+    "members": [
+      {
+        "name": "Divyashree",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2023/03/Divyashree.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Krithiga",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Krithiga.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Manoj",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Manoj.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Sriram",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sriram.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Aditya Raman",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Aditya-Raman.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Malathi Latha",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Malathi-Latha.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Narasimha Prasad",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Narasimha-Prasad.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Neelesh Bodas",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Neelesh-Bodas.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Shiva",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Shiva.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Sumanth",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sumanth.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Vidya Ramanathan",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Vidya-Ramanathan.jpg"
+        },
+        "active": true
+      }
+    ],
+    "active": true
+  },
+  {
+    "title": "Our E-Learning Administrative Volunteers",
+    "members": [
+      {
+        "name": "Kumar Sankar",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2023/04/Kumar-Sankar.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Radhalakshmi S",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2023/04/Radhalakshmi-S.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Sheila Shah",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sheila-Shah.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Sripriya Krishnamoorthy",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sripriya-Krishnamoorthy.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Sharmila C K",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Sharmila-C-K.png"
+        },
+        "active": true
+      },
+      {
+        "name": "Kamakshi Ramanarayanan",
+        "image": {
+          "url": "https://vyoma.org/wp-content/uploads/2022/09/Kamakshi-Ramanarayanan.jpg"
+        },
+        "active": true
+      }
+    ],
+    "active": true
+  },
+  {
+    "title": "Our Promotion Volunteers",
+    "members": [
+      {
+        "name": "Aditya Raman",
+        "image": {
+          "url": "https://www.vyoma.org/wp-content/uploads/2022/09/Aditya-Raman-1.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Harish Nagesh",
+        "image": {
+          "url": "https://www.vyoma.org/wp-content/uploads/2022/09/Harish-Nagesh.jpg"
+        },
+        "active": true
+      },
+      {
+        "name": "Harmander Singh",
+        "image": {
+          "url": "https://www.vyoma.org/wp-content/uploads/2022/09/Harmander-Singh.jpg"
+        },
+        "active": true
+      }
+    ],
+    "active": true
+  }
 ];
 
 export const INTERNSHIP_REASONS = [
@@ -42,7 +407,34 @@ export const INTERNSHIP_REASONS = [
 
 // Genuinely new — see file header. Empty by default, matching the current
 // public page's actual state (it has always shown "no current openings").
-export const INTERNSHIP_OPENINGS = [];
+export const INTERNSHIP_OPENINGS = [
+  {
+    "code": "IR2026-05-001",
+    "role": "Power BI Dashboard Creator",
+    "department": "Systems & Processes",
+    "mode": "Hybrid",
+    "startDate": "May 1, 2026",
+    "duration": "Minimum 2 months",
+    "stipend": "Unpaid",
+    "skill": "Power BI, Mquery, ETL · Accountability, Eagerness to Learn",
+    "description": "Understand the requirements of visuals and create suitable MIS dashboards.",
+    "education": "Any academic stream",
+    "active": true
+  },
+  {
+    "code": "IR2026-05-002",
+    "role": "Website Development",
+    "department": "Systems & Processes",
+    "mode": "At Office",
+    "startDate": "May 1, 2026",
+    "duration": "Minimum 2 months",
+    "stipend": "Unpaid",
+    "skill": "React, UI Design, etc. · Accountability, Eagerness to Learn",
+    "description": "Understand the requirements and create elegant and UX webpages.",
+    "education": "Any academic stream",
+    "active": true
+  }
+];
 
 export const CSR_PROJECTS = [
   { name: 'Digital IKS Language Lab (RTG Schools)', category: 'Education', cost: '₹6L/school/yr; ₹18L for 3-yr curriculum', body: 'Sets up a fully digital Indian Knowledge Systems language lab inside RTG schools, giving students structured, tech-enabled Sanskrit learning.', active: true },
