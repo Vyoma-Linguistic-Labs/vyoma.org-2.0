@@ -20,6 +20,7 @@ export function LegalPageLayout({ title, effectiveDate, body }) {
 
       <section className="bg-white px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[900px]">
+          <h2 className="mb-3 font-display text-2xl font-semibold text-vyoma-blue-deep sm:text-3xl">{title}</h2>
           {effectiveDate && (
             <p className="mb-8 font-sans text-sm text-charcoal/60">Effective date: {effectiveDate}</p>
           )}

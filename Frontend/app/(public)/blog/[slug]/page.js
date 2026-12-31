@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBlogPosts, getBlogPost } from '@/services/blogService';
-import { PageHero } from '@/components/sections/PageHero';
 import { SmartImage } from '@/components/common/SmartImage';
 import { ZoomableImageTrigger } from '@/components/common/ZoomableImageTrigger';
 import { BlogCard, selectInlineImage } from '@/components/sections/media/BlogCard';
@@ -112,13 +111,6 @@ export default async function BlogPostPage({ params }) {
       <ReadingProgressBar targetId="blog-article-container" />
       <script type="application/ld+json" {...jsonLdScriptProps(article)} />
       <script type="application/ld+json" {...jsonLdScriptProps(breadcrumb)} />
-      <PageHero
-        eyebrow={post.categories?.[0] || 'Media'}
-        eyebrowSize="text-[16px]"
-        title={post.title}
-        body={post.excerpt}
-        maxWidth="max-w-[1100px]"
-      />
 
       <section className="bg-sky-tint px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <article
@@ -159,6 +151,16 @@ export default async function BlogPostPage({ params }) {
               </div>
             )}
           </div>
+          <header className="mx-auto mb-6 max-w-[820px] text-center">
+            <h1 className="font-display text-2xl font-semibold leading-tight tracking-tight text-vyoma-blue-deep sm:text-3xl lg:text-[36px]">
+              {post.title}
+            </h1>
+            {post.excerpt && (
+              <p className="mt-2.5 font-sans text-base leading-relaxed text-charcoal/80">
+                {post.excerpt}
+              </p>
+            )}
+          </header>
           {post.featuredImage?.url ? (
             <ZoomableImageTrigger
               src={post.featuredImage.url}
