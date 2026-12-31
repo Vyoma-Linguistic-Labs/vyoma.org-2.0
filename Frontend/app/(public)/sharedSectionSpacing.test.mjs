@@ -54,9 +54,10 @@ test('other public pages/components avoid oversized py-14/py-16/pb-14/pb-16 (exc
   assert.deepEqual(offenders, []);
 });
 
-test('the shared PageHero band uses clean responsive py-12 sm:py-14 spacing', () => {
+test('the shared PageHero shell keeps compact child strip spacing with the top banner removed', () => {
   const source = fs.readFileSync(path.join(frontendRoot, 'components', 'sections', 'PageHero.jsx'), 'utf8');
-  assert.match(source, /px-6 py-12 text-center sm:px-8 sm:py-14/);
+  assert.match(source, /px-4 py-3 text-center sm:px-6/);
+  assert.doesNotMatch(source, /py-12|py-14/);
 });
 
 test('this spacing scan is actually scoped to the public site -- app/admin is a disjoint directory and was never a candidate file for it', () => {

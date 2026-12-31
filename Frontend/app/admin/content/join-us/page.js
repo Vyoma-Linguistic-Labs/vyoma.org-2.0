@@ -55,12 +55,60 @@ function VolunteerFeaturedForm({ value, onChange }) {
       value={value}
       onChange={onChange}
       labelKey="name"
-      newItemTemplate={{ name: '', note: '', image: null, active: true }}
+      newItemTemplate={{ name: '', role: 'Featured Volunteer', note: '', image: null, active: true }}
       fields={[
         { key: 'name', type: 'text', label: 'Name' },
+        { key: 'role', type: 'text', label: 'Role / Location (optional)' },
         { key: 'note', type: 'textarea', label: 'Note' },
         { key: 'image', type: 'image', label: 'Photo' },
       ]}
+    />
+  );
+}
+
+function VolunteerStoriesForm({ value, onChange }) {
+  return (
+    <SimpleRepeatableForm
+      value={value}
+      onChange={onChange}
+      labelKey="title"
+      newItemTemplate={{ title: '', image: null, active: true }}
+      fields={[
+        { key: 'title', type: 'text', label: 'Story title' },
+        { key: 'image', type: 'image', label: 'Story image' },
+      ]}
+    />
+  );
+}
+
+function VolunteerDirectoryForm({ value, onChange }) {
+  return (
+    <RepeatableList
+      items={value}
+      onChange={onChange}
+      newItemTemplate={{ title: 'New volunteer group', members: [], active: true }}
+      itemLabel={(item) => item.title || 'New volunteer group'}
+      renderItem={(group, onGroupChange) => (
+        <div className="space-y-3">
+          <input
+            type="text"
+            value={group.title || ''}
+            onChange={(e) => onGroupChange({ ...group, title: e.target.value })}
+            placeholder="Group title (e.g. Our Linguist Volunteers)"
+            className={inputClass}
+          />
+          <SimpleRepeatableForm
+            value={group.members}
+            onChange={(members) => onGroupChange({ ...group, members })}
+            labelKey="name"
+            newItemTemplate={{ name: '', image: null, active: true }}
+            fields={[
+              { key: 'name', type: 'text', label: 'Volunteer name' },
+              { key: 'image', type: 'image', label: 'Photo' },
+            ]}
+          />
+        </div>
+      )}
     />
   );
 }
@@ -86,6 +134,13 @@ function InternshipOpeningsForm({ value, onChange }) {
       fields={[
         { key: 'role', type: 'text', label: 'Role', placeholder: 'Role (required)' },
         { key: 'skill', type: 'text', label: 'Skill required', placeholder: 'Skill (required)' },
+        { key: 'department', type: 'text', label: 'Department (optional)' },
+        { key: 'mode', type: 'text', label: 'Mode (e.g. Hybrid / At Office)' },
+        { key: 'startDate', type: 'text', label: 'Start date (optional)' },
+        { key: 'duration', type: 'text', label: 'Duration (optional)' },
+        { key: 'stipend', type: 'text', label: 'Stipend (optional)' },
+        { key: 'education', type: 'text', label: 'Eligibility (optional)' },
+        { key: 'description', type: 'textarea', label: 'Description (optional)' },
       ]}
     />
   );
@@ -232,6 +287,8 @@ const SECTIONS = [
   { key: 'TRACKS', label: 'Tracks', description: 'The 5 cards on the Join Us landing page.', publicPath: '/join-us', Form: TracksForm },
   { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"Where you can help" categories.', publicPath: '/join-us/volunteer', Form: VolunteerCategoriesForm },
   { key: 'VOLUNTEER_FEATURED', label: 'Volunteer: Featured', description: 'Featured volunteer profiles.', publicPath: '/join-us/volunteer', Form: VolunteerFeaturedForm },
+  { key: 'VOLUNTEER_STORIES', label: 'Volunteer: Stories', description: 'Transformation stories gallery on /join-us/volunteer.', publicPath: '/join-us/volunteer', Form: VolunteerStoriesForm },
+  { key: 'VOLUNTEER_DIRECTORY', label: 'Volunteer: Directory', description: 'Volunteer photo groups (Linguist, Technology, Admin, Promotion).', publicPath: '/join-us/volunteer', Form: VolunteerDirectoryForm },
   { key: 'VOLUNTEER_APPLY_URL', label: 'Volunteer: Apply URL', description: 'External application form link for the "Become a Volunteer" button. Leave blank to use the contact form fallback.', publicPath: '/join-us/volunteer', Form: VolunteerApplyUrlForm },
   { key: 'INTERNSHIP_REASONS', label: 'Internship: Reasons', description: '"Why intern at Vyoma?" list.', publicPath: '/join-us/internship', Form: InternshipReasonsForm },
   { key: 'INTERNSHIP_OPENINGS', label: 'Internship: Openings', description: 'Current internship openings (empty by default).', publicPath: '/join-us/internship', Form: InternshipOpeningsForm },

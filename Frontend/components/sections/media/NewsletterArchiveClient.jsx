@@ -7,12 +7,13 @@ import { IssueRow } from './IssueRow';
 // When "All" is active, a "Special Issues" group is also shown below the
 // year groups.
 export function NewsletterArchiveClient({ archive = [], special = [] }) {
-  const years = ['All', ...archive.map((g) => g.year)];
+  const years = ['All', ...(special.length ? ['Special'] : []), ...archive.map((g) => g.year)];
   const [active, setActive] = useState('All');
-  const groups = active === 'All' ? archive : archive.filter((g) => g.year === active);
+  const groups = active === 'All' ? archive : active === 'Special' ? [] : archive.filter((g) => g.year === active);
   const regularTotal = archive.reduce((sum, g) => sum + (g.issues?.length || 0), 0);
+  const showSpecial = (active === 'All' || active === 'Special') && special.length > 0;
   const visibleCount =
-    groups.reduce((sum, g) => sum + (g.issues?.length || 0), 0) + (active === 'All' ? special.length : 0);
+    groups.reduce((sum, g) => sum + (g.issues?.length || 0), 0) + (showSpecial ? special.length : 0);
 
   return (
     <div>
@@ -41,13 +42,33 @@ export function NewsletterArchiveClient({ archive = [], special = [] }) {
                   : 'border border-vyoma-blue/15 bg-sky-tint/70 text-vyoma-blue-deep hover:border-vyoma-blue/40 hover:bg-sky-mist'
               }`}
             >
-              {y === 'All' ? 'All Years' : y}
+              {y === 'All' ? 'All Years' : y === 'Special' ? 'Special Issues' : y}
             </button>
           ))}
         </div>
       </div>
 
       <div className="flex flex-col gap-9">
+        {showSpecial && (
+          <div>
+            <div className="mb-4 flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-pill bg-amber-gold px-3.5 py-1 font-display text-sm font-semibold text-donation-ink shadow-sm">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-vyoma-blue-deep" />
+                <span>Special Issues</span>
+              </span>
+              <div aria-hidden="true" className="h-px flex-1 bg-amber-gold/40" />
+              <span className="font-sans text-xs font-semibold text-charcoal/65">
+                {special.length} {special.length === 1 ? 'edition' : 'editions'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {special.map((issue) => (
+                <IssueRow key={issue.title || issue.label} label={issue.label} title={issue.title} url={issue.url} pdfUrl={issue.pdfUrl} special />
+              ))}
+            </div>
+          </div>
+        )}
+
         {groups.map((g) => (
           <div key={g.year}>
             <div className="mb-4 flex items-center gap-3">
@@ -66,26 +87,6 @@ export function NewsletterArchiveClient({ archive = [], special = [] }) {
             </div>
           </div>
         ))}
-
-        {active === 'All' && special.length > 0 && (
-          <div>
-            <div className="mb-4 flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-pill bg-amber-gold px-3.5 py-1 font-display text-sm font-semibold text-donation-ink shadow-sm">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-vyoma-blue-deep" />
-                <span>Special Issues</span>
-              </span>
-              <div aria-hidden="true" className="h-px flex-1 bg-amber-gold/40" />
-              <span className="font-sans text-xs font-semibold text-charcoal/65">
-                {special.length} {special.length === 1 ? 'edition' : 'editions'}
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {special.map((issue) => (
-                <IssueRow key={issue.label} label={issue.label} title={issue.title} url={issue.url} pdfUrl={issue.pdfUrl} special />
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

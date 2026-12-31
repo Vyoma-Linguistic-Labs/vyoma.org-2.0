@@ -17,7 +17,12 @@ const valid = (y, m, d) => m != null && d >= 1 && d <= lastDayOfMonth(y, m);
 
 // One date expression -> { start, end } in day numbers, or null.
 function parseSingle(text) {
-  const t = text.trim().replace(/,/g, ' ').replace(/\s+/g, ' ');
+  const t = text
+    .trim()
+    .replace(/(\d{1,2})(?:st|nd|rd|th)?-([a-z])/gi, '$1 $2')
+    .replace(/([a-z])\.?-(\d{4})/gi, '$1 $2')
+    .replace(/,/g, ' ')
+    .replace(/\s+/g, ' ');
   let m;
   // 16 Jul 2026
   if ((m = t.match(new RegExp(`^(\\d{1,2})(?:st|nd|rd|th)? ${MONTH_RE} (\\d{4})$`, 'i')))) {

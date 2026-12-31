@@ -9,6 +9,8 @@ import { HeroCarousel } from '@/components/sections/home/HeroCarousel';
 import { ContactCta } from '@/components/sections/CtaButtons';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
+import { formatStatsUpdatedLabel } from '@/lib/homeStatsUpdated.mjs';
+import { resolveSponsorDisplayFrame } from '@/lib/sponsorLogoSizing.mjs';
 import { ChildConsentNotice } from '@/components/sections/media/ChildConsentNotice';
 
 const active = (items) => toActiveContentArray(items);
@@ -144,10 +146,11 @@ const ACTIVITY_META = {
 };
 
 export default async function HomePage() {
-  const { HERO_SLIDES, STATS, TOPICS, COMPLIANCE_STRIP, HOME_ACTIVITIES, HOME_TESTIMONIALS, CSR, SPONSORS } =
+  const { HERO_SLIDES, STATS, STATS_UPDATED_ON, TOPICS, COMPLIANCE_STRIP, HOME_ACTIVITIES, HOME_TESTIMONIALS, CSR, SPONSORS } =
     await getHomeContent();
 
   const stats = active(STATS);
+  const statsUpdatedLabel = formatStatsUpdatedLabel(STATS_UPDATED_ON);
   const topics = active(TOPICS);
   const activities = active(HOME_ACTIVITIES);
   const testimonials = active(HOME_TESTIMONIALS);
@@ -173,14 +176,21 @@ export default async function HomePage() {
                 Transforming Sanskrit access at scale
               </h2>
             </div>
-            <Link
-              href="/impact"
-              prefetch={false}
-              className="link-underline inline-flex items-center gap-1.5 pb-0.5 font-sans text-sm font-semibold text-vyoma-blue"
-            >
-              <span>Read full impact report</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              {statsUpdatedLabel && (
+                <span className="font-sans text-xs font-medium text-charcoal/65">
+                  {statsUpdatedLabel}
+                </span>
+              )}
+              <Link
+                href="/impact"
+                prefetch={false}
+                className="link-underline inline-flex items-center gap-1.5 pb-0.5 font-sans text-sm font-semibold text-vyoma-blue"
+              >
+                <span>Read full impact report</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             {stats.map((s, idx) => (
@@ -423,13 +433,14 @@ export default async function HomePage() {
 }
 
 function SponsorLogo({ s, tabbable = true }) {
+  const frame = resolveSponsorDisplayFrame(s);
   const inner = (
     <div
-      className="flex h-full w-full items-center justify-center rounded-lg px-3 py-1.5"
-      style={{ maxWidth: s.width, maxHeight: s.height, background: s.bg }}
+      className="flex h-full w-full items-center justify-center overflow-hidden rounded-lg px-2.5 py-1.5"
+      style={{ maxWidth: frame.maxWidth, maxHeight: frame.maxHeight, background: frame.bg }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={s.logo?.url} alt={s.logo?.alt || s.name} className="max-h-full max-w-full object-contain" />
+      <img src={s.logo?.url} alt={s.logo?.alt || s.name} className="h-auto max-h-full w-auto max-w-full object-contain" />
     </div>
   );
 

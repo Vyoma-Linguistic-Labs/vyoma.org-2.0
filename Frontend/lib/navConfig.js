@@ -37,7 +37,7 @@ export const NAV = [
     children: [
       { label: 'Resources', href: '/media/resources' },
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
-      { label: 'Where Sanskrit', href: '/media/where-iks' },
+      { label: 'Where Sanskrit?', href: '/media/where-iks' },
     ],
   },
   {

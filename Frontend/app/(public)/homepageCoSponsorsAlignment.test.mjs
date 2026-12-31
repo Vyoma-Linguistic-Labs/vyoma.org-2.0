@@ -39,9 +39,9 @@ test('sponsor count is never hardcoded -- rendering is a plain .map() over the C
 
 test('SponsorLogo uses uniform equal-height outer showcase cards preserving logo ratios and brand backgrounds cleanly', () => {
   assert.match(source, /h-\[104px\] w-\[232px\]/);
-  assert.match(source, /style=\{\{ maxWidth: s\.width, maxHeight: s\.height, background: s\.bg \}\}/);
+  assert.match(source, /style=\{\{ maxWidth: frame\.maxWidth, maxHeight: frame\.maxHeight, background: frame\.bg \}\}/);
   assert.match(source, /src=\{s\.logo\?\.url\}/);
-  assert.match(source, /className="max-h-full max-w-full object-contain"/);
+  assert.match(source, /className="h-auto max-h-full w-auto max-w-full object-contain"/);
   assert.match(source, /href=\{s\.website\}/);
 });
 

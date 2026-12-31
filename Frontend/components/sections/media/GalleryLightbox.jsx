@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { SmartImage } from '@/components/common/SmartImage';
+import { ZoomableImageModal } from '@/components/common/ZoomableImageModal';
 import { extractYouTubeId } from '@/lib/youtube';
 import { trackGalleryView } from '@/components/analytics/contentTracking.mjs';
 
@@ -63,6 +64,7 @@ const FILTER_TABS = [
 
 export function GalleryLightbox({ albums = [], videos = [] }) {
   const [openAlbum, setOpenAlbum] = useState(null);
+  const [zoomIndex, setZoomIndex] = useState(null);
   const [activeFilter, setActiveFilter] = useState('all');
 
   // Accessibility fix (Task 7D.11, confirmed via real browser testing):
@@ -72,11 +74,12 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
   useEffect(() => {
     if (!openAlbum) return undefined;
     const onKeyDown = (e) => {
+      if (zoomIndex !== null) return;
       if (e.key === 'Escape') setOpenAlbum(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [openAlbum]);
+  }, [openAlbum, zoomIndex]);
 
   const filteredAlbums =
     activeFilter === 'all'
@@ -304,7 +307,10 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
             </div>
             <button
               type="button"
-              onClick={() => setOpenAlbum(null)}
+              onClick={() => {
+                setZoomIndex(null);
+                setOpenAlbum(null);
+              }}
               aria-label="Close"
               className="flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-inverse-strong)] text-2xl text-white transition-colors hover:bg-white/15"
             >
@@ -315,8 +321,14 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
           <div className="mx-auto mt-6 grid w-full max-w-[1160px] grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {Array.isArray(openAlbum.images) ? (
               openAlbum.images.map((img, i) => (
-                <div key={img.attachmentId ?? i} className="rounded-xl border border-white/10 bg-white/5 p-2">
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg">
+                <button
+                  key={img.attachmentId ?? i}
+                  type="button"
+                  onClick={() => setZoomIndex(i)}
+                  aria-label={`Open zoomable photo ${i + 1}: ${img.alt || openAlbum.title}`}
+                  className="group/photo cursor-zoom-in rounded-xl border border-white/10 bg-white/5 p-2 text-left transition-colors hover:border-amber-gold/60"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
                     {/* GAL-02: same fit="flat" fix as the album cover above,
                         matching THIS modal's own real background colour
                         (#0b1420, the same value the modal's own
@@ -324,11 +336,14 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
                         white card backdrop, which would be a jarring
                         mismatch against this dark lightbox. */}
                     <SmartImage src={img.url} alt={img.alt || openAlbum.title} fit="flat" backdropColor="#0b1420" />
+                    <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-0.5 font-sans text-[10px] font-semibold text-white opacity-85 transition-opacity group-hover/photo:opacity-100">
+                      + Zoom
+                    </span>
                   </div>
                   {img.caption && (
                     <div className="mt-2 px-1 font-sans text-xs text-[var(--text-inverse-muted)]">{img.caption}</div>
                   )}
-                </div>
+                </button>
               ))
             ) : (
               Array.from({ length: openAlbum.count || 6 }).map((_, i) => (
@@ -342,6 +357,27 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
             )}
           </div>
         </div>
+      )}
+
+      {openAlbum && Array.isArray(openAlbum.images) && zoomIndex !== null && openAlbum.images[zoomIndex]?.url && (
+        <ZoomableImageModal
+          open
+          src={openAlbum.images[zoomIndex].url}
+          alt={openAlbum.images[zoomIndex].alt || openAlbum.title}
+          caption={openAlbum.images[zoomIndex].caption || openAlbum.title}
+          counterLabel={`${zoomIndex + 1} / ${openAlbum.images.length}`}
+          onPrev={
+            openAlbum.images.length > 1
+              ? () => setZoomIndex((idx) => (idx - 1 + openAlbum.images.length) % openAlbum.images.length)
+              : null
+          }
+          onNext={
+            openAlbum.images.length > 1
+              ? () => setZoomIndex((idx) => (idx + 1) % openAlbum.images.length)
+              : null
+          }
+          onClose={() => setZoomIndex(null)}
+        />
       )}
     </>
   );

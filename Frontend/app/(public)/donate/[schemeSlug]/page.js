@@ -96,6 +96,10 @@ export default async function DonationSchemePage({ params, searchParams }) {
 
       <section className="bg-white px-8 py-12">
         <div className="mx-auto max-w-[900px]">
+          <h2 className="mb-2 font-display text-2xl font-semibold text-vyoma-blue-deep sm:text-3xl">{publicScheme.name}</h2>
+          {publicScheme.body && (
+            <p className="mb-6 font-sans text-base leading-relaxed text-charcoal/80">{publicScheme.body}</p>
+          )}
           <div className="aspect-[2/1] w-full">
             {publicScheme.image?.url ? (
               // eslint-disable-next-line @next/next/no-img-element

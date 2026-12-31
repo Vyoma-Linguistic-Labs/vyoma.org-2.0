@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { parseVideoEmbedUrl } from '@/lib/iksPageBlocks.mjs';
+import { ZoomableImageModal } from '@/components/common/ZoomableImageModal';
 
 const TONE_BOX = {
   white: 'bg-white border-[var(--border-subtle)]',
@@ -89,7 +90,7 @@ function AccordionItems({ items }) {
   );
 }
 
-function SingleIksBlock({ block }) {
+function SingleIksBlock({ block, onOpenImage }) {
   const boxClass = `rounded-xl border p-5 shadow-card sm:p-6 ${TONE_BOX[block.tone] || TONE_BOX.white}`;
 
   if (block.type === 'rich_text') {
@@ -109,11 +110,24 @@ function SingleIksBlock({ block }) {
           <div className={`md:col-span-5 ${imgRight ? 'md:order-2' : ''}`}>
             {block.image?.url ? (
               <figure className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-sky-tint/40">
-                <img
-                  src={block.image.url}
-                  alt={block.image.alt || block.heading || 'IKS illustration'}
-                  className="h-auto max-h-[340px] w-full object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenImage?.({
+                      src: block.image.url,
+                      alt: block.image.alt || block.heading || 'IKS illustration',
+                      caption: block.image.caption || '',
+                    })
+                  }
+                  className="block w-full cursor-zoom-in"
+                  aria-label={`Zoom image: ${block.image.alt || block.heading || 'IKS illustration'}`}
+                >
+                  <img
+                    src={block.image.url}
+                    alt={block.image.alt || block.heading || 'IKS illustration'}
+                    className="h-auto max-h-[340px] w-full object-cover"
+                  />
+                </button>
                 {block.image.caption && (
                   <figcaption className="border-t border-[var(--border-subtle)] bg-white px-3 py-1.5 font-sans text-xs text-charcoal/70">
                     {block.image.caption}
@@ -146,11 +160,24 @@ function SingleIksBlock({ block }) {
         <BlockHeader block={block} />
         {block.image?.url && (
           <figure className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white">
-            <img
-              src={block.image.url}
-              alt={block.image.alt || block.heading || 'IKS visual banner'}
-              className={block.aspect === 'wide' ? 'max-h-[460px] w-full object-cover' : 'mx-auto max-h-[560px] w-auto max-w-full object-contain'}
-            />
+            <button
+              type="button"
+              onClick={() =>
+                onOpenImage?.({
+                  src: block.image.url,
+                  alt: block.image.alt || block.heading || 'IKS visual banner',
+                  caption: block.caption || block.image.caption || '',
+                })
+              }
+              className="block w-full cursor-zoom-in"
+              aria-label={`Zoom banner image: ${block.image.alt || block.heading || 'IKS visual banner'}`}
+            >
+              <img
+                src={block.image.url}
+                alt={block.image.alt || block.heading || 'IKS visual banner'}
+                className={block.aspect === 'wide' ? 'max-h-[460px] w-full object-cover' : 'mx-auto max-h-[560px] w-auto max-w-full object-contain'}
+              />
+            </button>
             {(block.caption || block.image.caption) && (
               <figcaption className="border-t border-[var(--border-subtle)] bg-sky-tint/30 px-4 py-2 text-center font-sans text-xs text-charcoal/75">
                 {block.caption || block.image.caption}
@@ -207,11 +234,24 @@ function SingleIksBlock({ block }) {
           {(block.items || []).map((item) => (
             <figure key={item.id} className="overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white">
               {item.image?.url ? (
-                <img
-                  src={item.image.url}
-                  alt={item.image.alt || item.caption || 'Gallery item'}
-                  className="h-52 w-full object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenImage?.({
+                      src: item.image.url,
+                      alt: item.image.alt || item.caption || 'Gallery item',
+                      caption: item.caption || '',
+                    })
+                  }
+                  className="block w-full cursor-zoom-in"
+                  aria-label={`Zoom gallery photo: ${item.image.alt || item.caption || 'Gallery item'}`}
+                >
+                  <img
+                    src={item.image.url}
+                    alt={item.image.alt || item.caption || 'Gallery item'}
+                    className="h-52 w-full object-cover"
+                  />
+                </button>
               ) : (
                 <div className="flex h-40 items-center justify-center bg-sky-tint/40 font-sans text-xs text-charcoal/50">Empty image slot</div>
               )}
@@ -287,13 +327,23 @@ function SingleIksBlock({ block }) {
 }
 
 export function IksPageBlocks({ blocks, renderBlockWrapper }) {
+  const [lightbox, setLightbox] = useState(null);
   if (!Array.isArray(blocks) || blocks.length === 0) return null;
   return (
-    <div className="flex flex-col gap-6">
-      {blocks.map((block, index) => {
-        const rendered = <SingleIksBlock key={block.id} block={block} />;
-        return renderBlockWrapper ? renderBlockWrapper(block, rendered, index) : rendered;
-      })}
-    </div>
+    <>
+      <div className="flex flex-col gap-6">
+        {blocks.map((block, index) => {
+          const rendered = <SingleIksBlock key={block.id} block={block} onOpenImage={setLightbox} />;
+          return renderBlockWrapper ? renderBlockWrapper(block, rendered, index) : rendered;
+        })}
+      </div>
+      <ZoomableImageModal
+        open={Boolean(lightbox)}
+        src={lightbox?.src}
+        alt={lightbox?.alt}
+        caption={lightbox?.caption}
+        onClose={() => setLightbox(null)}
+      />
+    </>
   );
 }
