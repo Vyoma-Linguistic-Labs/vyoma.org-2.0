@@ -1644,8 +1644,8 @@ export const PATRON_MATCHING_PARTNERS = [
 export const EXPLORE_MORE_LINKS = [
   { label: 'Our Story', href: '/about/our-story', text: 'From a single self-learning product in 2010 to a global Sanskrit ecosystem. See how Vyoma grew, year by year.', active: true },
   { label: 'Roadmap', href: '/about/roadmap', text: 'Seven Schools of Sanskrit and Indian Knowledge Systems, growing towards a Vyoma Global Virtual University. See where we are headed.', active: true },
-  { label: 'Leadership', href: '/about/leadership', text: 'Meet the founders and leaders whose vision and scholarship guide everything Vyoma does.', active: true },
-  { label: 'Core Team', href: '/about/core-team', text: 'The scholars, technologists, and coordinators who bring Sanskrit to learners every day.', active: true },
+  { label: 'Leadership', href: '/people/leadership', text: 'Meet the founders and leaders whose vision and scholarship guide everything Vyoma does.', active: true },
+  { label: 'Core Team', href: '/people/core-team', text: 'The scholars, technologists, and coordinators who bring Sanskrit to learners every day.', active: true },
   { label: 'Our Patrons', href: '/about/patrons', text: 'The donors, partners, and well-wishers whose support makes free Sanskrit education possible.', active: true },
 ];
 

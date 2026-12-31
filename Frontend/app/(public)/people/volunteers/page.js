@@ -11,7 +11,7 @@ import { toActiveContentArray } from '@/lib/contentArrays';
 export const dynamic = 'force-dynamic';
 
 export const metadata = pageMetadata({
-  path: '/join-us/volunteer',
+  path: '/people/volunteers',
   title: 'Volunteer',
   description: "Begin your seva journey. Vyoma's mission runs on people who give their time and skills, and Sanskrit knowledge is not required.",
 });

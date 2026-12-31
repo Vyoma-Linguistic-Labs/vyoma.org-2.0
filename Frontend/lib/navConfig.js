@@ -16,11 +16,11 @@ export const NAV = [
   },
   {
     label: 'People',
-    href: '/about/leadership',
+    href: '/people/leadership',
     children: [
-      { label: 'Leadership', href: '/about/leadership' },
-      { label: 'Core Team', href: '/about/core-team' },
-      { label: 'Volunteers', href: '/join-us/volunteer' },
+      { label: 'Leadership', href: '/people/leadership' },
+      { label: 'Core Team', href: '/people/core-team' },
+      { label: 'Volunteers', href: '/people/volunteers' },
     ],
   },
   {

@@ -39,8 +39,8 @@ test('/our-work (Seven Schools) -- the page the operator specifically found stil
 test('every About sub-page (the second site reported by the operator) inherits the corrected mapping via PageHero, with no page-local override', () => {
   for (const relPath of [
     ['about', 'page.js'],
-    ['about', 'leadership', 'page.js'],
-    ['about', 'core-team', 'page.js'],
+    ['people', 'leadership', 'page.js'],
+    ['people', 'core-team', 'page.js'],
     ['about', 'patrons', 'page.js'],
     ['about', 'roadmap', 'page.js'],
     ['about', 'our-story', 'page.js'],

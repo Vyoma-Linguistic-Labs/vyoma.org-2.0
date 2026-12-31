@@ -42,7 +42,7 @@ export const HERO_SLIDES = [
     heading: 'Follow your passion for seva',
     body: 'Become a Vyoma volunteer.',
     image: heroImage('hero-5.jpg', 'Vyoma volunteers engaged in seva'),
-    cta: { label: 'Volunteer', href: '/join-us/volunteer', external: false },
+    cta: { label: 'Volunteer', href: '/people/volunteers', external: false },
     active: true,
   },
 ];

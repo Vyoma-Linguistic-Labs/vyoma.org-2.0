@@ -27,7 +27,9 @@ export async function generateMetadata() {
 
 export default async function JoinUsPage() {
   const { TRACKS: TRACKS_ALL } = await getJoinUsContent();
-  const TRACKS = toActiveContentArray(TRACKS_ALL);
+  const TRACKS = toActiveContentArray(TRACKS_ALL).map((t) =>
+    t.href === '/join-us/volunteer' ? { ...t, href: '/people/volunteers' } : t
+  );
 
   return (
     <div className="font-sans">

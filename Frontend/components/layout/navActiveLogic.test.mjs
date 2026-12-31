@@ -56,8 +56,8 @@ test('isRouteActive: "/" (Home) only ever matches the root path exactly, never e
 });
 
 test('isRouteActive: trailing slashes on either side are normalized away', () => {
-  assert.equal(isRouteActive('/about/leadership/', '/about/leadership'), true);
-  assert.equal(isRouteActive('/about/leadership', '/about/leadership/'), true);
+  assert.equal(isRouteActive('/people/leadership/', '/people/leadership'), true);
+  assert.equal(isRouteActive('/people/leadership', '/people/leadership/'), true);
 });
 
 test('isRouteActive: an unrelated path never matches', () => {
@@ -67,20 +67,20 @@ test('isRouteActive: an unrelated path never matches', () => {
 
 // --- getActiveSubmenuHref: desktop candidates, the exact reported bugs ----
 
-test('reported bug 1 — /about/leadership: Leadership only under People, and About is not spuriously active', () => {
+test('reported bug 1 — /people/leadership: Leadership only under People, and About is not spuriously active', () => {
   const people = groupByLabel('People');
   const about = groupByLabel('About');
-  const active = getActiveSubmenuHref('/about/leadership', desktopCandidates(people));
-  assert.equal(active, '/about/leadership');
-  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/about/leadership', href)), true);
-  assert.equal(isNavGroupActive(about, NAV, (href) => isRouteActive('/about/leadership', href)), false);
+  const active = getActiveSubmenuHref('/people/leadership', desktopCandidates(people));
+  assert.equal(active, '/people/leadership');
+  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/people/leadership', href)), true);
+  assert.equal(isNavGroupActive(about, NAV, (href) => isRouteActive('/people/leadership', href)), false);
 });
 
-test('/join-us/volunteer highlights People only, and Join Us is not spuriously active', () => {
+test('/people/volunteers highlights People only, and Join Us is not spuriously active', () => {
   const people = groupByLabel('People');
   const joinUs = groupByLabel('Join Us');
-  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/join-us/volunteer', href)), true);
-  assert.equal(isNavGroupActive(joinUs, NAV, (href) => isRouteActive('/join-us/volunteer', href)), false);
+  assert.equal(isNavGroupActive(people, NAV, (href) => isRouteActive('/people/volunteers', href)), true);
+  assert.equal(isNavGroupActive(joinUs, NAV, (href) => isRouteActive('/people/volunteers', href)), false);
 });
 
 test('reported bug 2 — /our-work/current: Current Work only, not Seven Schools', () => {

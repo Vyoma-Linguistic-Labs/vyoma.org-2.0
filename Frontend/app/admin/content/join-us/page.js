@@ -19,7 +19,7 @@ function TracksForm({ value, onChange }) {
       newItemTemplate={{ title: '', href: '', body: '', active: true }}
       fields={[
         { key: 'title', type: 'text', label: 'Title' },
-        { key: 'href', type: 'text', label: 'Path (e.g. /join-us/volunteer)' },
+        { key: 'href', type: 'text', label: 'Path (e.g. /people/volunteers)' },
         { key: 'body', type: 'textarea', label: 'Description' },
       ]}
     />
@@ -327,13 +327,13 @@ function CareerStepsForm({ value, onChange }) {
 
 const SECTIONS = [
   { key: 'TRACKS', label: 'Tracks', description: 'The 5 cards on the Join Us landing page.', publicPath: '/join-us', Form: TracksForm },
-  { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"How You Can Help Us?" categories.', publicPath: '/join-us/volunteer', Form: VolunteerCategoriesForm },
-  { key: 'VOLUNTEER_OPENINGS', label: 'Volunteer: Requirements', description: 'Current Volunteer Requirements cards on /join-us/volunteer.', publicPath: '/join-us/volunteer', Form: VolunteerOpeningsForm },
-  { key: 'VOLUNTEER_STATS', label: 'Volunteer: Stats', description: 'Seva Workforce, Volunteers / Freelancers, and Volunteering Hours metrics.', publicPath: '/join-us/volunteer', Form: VolunteerStatsForm },
-  { key: 'VOLUNTEER_FEATURED', label: 'Volunteer: Featured', description: 'Featured volunteer profiles.', publicPath: '/join-us/volunteer', Form: VolunteerFeaturedForm },
-  { key: 'VOLUNTEER_STORIES', label: 'Volunteer: Stories', description: 'Transformation stories gallery on /join-us/volunteer.', publicPath: '/join-us/volunteer', Form: VolunteerStoriesForm },
-  { key: 'VOLUNTEER_DIRECTORY', label: 'Volunteer: Directory', description: 'Volunteer photo groups (Linguist, Technology, Admin, Promotion).', publicPath: '/join-us/volunteer', Form: VolunteerDirectoryForm },
-  { key: 'VOLUNTEER_APPLY_URL', label: 'Volunteer: Apply URL', description: 'External application form link for the "Become a Volunteer" button. Leave blank to use the contact form fallback.', publicPath: '/join-us/volunteer', Form: VolunteerApplyUrlForm },
+  { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"How You Can Help Us?" categories.', publicPath: '/people/volunteers', Form: VolunteerCategoriesForm },
+  { key: 'VOLUNTEER_OPENINGS', label: 'Volunteer: Requirements', description: 'Current Volunteer Requirements cards on /people/volunteers.', publicPath: '/people/volunteers', Form: VolunteerOpeningsForm },
+  { key: 'VOLUNTEER_STATS', label: 'Volunteer: Stats', description: 'Seva Workforce, Volunteers / Freelancers, and Volunteering Hours metrics.', publicPath: '/people/volunteers', Form: VolunteerStatsForm },
+  { key: 'VOLUNTEER_FEATURED', label: 'Volunteer: Featured', description: 'Featured volunteer profiles.', publicPath: '/people/volunteers', Form: VolunteerFeaturedForm },
+  { key: 'VOLUNTEER_STORIES', label: 'Volunteer: Stories', description: 'Transformation stories gallery on /people/volunteers.', publicPath: '/people/volunteers', Form: VolunteerStoriesForm },
+  { key: 'VOLUNTEER_DIRECTORY', label: 'Volunteer: Directory', description: 'Volunteer photo groups (Linguist, Technology, Admin, Promotion).', publicPath: '/people/volunteers', Form: VolunteerDirectoryForm },
+  { key: 'VOLUNTEER_APPLY_URL', label: 'Volunteer: Apply URL', description: 'External application form link for the "Become a Volunteer" button. Leave blank to use the contact form fallback.', publicPath: '/people/volunteers', Form: VolunteerApplyUrlForm },
   { key: 'INTERNSHIP_REASONS', label: 'Internship: Reasons', description: '"Why intern at Vyoma?" list.', publicPath: '/join-us/internship', Form: InternshipReasonsForm },
   { key: 'INTERNSHIP_OPENINGS', label: 'Internship: Openings', description: 'Current internship openings (empty by default).', publicPath: '/join-us/internship', Form: InternshipOpeningsForm },
   { key: 'CSR_PROJECTS', label: 'CSR: Projects', description: 'The CSR project cards.', publicPath: '/join-us/csr-projects', Form: CsrProjectsForm },

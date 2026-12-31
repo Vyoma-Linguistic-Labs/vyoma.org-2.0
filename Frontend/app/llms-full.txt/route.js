@@ -38,7 +38,7 @@ export async function GET() {
 
   const board = toActiveContentArray(about?.BOARD);
   if (board.length) {
-    sections.push('', `## Management Board (${SITE_URL}/about/leadership)`);
+    sections.push('', `## Management Board (${SITE_URL}/people/leadership)`);
     board.forEach((b) => sections.push(`- ${b.name} — ${b.role}${b.bio ? ` (${b.bio})` : ''}`));
   }
 
