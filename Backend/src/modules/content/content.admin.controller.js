@@ -3,6 +3,7 @@ import { twinBaselineForPublish } from './publicContentTwins.js';
 import { assertTwinDraftMirror, assertTwinPublishMirror, assertTwinUnpublishMirror } from './mediaTwinWriteGuard.js';
 import { ContentRevisionModel } from './contentRevision.model.js';
 import { sendSuccess, ApiError } from '../../utils/apiResponse.js';
+import { validateCareerRoleWorkplace } from './validateCareerRoleWorkplace.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { sanitizeLegalBody } from './sanitizeLegalBody.js';
 import { validateLegalContent, legalBodyText, MAX_LEGAL_BODY_LENGTH } from './legalContent.js';
@@ -96,6 +97,10 @@ function isBlankRequiredField(value) {
 // must never be allowed to exist in the array at all, active or not.
 export function validateJoinUsContent(data) {
   if (data === null || typeof data !== 'object' || Array.isArray(data)) return null;
+
+  // Phase 1: per-role work mode / location note on Careers roles.
+  const roleWorkplaceError = validateCareerRoleWorkplace(data.CAREER_ROLES);
+  if (roleWorkplaceError) return roleWorkplaceError;
 
   const openings = data.INTERNSHIP_OPENINGS;
   if (openings === undefined) return null;

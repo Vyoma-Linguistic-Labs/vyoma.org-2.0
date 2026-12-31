@@ -3,6 +3,8 @@
 import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { ContentEditorShell } from '@/components/admin/cms/ContentEditorShell';
 import { SeoForm } from '@/components/admin/cms/SeoForm';
+import { CtaStripsForm } from '@/components/admin/cms/fields/CtaStripsForm';
+import { validateCtaStrips } from '@/lib/ctaStrips.mjs';
 import { SimpleRepeatableForm } from '@/components/admin/ui/SimpleRepeatableForm';
 
 const TYPE = 'pages/credibility';
@@ -74,11 +76,23 @@ const SECTIONS = [
   { key: 'COMPLIANCES_ITEMS', label: 'Compliances & Registrations', description: 'Downloadable statutory documents.', publicPath: '/credibility/compliances-registrations', Form: DocListForm },
   { key: 'AUDIT_REPORTS_ITEMS', label: 'Audit Reports', description: 'Downloadable audit reports. Hidden from the public website; content here is kept and can still be edited.', publicPath: '/credibility/audit-reports', Form: DocListForm },
   { key: 'AWARDS_ITEMS', label: 'Awards & Recognition', description: 'Award cards with photos.', publicPath: '/credibility/awards-recognition', Form: AwardsForm },
+  {
+    key: 'CTA_STRIPS',
+    label: 'Call-to-action strips',
+    description: 'The blue call-to-action band at the end of the Credibility page and its sub-pages.',
+    publicPath: '/credibility',
+    Form: (props) => <CtaStripsForm {...props} type={TYPE} />,
+  },
   { key: 'SEO', label: 'SEO', description: 'Title, meta description, canonical, social image.', publicPath: '/credibility', Form: SeoForm },
 ];
 
+// Composes every section's own validation (only the CTA strips have any today).
+function validateCredibilityPage(data) {
+  return validateCtaStrips(data?.CTA_STRIPS, TYPE);
+}
+
 function CredibilityCmsContent() {
-  return <ContentEditorShell pageLabel="Credibility" type={TYPE} sections={SECTIONS} />;
+  return <ContentEditorShell pageLabel="Credibility" type={TYPE} sections={SECTIONS} validate={validateCredibilityPage} />;
 }
 
 export default function CredibilityCmsPage() {

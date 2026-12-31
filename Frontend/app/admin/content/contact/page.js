@@ -4,6 +4,9 @@ import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { ContentEditorShell } from '@/components/admin/cms/ContentEditorShell';
 import { SeoForm } from '@/components/admin/cms/SeoForm';
 import { SimpleTextListForm } from '@/components/admin/ui/SimpleTextListForm';
+import { NotShownNote } from '@/components/admin/cms/fields/PageTextForm';
+import { ContactTextForm, ClosingForm } from '@/components/admin/cms/contact/ContactTextForm';
+import { validateContactPage } from '@/lib/contactPageText.mjs';
 
 const TYPE = 'pages/contact';
 const inputClass = 'w-full rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 font-sans text-sm text-charcoal';
@@ -14,10 +17,12 @@ function HeroForm({ value, onChange }) {
       <div>
         <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Title</label>
         <input type="text" value={value.title} onChange={(e) => onChange({ ...value, title: e.target.value })} className={inputClass} />
+        <NotShownNote />
       </div>
       <div>
         <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Body</label>
         <textarea value={value.body} onChange={(e) => onChange({ ...value, body: e.target.value })} rows={2} className={inputClass} />
+        <NotShownNote>Not shown on the website (the page intro banner was removed). Kept so earlier text is not lost.</NotShownNote>
       </div>
     </div>
   );
@@ -55,18 +60,19 @@ function SimpleTextForm({ value, onChange }) {
 }
 
 const SECTIONS = [
-  { key: 'HERO', label: 'Hero', description: 'Title/body at the top of the Contact page.', publicPath: '/contact', Form: HeroForm },
+  { key: 'HERO', label: 'Hero', description: 'Hidden page heading (screen readers and search engines). The intro banner is not shown.', publicPath: '/contact', Form: HeroForm },
+  { key: 'CONTACT_TEXT', label: 'Page text', description: 'Card headings and labels, and the contact form\'s visible labels, placeholders, button and note.', publicPath: '/contact', Form: ContactTextForm },
   { key: 'CONTACT_REASONS', label: 'Contact reasons', description: 'Dropdown options on the contact form.', publicPath: '/contact', Form: ReasonsForm },
   { key: 'ADDRESS', label: 'Address & map', description: 'Office addresses and the embedded map.', publicPath: '/contact', Form: AddressForm },
   { key: 'OFFICE_HOURS', label: 'Office hours', description: 'Shown under the phone number.', publicPath: '/contact', Form: SimpleTextForm },
   { key: 'PHONE', label: 'Phone', description: 'Call/SMS/WhatsApp number.', publicPath: '/contact', Form: SimpleTextForm },
   { key: 'REGISTRATION_NOTE', label: 'Registration note', description: 'Compliance line under the address.', publicPath: '/contact', Form: SimpleTextForm },
-  { key: 'CLOSING_LINE', label: 'Closing line', description: 'Text before the sanskritfromhome.org link (link itself is fixed).', publicPath: '/contact', Form: SimpleTextForm },
+  { key: 'CLOSING_LINE', label: 'Closing line & link', description: 'The closing sentence and the link after it. Empty line and link hide the paragraph.', publicPath: '/contact', Form: ClosingForm },
   { key: 'SEO', label: 'SEO', description: 'Title, meta description, canonical, social image.', publicPath: '/contact', Form: SeoForm },
 ];
 
 function ContactCmsContent() {
-  return <ContentEditorShell pageLabel="Contact" type={TYPE} sections={SECTIONS} />;
+  return <ContentEditorShell pageLabel="Contact" type={TYPE} sections={SECTIONS} validate={validateContactPage} />;
 }
 
 export default function ContactCmsPage() {

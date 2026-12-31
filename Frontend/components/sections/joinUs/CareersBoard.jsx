@@ -4,32 +4,45 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/forms/Modal';
 import { useModal } from '@/components/layout/ModalProvider';
+import { CAREERS_TEXT_DEFAULTS, labelled, resolveRoleWorkplace } from '@/lib/joinUsPageText.mjs';
+
+// Role card: today's cards show the location only. A work mode the role sets
+// itself (On-site / Hybrid / Remote) is added after it; roles without one
+// (or set to "no label") keep exactly today's card.
+function roleCardMode(role, text) {
+  const w = resolveRoleWorkplace(role, text);
+  return w.explicitMode && w.modeLabel ? ` · ${w.modeLabel}` : '';
+}
 
 // Batch 3: no native Careers-apply form exists yet (resume upload needs S3,
 // still blocked), so a role with an approved `applyUrl` opens it directly;
 // one without falls back to the same contact-modal flow "Send an open
 // application" already uses, just with a role-specific subject instead of
 // inventing a new form.
-function ApplyButton({ role, fullWidth = false }) {
+function ApplyButton({ role, label, fullWidth = false }) {
   const { openContact } = useModal();
   const cls = fullWidth ? 'w-full' : '';
   if (role.applyUrl) {
     return (
       <Button variant="solid" href={role.applyUrl} target="_blank" rel="noopener noreferrer" className={cls}>
-        Apply now
+        {label}
       </Button>
     );
   }
   return (
     <Button variant="solid" onClick={() => openContact(`Careers: ${role.title}`)} className={cls}>
-      Apply now
+      {label}
     </Button>
   );
 }
 
-export const ROLE_NO_DESCRIPTION_MESSAGE = 'For further information about this position, please contact our recruitment team.';
+// Default text (CAREERS_TEXT.noDescriptionText) shown while a role has no description.
+export const ROLE_NO_DESCRIPTION_MESSAGE = CAREERS_TEXT_DEFAULTS.noDescriptionText;
 
-export function CareersBoard({ roles: rolesInput }) {
+// `text` = the resolved CAREERS_TEXT (lib/joinUsPageText.mjs); an empty value
+// hides its element. Each role's work mode and location note come from the
+// role itself, else the page defaults (resolveRoleWorkplace).
+export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }) {
   const allRoles = useMemo(() => (rolesInput || []).filter((r) => r.active !== false), [rolesInput]);
   const depts = useMemo(() => ['All', ...Array.from(new Set(allRoles.map((r) => r.dept).filter(Boolean)))], [allRoles]);
   const types = useMemo(() => ['All', ...Array.from(new Set(allRoles.map((r) => r.type).filter(Boolean)))], [allRoles]);
@@ -55,11 +68,12 @@ export function CareersBoard({ roles: rolesInput }) {
         if (dept !== 'All' && r.dept !== dept) return false;
         if (type !== 'All' && r.type !== type) return false;
         if (!normalizedQuery) return true;
-        const haystack = `${r.title || ''} ${r.dept || ''} ${r.loc || ''} ${r.type || ''} ${r.desc || ''}`.toLowerCase();
+        const haystack = `${r.title || ''} ${r.dept || ''} ${r.loc || ''} ${typeof r.workMode === 'string' ? r.workMode : ''} ${r.type || ''} ${r.desc || ''}`.toLowerCase();
         return haystack.includes(normalizedQuery);
       }),
     [allRoles, dept, type, normalizedQuery],
   );
+  const viewWorkplace = viewRole ? resolveRoleWorkplace(viewRole, text) : null;
 
   const hasFilters = dept !== 'All' || type !== 'All' || normalizedQuery.length > 0;
 
@@ -70,14 +84,18 @@ export function CareersBoard({ roles: rolesInput }) {
           {/* Section Header + Search Box */}
           <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                <span>Open Positions</span>
-              </div>
+              {text.rolesEyebrow && (
+                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                  <span>{text.rolesEyebrow}</span>
+                </div>
+              )}
               <div className="flex flex-wrap items-baseline gap-3">
-                <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
-                  Explore open roles
-                </h2>
+                {text.rolesHeading && (
+                  <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+                    {text.rolesHeading}
+                  </h2>
+                )}
                 <span className="rounded-full bg-sky-mist px-2.5 py-0.5 font-sans text-xs font-bold text-vyoma-blue">
                   {roles.length} of {allRoles.length}
                 </span>
@@ -184,14 +202,16 @@ export function CareersBoard({ roles: rolesInput }) {
           {/* Roles List */}
           {roles.length === 0 ? (
             <div className="rounded-2xl border border-vyoma-blue/15 bg-sky-tint/55 px-6 py-8 text-center">
-              <div className="font-display text-lg font-semibold text-vyoma-blue-deep">
-                {allRoles.length === 0 ? 'No open roles right now' : 'No matching roles found'}
-              </div>
-              <p className="mt-1 font-sans text-sm text-charcoal/75">
-                {allRoles.length === 0
-                  ? 'Check back soon, or send us an open application below.'
-                  : 'Try another keyword or reset your department filters.'}
-              </p>
+              {(allRoles.length === 0 ? text.noRolesTitle : text.noMatchTitle) && (
+                <div className="font-display text-lg font-semibold text-vyoma-blue-deep">
+                  {allRoles.length === 0 ? text.noRolesTitle : text.noMatchTitle}
+                </div>
+              )}
+              {(allRoles.length === 0 ? text.noRolesText : text.noMatchText) && (
+                <p className="mt-1 font-sans text-sm text-charcoal/75">
+                  {allRoles.length === 0 ? text.noRolesText : text.noMatchText}
+                </p>
+              )}
               {hasFilters && (
                 <button
                   type="button"
@@ -232,7 +252,11 @@ export function CareersBoard({ roles: rolesInput }) {
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                           <circle cx="12" cy="10" r="3" />
                         </svg>
-                        <span>{r.loc}</span>
+                        <span>
+                          {r.loc}
+                          {/* Only a work mode the role sets itself is added on the card; other roles look exactly as before. */}
+                          {roleCardMode(r, text)}
+                        </span>
                       </span>
                     </div>
 
@@ -253,9 +277,9 @@ export function CareersBoard({ roles: rolesInput }) {
 
                   <div className="flex flex-shrink-0 items-center gap-2.5 pl-2 sm:pl-0">
                     <Button variant="outline" size="md" onClick={() => setViewRole(r)}>
-                      Details
+                      {text.detailsLabel}
                     </Button>
-                    <ApplyButton role={r} />
+                    <ApplyButton role={r} label={text.applyLabel} />
                   </div>
                 </article>
               ))}
@@ -280,21 +304,26 @@ export function CareersBoard({ roles: rolesInput }) {
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span>{viewRole.loc} (On-site)</span>
+                <span>
+                  {viewRole.loc}
+                  {viewWorkplace.modeLabel ? ` (${viewWorkplace.modeLabel})` : ''}
+                </span>
               </span>
             </div>
             {viewRole.desc ? (
               <p className="mb-5 whitespace-pre-line font-sans text-[15px] leading-relaxed text-charcoal/90">{viewRole.desc}</p>
-            ) : (
-              // Approved neutral wording, shown only while a role has no description.
+            ) : text.noDescriptionText ? (
+              // Approved neutral wording (CAREERS_TEXT.noDescriptionText), shown only while a role has no description.
               <p className="mb-5 font-sans text-[15px] leading-relaxed text-charcoal/80" data-testid="role-no-description">
-                {ROLE_NO_DESCRIPTION_MESSAGE}
+                {text.noDescriptionText}
               </p>
+            ) : null}
+            {viewWorkplace.locationNote && (
+              <div className="mb-5 rounded-xl border border-[var(--border-subtle)] bg-sky-tint/60 px-4 py-3 font-sans text-xs leading-relaxed text-charcoal/80">
+                {labelled(text.locationNoteLabel, viewWorkplace.locationNote)}
+              </div>
             )}
-            <div className="mb-5 rounded-xl border border-[var(--border-subtle)] bg-sky-tint/60 px-4 py-3 font-sans text-xs leading-relaxed text-charcoal/80">
-              Location note: This role is based on-site at our Bengaluru campus to collaborate closely with faculty and production teams.
-            </div>
-            <ApplyButton role={viewRole} />
+            <ApplyButton role={viewRole} label={text.applyLabel} />
           </div>
         )}
       </Modal>

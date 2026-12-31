@@ -24,7 +24,7 @@ test('the Hero heading is Vyoma Blue Deep and the description is Charcoal', () =
 test('"Explore our work" (the slide CTA, a generic CMS-editable per-slide link, never specifically a donation action) is styled as a Vyoma Blue primary (solid) button, and "Support Vyoma" (a real donation CTA -- onClick=openDonate) uses the approved donation (gold) variant', () => {
   const ctaIndex = source.indexOf('slide.cta?.label');
   const ctaVariantIndex = source.indexOf('variant="solid"', ctaIndex);
-  const supportVyomaIndex = source.indexOf('Support Vyoma');
+  const supportVyomaIndex = source.indexOf('{supportLabel}');
   assert.ok(ctaIndex !== -1 && ctaVariantIndex !== -1 && supportVyomaIndex !== -1);
   assert.ok(ctaIndex < ctaVariantIndex && ctaVariantIndex < supportVyomaIndex, 'the solid variant must belong to the generic CTA button, before the separate Support Vyoma button');
   assert.match(source, /variant="donation"\s+size="lg"\s+className="max-w-full whitespace-normal sm:whitespace-nowrap"\s+onClick=\{openDonate\}/);

@@ -127,7 +127,9 @@ test('validation refuses every invalid field with a clear message', () => {
   const ok = { ...LIVE, ...sections, IMPACT_OVERVIEW: overview };
   const withOv = (patch) => ({ ...ok, IMPACT_OVERVIEW: { ...overview, ...patch } });
   assert.equal(validateImpactOverview(ok), null);
-  assert.match(validateImpactOverview(withOv({ heading: ' ' })), /section heading is required/);
+  // Phase 1 (IM-03): the heading is optional -- saved empty hides it.
+  assert.equal(validateImpactOverview(withOv({ heading: ' ' })), null);
+  assert.match(validateImpactOverview(withOv({ heading: 'x'.repeat(161) })), /section heading can be at most 160/);
   assert.match(validateImpactOverview(withOv({ bars: overview.bars.map((b, i) => (i === 2 ? { ...b, label: '' } : b)) })), /bar needs a display label/);
   assert.match(validateImpactOverview(withOv({ stats: overview.stats.map((s, i) => (i === 1 ? { ...s, label: '' } : s)) })), /figure card needs a display label/);
   assert.match(validateImpactOverview(withOv({ progress: { ...overview.progress, targetCount: 0 } })), /target count must be a whole number/);

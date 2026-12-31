@@ -10,11 +10,14 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(__dirname, 'page.js'), 'utf8');
+const textDefaults = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'lib', 'contactPageText.mjs'), 'utf8');
 
 test('the email and phone each appear exactly once (in the Contact details card)', () => {
   assert.equal(source.match(/href=\{`mailto:/g)?.length, 1);
   assert.equal(source.match(/href=\{`tel:\$\{PHONE\}`\}/g)?.length, 1);
-  assert.match(source, />Contact details</);
+  // Phase 1 CMS: the heading text lives in lib/contactPageText.mjs (CONTACT_TEXT).
+  assert.match(source, /\{text\.channelsHeading\}/);
+  assert.match(textDefaults, /channelsHeading: 'Contact details'/);
 });
 
 test('the removed pill-badge markup is gone from the heading row', () => {
@@ -22,8 +25,8 @@ test('the removed pill-badge markup is gone from the heading row', () => {
 });
 
 test('the contact form, phone hours and office details are still rendered', () => {
-  assert.match(source, /<ContactPageForm reasons=\{CONTACT_REASONS\} \/>/);
+  assert.match(source, /<ContactPageForm reasons=\{CONTACT_REASONS\} text=\{text\} \/>/);
   assert.match(source, /\{OFFICE_HOURS\}/);
-  assert.match(source, /Call \/ SMS \/ WhatsApp/);
-  assert.match(source, /Registered Office/);
+  assert.match(textDefaults, /channelPhoneLabel: 'Call \/ SMS \/ WhatsApp'/);
+  assert.match(textDefaults, /registeredOfficeLabel: 'Registered Office'/);
 });

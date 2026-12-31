@@ -100,5 +100,5 @@ test('the shared PageHero band and homepage Hero/Stats sections use the approved
   const homeSrc = fs.readFileSync(path.join(frontendRoot, 'app', '(public)', 'page.js'), 'utf8');
   assert.match(pageHeroSrc, /bg-sky-tint/);
   assert.match(heroCarouselSrc, /bg-sky-tint/);
-  assert.match(homeSrc, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\} \/>/);
+  assert.match(homeSrc, /<HeroCarousel slides=\{active\(HERO_SLIDES\)\}[^>]*\/>/);
 });

@@ -218,8 +218,9 @@ test('a CAREER_ROLES error is still reported BEFORE an Internship Openings error
 
 // --- Save Draft / Publish wiring still intact ---------------------------
 
-test('ContentEditorShell still receives validateJoinUs as its validate prop, applied to both Save Draft and Publish', () => {
-  assert.match(source, /<ContentEditorShell pageLabel="Join Us" type=\{TYPE\} sections=\{SECTIONS\} validate=\{validateJoinUs\} \/>/);
+test('ContentEditorShell still runs validateJoinUs (first, composed with the Phase 1 page-text and CTA checks) for both Save Draft and Publish', () => {
+  assert.match(source, /<ContentEditorShell pageLabel="Join Us" type=\{TYPE\} sections=\{SECTIONS\} validate=\{validateJoinUsAll\} \/>/);
+  assert.match(source, /function validateJoinUsAll\(data\) \{\r?\n  return validateJoinUs\(data\) \|\| /);
 });
 
 test('the Role and Skill fields are marked required via their placeholder text (existing UI convention, no shared-component change)', () => {

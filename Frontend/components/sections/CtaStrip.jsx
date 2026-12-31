@@ -23,9 +23,11 @@ export function CtaStrip({ badge, heading, subtext, children }) {
       <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-6 sm:grid-cols-[1fr_auto]">
         <div>
           {badge && <Badge tone="inverse">{badge}</Badge>}
-          <h3 className={`font-display text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[28px] ${badge ? 'mt-3' : ''}`}>
-            {heading}
-          </h3>
+          {heading && (
+            <h3 className={`font-display text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[28px] ${badge ? 'mt-3' : ''}`}>
+              {heading}
+            </h3>
+          )}
           {subtext && <p className="mt-2 max-w-[560px] font-sans text-base leading-relaxed text-[var(--text-inverse-muted)]">{subtext}</p>}
         </div>
         <div className="flex flex-wrap gap-3">{children}</div>
