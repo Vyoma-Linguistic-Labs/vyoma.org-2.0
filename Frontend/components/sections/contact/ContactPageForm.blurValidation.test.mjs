@@ -152,7 +152,11 @@ test('aria-invalid is preserved on every validated field', () => {
 });
 
 test('existing labels, the "respond within 2 business days" note, and pending/disabled submit button are unchanged', () => {
-  assert.match(source, /<label htmlFor="contact-reason" className=\{label\}>Reason for contact<\/label>/);
-  assert.match(source, /We typically respond within 2 business days\./);
+  // Phase 1 CMS: visible wording comes from CONTACT_TEXT (props); the
+  // built-in defaults in lib/contactPageText.mjs are unchanged.
+  assert.match(source, /<label htmlFor="contact-reason" className=\{label\}>\{t\.reasonLabel\}<\/label>/);
+  const defaults = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'lib', 'contactPageText.mjs'), 'utf8');
+  assert.match(defaults, /reasonLabel: 'Reason for contact'/);
+  assert.match(defaults, /responseNote: 'We typically respond within 2 business days\.'/);
   assert.match(source, /<Button type="submit" variant="solid" size="lg" className="w-full" disabled=\{pending\}>/);
 });

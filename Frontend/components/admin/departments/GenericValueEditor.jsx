@@ -1,9 +1,10 @@
 'use client';
 
 import { humanizeKey } from '@/lib/departmentFormat';
-import { fieldKind, isRequiredKey, emptyLike, isSystemReferenceKey } from '@/lib/sectionFields';
+import { fieldKind, isRequiredKey, isSystemReferenceKey, listItemExtraFields, newListItem } from '@/lib/sectionFields';
 import { ImageField } from '@/components/admin/ui/ImageField';
 import { RichTextEditor } from '@/components/admin/cms/blog/RichTextEditor';
+import { RoleWorkplaceFields } from '@/components/admin/cms/joinUs/RoleWorkplaceFields';
 
 // Edits an existing CMS section value in place, preserving its structure
 // (used for department sections without a dedicated existing editor):
@@ -15,6 +16,10 @@ import { RichTextEditor } from '@/components/admin/cms/blog/RichTextEditor';
 //   - lists with add / remove / reorder (new items copy the shape of an
 //     existing item); objects with one field per EXISTING key.
 // Keys are never added, removed or renamed, so unknown fields survive.
+// Exception: a list's registered optional item fields (LIST_ITEM_EXTRA_FIELDS
+// in lib/sectionFields.js) are edited with their dedicated control, which may
+// add or remove only those keys (e.g. CAREER_ROLES work mode / location note).
+const ITEM_EXTRA_EDITORS = { CAREER_ROLES: RoleWorkplaceFields };
 
 const inputClass =
   'mt-1 w-full rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1.5 font-sans text-sm text-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-vyoma-blue read-only:bg-sky-mist/30';
@@ -103,11 +108,15 @@ export function GenericValueEditor({ value, onChange, path = 'v', label, fieldKe
       );
     case 'list':
       return <ListEditor value={value} onChange={onChange} path={path} label={label} fieldKey={fieldKey} readOnly={readOnly} />;
-    case 'object':
+    case 'object': {
+      // For an item of a list with registered extra fields, fieldKey is the
+      // list's key (ListEditor passes it down to each item).
+      const extraKeys = listItemExtraFields(fieldKey);
+      const ExtraEditor = extraKeys.length ? ITEM_EXTRA_EDITORS[fieldKey] : null;
       return (
         <fieldset className="flex flex-col gap-2">
           {label && <legend className="mb-1 font-sans text-xs font-bold uppercase tracking-wide text-charcoal/70">{label}</legend>}
-          {Object.entries(value).filter(([key]) => !isSystemReferenceKey(key)).map(([key, child]) => (
+          {Object.entries(value).filter(([key]) => !isSystemReferenceKey(key) && !(ExtraEditor && extraKeys.includes(key))).map(([key, child]) => (
             <GenericValueEditor
               key={key}
               value={child}
@@ -118,8 +127,10 @@ export function GenericValueEditor({ value, onChange, path = 'v', label, fieldKe
               readOnly={readOnly}
             />
           ))}
+          {ExtraEditor && <ExtraEditor role={value} onChange={onChange} readOnly={readOnly} />}
         </fieldset>
       );
+    }
     default:
       // null / undefined: becomes text only on an explicit edit.
       return (
@@ -186,7 +197,7 @@ function ListEditor({ value, onChange, path, label, fieldKey, readOnly }) {
       {!readOnly && (
         <button
           type="button"
-          onClick={() => onChange([...value, value.length ? emptyLike(value[0]) : ''])}
+          onClick={() => onChange([...value, value.length ? newListItem(value[0], fieldKey) : ''])}
           className="mt-3 rounded-md border border-vyoma-blue/40 px-3 py-1 font-sans text-xs font-semibold text-vyoma-blue hover:bg-soft-blue focus-visible:outline focus-visible:outline-2 focus-visible:outline-vyoma-blue"
         >
           Add item

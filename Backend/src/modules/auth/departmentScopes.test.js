@@ -59,15 +59,15 @@ const CORE_ROLES = ['super_admin', 'admin'];
 // Frontend/components/admin/cms).
 const keys = (mod) => Object.keys(mod);
 const KNOWN_SECTIONS = {
-  'pages/home': keys(home),
-  'pages/about': [...keys(about), 'PATRON_TIERS', 'PATRON_TIER_ROWS'],
-  'pages/our-work': keys(ourWork),
-  'pages/impact': [...keys(impact), 'IMPACT_OVERVIEW', 'SECTION_SUBTITLES'],
-  'pages/credibility': [...keys(credibility), 'AUDIT_REPORTS_ITEMS'],
-  'pages/join-us': keys(joinUs),
+  'pages/home': [...keys(home), 'HOME_TEXT', 'ECOSYSTEM_CARDS'],
+  'pages/about': [...keys(about), 'PATRON_TIERS', 'PATRON_TIER_ROWS', 'CTA_STRIPS'],
+  'pages/our-work': [...keys(ourWork), 'CTA_STRIPS'],
+  'pages/impact': [...keys(impact), 'IMPACT_OVERVIEW', 'SECTION_SUBTITLES', 'IMPACT_PAGE_TEXT', 'SECTION_HEADINGS', 'CTA_STRIPS'],
+  'pages/credibility': [...keys(credibility), 'AUDIT_REPORTS_ITEMS', 'CTA_STRIPS'],
+  'pages/join-us': [...keys(joinUs), 'JOIN_US_TEXT', 'CAREERS_TEXT', 'INTERNSHIP_TEXT', 'VOLUNTEER_TEXT', 'VOLUNTEER_HIGHLIGHTS', 'CSR_TEXT', 'CSR_FLAGSHIP', 'CORPUS_FUND_TEXT', 'CORPUS_FUND_PILLARS', 'CTA_STRIPS'],
   'pages/donate': keys(donate),
-  'pages/faq': keys(faq),
-  'pages/contact': keys(contact),
+  'pages/faq': [...keys(faq), 'CTA_STRIPS'],
+  'pages/contact': [...keys(contact), 'CONTACT_TEXT', 'CLOSING_LINK'],
   'pages/media': [...keys(media), 'GALLERY_VIDEOS', ...Object.values(IKS_SECTION_KEYS).flatMap((k) => Object.values(k))],
   'pages/privacy': keys(privacy),
   'pages/terms': keys(terms),
@@ -396,4 +396,14 @@ test('the section revision token covers only the role\'s own sections', async ()
   assert.notEqual(sectionRevisionToken('hr_admin', 'pages/about', { ...base, CORE_TEAMS: ['changed'] }), hr, 'own sections do');
   assert.notEqual(sectionRevisionToken('hr_admin', 'pages/about', base), sectionRevisionToken('marketing_admin', 'pages/about', base));
   assert.equal(sectionRevisionToken('admin', 'pages/about', base), null);
+});
+
+test('Phase 1 page-text settings are core-only (Super Admin) and never department-owned (D2)', () => {
+  const phase1 = {"pages/home":["HOME_TEXT","ECOSYSTEM_CARDS"],"pages/about":["CTA_STRIPS"],"pages/our-work":["CTA_STRIPS"],"pages/impact":["IMPACT_PAGE_TEXT","SECTION_HEADINGS","CTA_STRIPS"],"pages/credibility":["CTA_STRIPS"],"pages/join-us":["JOIN_US_TEXT","CAREERS_TEXT","INTERNSHIP_TEXT","VOLUNTEER_TEXT","VOLUNTEER_HIGHLIGHTS","CSR_TEXT","CSR_FLAGSHIP","CORPUS_FUND_TEXT","CORPUS_FUND_PILLARS","CTA_STRIPS"],"pages/faq":["CTA_STRIPS"],"pages/contact":["CONTACT_TEXT","CLOSING_LINK"]};
+  for (const [type, sections] of Object.entries(phase1)) {
+    for (const section of sections) {
+      assert.equal(CMS_CORE_ONLY_SECTIONS[type][section], 'page-text', `${type}.${section}`);
+      assert.ok(!CMS_SECTION_OWNERSHIP[type]?.[section], `${type}.${section} must not be department-owned`);
+    }
+  }
 });

@@ -15,6 +15,7 @@ import {
   readResumeAsPayload,
   validateResumeFileMeta,
 } from '@/lib/careerApplicationForm.mjs';
+import { resolveContactText } from '@/lib/contactPageText.mjs';
 
 const field =
   'w-full box-border font-sans text-[15px] text-charcoal border border-vyoma-blue/20 rounded-xl px-4 py-3 bg-sky-tint/35 placeholder:text-charcoal/45 transition-all focus:border-vyoma-blue focus:bg-white focus:outline-none focus:ring-2 focus:ring-vyoma-blue/20';
@@ -28,7 +29,11 @@ const NAME_RE = /^\p{L}[\p{L}\s'’-]*$/u;
 const MESSAGE_MAX_LENGTH = 2000;
 const OTHER_ROLE_OPTION = 'Other / Open Application';
 
-export function ContactPageForm({ reasons }) {
+// `text`: the page's resolved CONTACT_TEXT (lib/contactPageText.mjs) -- visible
+// labels, placeholders, button text and the response note only. Validation,
+// error and success messages and the submission itself stay in code.
+export function ContactPageForm({ reasons, text }) {
+  const t = text || resolveContactText(undefined);
   const uid = useId();
   const nameErrorId = `${uid}-name-error`;
   const emailErrorId = `${uid}-email-error`;
@@ -185,13 +190,13 @@ export function ContactPageForm({ reasons }) {
     <form onSubmit={handleSubmit} onBlur={handleBlur} noValidate>
       <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className={label}>Name</label>
+          <label htmlFor="contact-name" className={label}>{t.nameLabel}</label>
           <input
             id="contact-name"
             name="name"
             type="text"
             className={field}
-            placeholder="Your full name"
+            placeholder={t.namePlaceholder || undefined}
             aria-invalid={!!fieldErrors.name}
             aria-describedby={fieldErrors.name ? nameErrorId : undefined}
           />
@@ -202,13 +207,13 @@ export function ContactPageForm({ reasons }) {
           )}
         </div>
         <div>
-          <label htmlFor="contact-email" className={label}>Email ID</label>
+          <label htmlFor="contact-email" className={label}>{t.emailLabel}</label>
           <input
             id="contact-email"
             name="email"
             type="email"
             className={field}
-            placeholder="you@example.com"
+            placeholder={t.emailPlaceholder || undefined}
             aria-invalid={!!fieldErrors.email}
             aria-describedby={fieldErrors.email ? emailErrorId : undefined}
           />
@@ -220,7 +225,7 @@ export function ContactPageForm({ reasons }) {
         </div>
       </div>
       <div className="mb-4">
-        <label htmlFor="contact-reason" className={label}>Reason for contact</label>
+        <label htmlFor="contact-reason" className={label}>{t.reasonLabel}</label>
         <select
           id="contact-reason"
           name="reason"
@@ -231,7 +236,7 @@ export function ContactPageForm({ reasons }) {
           aria-describedby={fieldErrors.reason ? reasonErrorId : undefined}
         >
           <option value="" disabled>
-            Select a reason…
+            {t.reasonPlaceholder}
           </option>
           {allReasons.map((r) => (
             <option key={r} value={r}>
@@ -365,7 +370,7 @@ export function ContactPageForm({ reasons }) {
 
       <div className="mb-5">
         <label htmlFor="contact-message" className={label}>
-          {isCareerApplication ? 'Description / Message' : 'Message'}
+          {isCareerApplication ? 'Description / Message' : t.messageLabel}
         </label>
         <textarea
           id="contact-message"
@@ -374,7 +379,7 @@ export function ContactPageForm({ reasons }) {
           maxLength={MESSAGE_MAX_LENGTH}
           onChange={(e) => setMessageLength(e.target.value.length)}
           className={`${field} resize-y`}
-          placeholder={isCareerApplication ? 'Share your skills, background, and why you want to join Vyoma...' : 'How can we help?'}
+          placeholder={isCareerApplication ? 'Share your skills, background, and why you want to join Vyoma...' : t.messagePlaceholder || undefined}
           aria-invalid={!!fieldErrors.message}
           aria-describedby={fieldErrors.message ? messageErrorId : undefined}
         />
@@ -393,11 +398,9 @@ export function ContactPageForm({ reasons }) {
         </p>
       )}
       <Button type="submit" variant="solid" size="lg" className="w-full" disabled={pending}>
-        {pending ? 'Submitting…' : isCareerApplication ? 'Submit Application' : 'Send Message'}
+        {pending ? 'Submitting…' : isCareerApplication ? 'Submit Application' : t.submitLabel}
       </Button>
-      <p className="mt-3.5 text-center font-sans text-[13px] text-charcoal/75">
-        We typically respond within 2 business days.
-      </p>
+      {t.responseNote && <p className="mt-3.5 text-center font-sans text-[13px] text-charcoal/75">{t.responseNote}</p>}
     </form>
   );
 }

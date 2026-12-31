@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getAboutContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
@@ -21,7 +20,7 @@ const SCHOOLS_TEXT =
   'core linguistics, advanced shastras, distance learning, IKS research, applied AI, inclusive learning, and value education for children';
 
 export default async function RoadmapPage() {
-  const { PHASES: PHASES_ALL } = await getAboutContent();
+  const { PHASES: PHASES_ALL, CTA_STRIPS } = await getAboutContent();
   const PHASES = PHASES_ALL.filter((p) => p.active !== false);
 
   return (
@@ -71,10 +70,7 @@ export default async function RoadmapPage() {
         </p>
       </section>
 
-      <CtaStrip badge="Build the future with us" heading="Help us bring the Vyoma Global Virtual University to life.">
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/about" stripId="roadmap" />
     </div>
   );
 }

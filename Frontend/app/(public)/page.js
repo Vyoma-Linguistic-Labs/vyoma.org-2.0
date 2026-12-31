@@ -13,6 +13,14 @@ import { formatStatsUpdatedLabel } from '@/lib/homeStatsUpdated.mjs';
 import { resolveSponsorDisplayFrame } from '@/lib/sponsorLogoSizing.mjs';
 import { isHiddenMediaPath } from '@/lib/navConfig';
 import { ChildConsentNotice } from '@/components/sections/media/ChildConsentNotice';
+import {
+  resolveActivityCategory,
+  resolveActivityDescription,
+  resolveEcosystemCards,
+  resolveHomeLink,
+  resolveHomeText,
+  resolveTopicHref,
+} from '@/lib/homePageText.mjs';
 
 const active = (items) => toActiveContentArray(items);
 
@@ -68,46 +76,14 @@ const STAT_ICONS = [
   </svg>,
 ];
 
-const ECOSYSTEM_CARDS = [
-  {
-    eyebrow: 'Course Ecosystem',
-    title: 'Sanskrit From Home',
-    description:
-      'Over 500 structured live and self-paced courses spanning Vyakarana, Vedanta, Gita, and Stotras — completely free for learners worldwide.',
-    image: '/images/hero-1.png',
-    alt: 'Sanskrit From Home global e-learning community',
-    href: 'https://www.sanskritfromhome.org/',
-    cta: 'Browse Course Catalog',
-    external: true,
-  },
-  {
-    eyebrow: 'OTT Streaming Format',
-    title: 'Digital Sanskrit Platform',
-    description:
-      "The world's first OTT-style Sanskrit learning platform, organizing curated courses, audio-visual series, and chants for accessible daily study.",
-    image: '/images/hero-2.png',
-    alt: 'Digital Sanskrit OTT format e-learning showcase',
-    href: 'https://digitalsanskrit.com/',
-    cta: 'Launch OTT Platform',
-    external: true,
-  },
-  {
-    eyebrow: 'Research & Heritage',
-    title: 'Seven Schools & IKS VIKALPA',
-    description:
-      'Dedicated schools bridging traditional shastra scholarship with computational linguistics, AI labs, value education, and open repositories.',
-    image: '/images/hero-4.png',
-    alt: 'IKS VIKALPA Library and Vyoma Seven Schools research',
-    href: '/our-work',
-    cta: 'Explore Seven Schools',
-    external: false,
-  },
-];
+// Digital Ecosystem cards and all Home section text live in
+// lib/homePageText.mjs (CMS keys HOME_TEXT / ECOSYSTEM_CARDS; today's text is
+// the default until an administrator saves a change).
 
-const ACTIVITY_META = {
+// Built-in Activity icons, keyed by card title (category and summary text
+// live in lib/homePageText.mjs).
+const ACTIVITY_ICONS = {
   'What SSS?': {
-    category: 'Framework',
-    summary: "Understand the foundational 3S model — Saṃskṛtam, Saṃskṛtiḥ, and Saṃskāraḥ — across India's knowledge systems.",
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
@@ -115,8 +91,6 @@ const ACTIVITY_META = {
     ),
   },
   'Why SSS?': {
-    category: 'Discourses',
-    summary: 'Watch talks and scholarly lectures illustrating why Sanskrit enriches thought, cognition, and modern life.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="2" y="4" width="20" height="16" rx="3" />
@@ -125,8 +99,6 @@ const ACTIVITY_META = {
     ),
   },
   'How SSS?': {
-    category: 'Learning Tracks',
-    summary: 'Follow structured pathways tailored for beginners, children, families, and serious shastra students.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4" />
@@ -135,8 +107,6 @@ const ACTIVITY_META = {
     ),
   },
   'Where SSS?': {
-    category: 'Repositories',
-    summary: 'Access reference publications, research links, audio collections, and curated institutional study resources.',
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -147,8 +117,16 @@ const ACTIVITY_META = {
 };
 
 export default async function HomePage() {
-  const { HERO_SLIDES, STATS, STATS_UPDATED_ON, TOPICS, COMPLIANCE_STRIP, HOME_ACTIVITIES, HOME_TESTIMONIALS, CSR, SPONSORS } =
+  const { HERO_SLIDES, STATS, STATS_UPDATED_ON, TOPICS, COMPLIANCE_STRIP, HOME_ACTIVITIES, HOME_TESTIMONIALS, CSR, SPONSORS, HOME_TEXT, ECOSYSTEM_CARDS } =
     await getHomeContent();
+
+  // Every Home heading/label (HOME_TEXT): never saved -> today's text; saved
+  // empty -> that element is hidden (see lib/homePageText.mjs).
+  const text = resolveHomeText(HOME_TEXT);
+  const impactLink = resolveHomeLink(text.impactLinkLabel, text.impactLinkHref);
+  const ecosystemLink = resolveHomeLink(text.ecosystemButtonLabel, text.ecosystemButtonHref);
+  const testimonialsLink = resolveHomeLink(text.testimonialsLinkLabel, text.testimonialsLinkHref);
+  const ecosystemCards = resolveEcosystemCards(ECOSYSTEM_CARDS);
 
   const stats = active(STATS);
   const statsUpdatedLabel = formatStatsUpdatedLabel(STATS_UPDATED_ON);
@@ -168,35 +146,48 @@ export default async function HomePage() {
     return true;
   });
 
+  const showImpactHeader = Boolean(text.impactEyebrow || text.impactHeading || statsUpdatedLabel || impactLink);
+  const showEcosystemHeader = Boolean(text.ecosystemEyebrow || text.ecosystemHeading || ecosystemLink);
+  const showActivitiesHeader = Boolean(text.activitiesEyebrow || text.activitiesHeading || text.activitiesIntro);
+  const showTestimonialsHeader = Boolean(text.testimonialsPill || text.testimonialsHeading || text.testimonialsIntro || testimonialsLink);
+
   return (
     <div className="font-sans">
-      <HeroCarousel slides={active(HERO_SLIDES)} />
+      <HeroCarousel slides={active(HERO_SLIDES)} eyebrow={text.heroEyebrow} supportLabel={text.heroSupportLabel} />
 
       <section className="bg-white px-6 py-12 sm:px-8 sm:py-14">
         <div className="mx-auto max-w-[1240px]">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">Our Impact</div>
-              <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
-                Transforming Sanskrit access at scale
-              </h2>
+          {showImpactHeader && (
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                {text.impactEyebrow && (
+                  <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">{text.impactEyebrow}</div>
+                )}
+                {text.impactHeading && (
+                  <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+                    {text.impactHeading}
+                  </h2>
+                )}
+              </div>
+              <div className="flex flex-col items-start gap-1 sm:items-end">
+                {statsUpdatedLabel && (
+                  <span className="font-sans text-xs font-medium text-charcoal/65">
+                    {statsUpdatedLabel}
+                  </span>
+                )}
+                {impactLink && (
+                  <Link
+                    href={impactLink.href}
+                    prefetch={false}
+                    className="link-underline inline-flex items-center gap-1.5 pb-0.5 font-sans text-sm font-semibold text-vyoma-blue"
+                  >
+                    <span>{impactLink.label}</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                )}
+              </div>
             </div>
-            <div className="flex flex-col items-start gap-1 sm:items-end">
-              {statsUpdatedLabel && (
-                <span className="font-sans text-xs font-medium text-charcoal/65">
-                  {statsUpdatedLabel}
-                </span>
-              )}
-              <Link
-                href="/impact"
-                prefetch={false}
-                className="link-underline inline-flex items-center gap-1.5 pb-0.5 font-sans text-sm font-semibold text-vyoma-blue"
-              >
-                <span>Read full impact report</span>
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </div>
+          )}
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             {stats.map((s, idx) => (
               <StatCard key={s.label} value={s.value} label={s.label} icon={STAT_ICONS[idx % STAT_ICONS.length]} />
@@ -225,189 +216,233 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-[var(--border-subtle)] bg-sky-tint px-6 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-4 text-center">
-          <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">
-            Key Focus Areas Across Sanskrit &amp; IKS
-          </div>
-          <div className="flex max-w-[960px] flex-wrap items-center justify-center gap-2.5">
-            {topics.map((t) => (
-              <TopicPill key={t.label} href="/our-work">
-                {t.label}
-              </TopicPill>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white px-6 py-14 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-[680px]">
-              <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">Digital Ecosystem</div>
-              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
-                Platforms built for global Sanskrit learning
-              </h2>
+      {(text.topicsEyebrow || topics.length > 0) && (
+        <section className="border-y border-[var(--border-subtle)] bg-sky-tint px-6 py-10 sm:px-8">
+          <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-4 text-center">
+            {text.topicsEyebrow && (
+              <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">{text.topicsEyebrow}</div>
+            )}
+            <div className="flex max-w-[960px] flex-wrap items-center justify-center gap-2.5">
+              {topics.map((t) => (
+                <TopicPill key={t.label} href={resolveTopicHref(t) || undefined}>
+                  {t.label}
+                </TopicPill>
+              ))}
             </div>
-            <Button href="/our-work" variant="outline" size="md">
-              Explore all programs →
-            </Button>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {ECOSYSTEM_CARDS.map((card) => {
-              const inner = (
-                <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white shadow-card transition-all duration-[var(--duration-normal)] hover:-translate-y-0.5 hover:border-vyoma-blue/40 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                  <div className="relative aspect-[2/1] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-sky-mist">
-                    <Image
-                      src={card.image}
-                      alt={card.alt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 400px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <div className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-                        {card.eyebrow}
-                      </div>
-                      <h3 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-vyoma-blue-deep">
-                        {card.title}
-                      </h3>
-                      <p className="mt-2 font-sans text-sm leading-relaxed text-charcoal/80">{card.description}</p>
+        </section>
+      )}
+
+      {ecosystemCards.length > 0 && (
+        <section className="bg-white px-6 py-14 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-[1240px]">
+            {showEcosystemHeader && (
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <div className="max-w-[680px]">
+                  {text.ecosystemEyebrow && (
+                    <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">{text.ecosystemEyebrow}</div>
+                  )}
+                  {text.ecosystemHeading && (
+                    <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+                      {text.ecosystemHeading}
+                    </h2>
+                  )}
+                </div>
+                {ecosystemLink && (
+                  <Button
+                    href={ecosystemLink.href}
+                    variant="outline"
+                    size="md"
+                  >
+                    {ecosystemLink.label} →
+                  </Button>
+                )}
+              </div>
+            )}
+            <div className="grid gap-6 md:grid-cols-3">
+              {ecosystemCards.map((card, i) => {
+                const inner = (
+                  <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white shadow-card transition-all duration-[var(--duration-normal)] hover:-translate-y-0.5 hover:border-vyoma-blue/40 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                    <div className="relative aspect-[2/1] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-sky-mist">
+                      {card.imageUrl && (
+                        <Image
+                          src={card.imageUrl}
+                          alt={card.imageAlt}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 400px"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        />
+                      )}
                     </div>
-                    <span className="mt-5 inline-flex items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm font-semibold text-vyoma-blue">
-                      <span>{card.cta}</span>
-                      <span aria-hidden="true">{card.external ? '↗' : '→'}</span>
-                    </span>
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        {card.eyebrow && (
+                          <div className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                            {card.eyebrow}
+                          </div>
+                        )}
+                        {card.title && (
+                          <h3 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-vyoma-blue-deep">
+                            {card.title}
+                          </h3>
+                        )}
+                        {card.description && <p className="mt-2 font-sans text-sm leading-relaxed text-charcoal/80">{card.description}</p>}
+                      </div>
+                      {card.href && card.ctaLabel && (
+                        <span className="mt-5 inline-flex items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm font-semibold text-vyoma-blue">
+                          <span>{card.ctaLabel}</span>
+                          <span aria-hidden="true">{card.external ? '↗' : '→'}</span>
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                );
+
+                const key = `${card.title}-${i}`;
+                const linkClass =
+                  'block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue';
+                if (!card.href) return <div key={key} className="h-full">{inner}</div>;
+                return card.external ? (
+                  <a key={key} href={card.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    {inner}
+                  </a>
+                ) : (
+                  <Link key={key} href={card.href} prefetch={false} className={linkClass}>
+                    {inner}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(showActivitiesHeader || activities.length > 0) && (
+        <section className="border-y border-[var(--border-subtle)] bg-sky-tint px-6 py-14 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-[1240px]">
+            {showActivitiesHeader && (
+              <div className="mb-10 max-w-[680px]">
+                {text.activitiesEyebrow && (
+                  <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">{text.activitiesEyebrow}</div>
+                )}
+                {text.activitiesHeading && (
+                  <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+                    {text.activitiesHeading}
+                  </h2>
+                )}
+                {text.activitiesIntro && (
+                  <p className="mt-2 font-sans text-[17px] leading-relaxed text-charcoal/80">{text.activitiesIntro}</p>
+                )}
+              </div>
+            )}
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {activities.map((a) => (
+                <ActivityCard key={a.title} a={a} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(showTestimonialsHeader || testimonials.length > 0) && (
+        <section className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-gradient-to-b from-sky-mist/35 via-white to-white px-6 py-12 sm:px-8 sm:py-14">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_72%)] opacity-50"
+          />
+          <div className="relative mx-auto max-w-[1240px]">
+            {showTestimonialsHeader && (
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  {text.testimonialsPill && (
+                    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                      <span>{text.testimonialsPill}</span>
+                    </div>
+                  )}
+                  {text.testimonialsHeading && (
+                    <h2 className="font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
+                      {text.testimonialsHeading}
+                    </h2>
+                  )}
+                  {text.testimonialsIntro && (
+                    <p className="mt-1.5 max-w-[560px] font-sans text-sm leading-relaxed text-charcoal/75 sm:text-[15px]">
+                      {text.testimonialsIntro}
+                    </p>
+                  )}
+                </div>
+                {testimonialsLink && (
+                  <Button
+                    href={testimonialsLink.href}
+                    variant="outline"
+                    size="md"
+                    className="bg-white shadow-xs hover:bg-sky-tint"
+                  >
+                    {testimonialsLink.label} →
+                  </Button>
+                )}
+              </div>
+            )}
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {testimonials.map((t) => (
+                <article
+                  key={t.name}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:border-vyoma-blue/35 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-80 transition-opacity group-hover:opacity-100"
+                  />
+                  <div>
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-tint text-amber-gold ring-1 ring-vyoma-blue/10">
+                        <svg width="16" height="14" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                          <path d="M9.5 0C4.3 2.1 1 6.7 1 12.2 1 16.5 3.8 19.5 7.4 19.5c2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L9.5 0Zm12.4 0C16.7 2.1 13.4 6.7 13.4 12.2c0 4.3 2.8 7.3 6.4 7.3 2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L21.9 0Z" />
+                        </svg>
+                      </div>
+                      {text.testimonialsBadge && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint/80 px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+                          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal" />
+                          <span>{text.testimonialsBadge}</span>
+                        </span>
+                      )}
+                    </div>
+                    <blockquote className="whitespace-pre-line font-sans text-[15px] leading-[1.72] text-charcoal/90">
+                      &ldquo;{t.quote}&rdquo;
+                    </blockquote>
+                  </div>
+                  <div>
+                    <div className="mt-6 flex items-center gap-3.5 border-t border-[var(--border-subtle)] pt-4">
+                      {t.image?.url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={t.image.url}
+                          alt={t.image.alt || t.name}
+                          className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-vyoma-blue/15 shadow-xs"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-mist to-white font-display text-sm font-semibold text-vyoma-blue-deep ring-2 ring-vyoma-blue/15 shadow-xs"
+                        >
+                          {getInitials(t.name)}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-display text-[15px] font-semibold leading-snug text-vyoma-blue-deep">{t.name}</div>
+                        <div className="mt-0.5 font-sans text-xs leading-snug text-charcoal/70">{t.role}</div>
+                      </div>
+                    </div>
+                    {/* QA Bug 2: shown only for a child testimonial with verified
+                        parental consent (lib/childConsent.mjs). */}
+                    <ChildConsentNotice item={t} className="mt-3" />
                   </div>
                 </article>
-              );
-
-              return card.external ? (
-                <a
-                  key={card.title}
-                  href={card.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
-                >
-                  {inner}
-                </a>
-              ) : (
-                <Link
-                  key={card.title}
-                  href={card.href}
-                  prefetch={false}
-                  className="block h-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
-                >
-                  {inner}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-[var(--border-subtle)] bg-sky-tint px-6 py-14 sm:px-8 sm:py-16">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="mb-10 max-w-[680px]">
-            <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-teal">What We Do</div>
-            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
-              Vyoma&apos;s Activities
-            </h2>
-            <p className="mt-2 font-sans text-[17px] leading-relaxed text-charcoal/80">
-              Comprehensively answering four questions about Saṃskṛta, Saṃskṛti and Saṃskāra (SSS).
-            </p>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {activities.map((a) => (
-              <ActivityCard key={a.title} a={a} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden border-y border-[var(--border-subtle)] bg-gradient-to-b from-sky-mist/35 via-white to-white px-6 py-12 sm:px-8 sm:py-14">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_72%)] opacity-50"
-        />
-        <div className="relative mx-auto max-w-[1240px]">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-                <span>Learner Voices</span>
-              </div>
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">
-                What People Are Saying
-              </h2>
-              <p className="mt-1.5 max-w-[560px] font-sans text-sm leading-relaxed text-charcoal/75 sm:text-[15px]">
-                Reflections from scholars, physicians, educators, and lifelong Sanskrit learners worldwide.
-              </p>
+              ))}
             </div>
-            <Button href="/media/testimonials" variant="outline" size="md" className="bg-white shadow-xs hover:bg-sky-tint">
-              Read more testimonials →
-            </Button>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((t) => (
-              <article
-                key={t.name}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:border-vyoma-blue/35 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold opacity-80 transition-opacity group-hover:opacity-100"
-                />
-                <div>
-                  <div className="mb-4 flex items-center justify-between gap-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-tint text-amber-gold ring-1 ring-vyoma-blue/10">
-                      <svg width="16" height="14" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
-                        <path d="M9.5 0C4.3 2.1 1 6.7 1 12.2 1 16.5 3.8 19.5 7.4 19.5c2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L9.5 0Zm12.4 0C16.7 2.1 13.4 6.7 13.4 12.2c0 4.3 2.8 7.3 6.4 7.3 2.7 0 4.6-1.9 4.6-4.5 0-2.5-1.8-4.3-4.1-4.3-.7 0-1.4.2-2 .5.5-2.9 2.3-5.6 5.2-7.3L21.9 0Z" />
-                      </svg>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint/80 px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
-                      <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal" />
-                      <span>Verified Learner</span>
-                    </span>
-                  </div>
-                  <blockquote className="whitespace-pre-line font-sans text-[15px] leading-[1.72] text-charcoal/90">
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-                </div>
-                <div>
-                  <div className="mt-6 flex items-center gap-3.5 border-t border-[var(--border-subtle)] pt-4">
-                    {t.image?.url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={t.image.url}
-                        alt={t.image.alt || t.name}
-                        className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-vyoma-blue/15 shadow-xs"
-                      />
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-mist to-white font-display text-sm font-semibold text-vyoma-blue-deep ring-2 ring-vyoma-blue/15 shadow-xs"
-                      >
-                        {getInitials(t.name)}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <div className="font-display text-[15px] font-semibold leading-snug text-vyoma-blue-deep">{t.name}</div>
-                      <div className="mt-0.5 font-sans text-xs leading-snug text-charcoal/70">{t.role}</div>
-                    </div>
-                  </div>
-                  {/* QA Bug 2: shown only for a child testimonial with verified
-                      parental consent (lib/childConsent.mjs). */}
-                  <ChildConsentNotice item={t} className="mt-3" />
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="bg-vyoma-blue-deep px-6 py-10 text-white sm:px-8">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-6 sm:grid-cols-[1fr_auto]">
@@ -419,9 +454,12 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Co-Sponsors (heading text: HOME_TEXT.sponsorsHeading) */}
       <section className="bg-white px-6 py-10 sm:px-8">
         <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-5">
-          <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-charcoal/75">Co-Sponsors</div>
+          {text.sponsorsHeading && (
+            <div className="font-sans text-xs font-bold uppercase tracking-eyebrow text-charcoal/75">{text.sponsorsHeading}</div>
+          )}
           {sponsors.length > 0 && (
             <div className="sponsor-marquee w-full overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_2%,black_98%,transparent)] motion-reduce:[mask-image:none]">
               <div className="sponsor-marquee-track flex items-center gap-5 px-4 sm:px-6 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:px-0">
@@ -474,8 +512,11 @@ function SponsorLogo({ s, tabbable = true }) {
 }
 
 function ActivityCard({ a }) {
-  const meta = ACTIVITY_META[a.title] || {};
-  const description = a.description || meta.summary;
+  const meta = ACTIVITY_ICONS[a.title] || {};
+  // Category: never saved -> today's title-based text; saved empty -> hidden.
+  // Description: exactly as on main (empty -> the built-in summary).
+  const category = resolveActivityCategory(a);
+  const description = resolveActivityDescription(a);
 
   const inner = (
     <div className="group flex h-full min-h-[210px] flex-col justify-between gap-4 rounded-xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] hover:-translate-y-0.5 hover:border-vyoma-blue/40 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -494,9 +535,9 @@ function ActivityCard({ a }) {
               )}
             </div>
           )}
-          {meta.category && (
+          {category && (
             <span className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
-              {meta.category}
+              {category}
             </span>
           )}
         </div>

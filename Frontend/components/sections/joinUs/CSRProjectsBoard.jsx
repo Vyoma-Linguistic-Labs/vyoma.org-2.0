@@ -7,10 +7,13 @@ import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { submitForm } from '@/services/formService';
 import { describeSubmissionError } from '@/lib/formSubmissionErrors.mjs';
 import { trackCsrEnquirySuccess } from '@/components/analytics/formTracking.mjs';
+import { CSR_TEXT_DEFAULTS, resolveCsrFlagship } from '@/lib/joinUsPageText.mjs';
 
-const FLAGSHIP_NAME = 'SSS Experience Center – Vyoma HQ';
+// Flagship project and button/heading labels are CMS-managed (CSR_FLAGSHIP,
+// CSR_TEXT in lib/joinUsPageText.mjs); the defaults are today's content.
+const DEFAULT_FLAGSHIP = resolveCsrFlagship(undefined);
 
-function CSRProjectCard({ p, onPick }) {
+function CSRProjectCard({ p, onPick, partnerLabel }) {
   return (
     <div className="rounded-md border border-[var(--border-subtle)] border-t-[3px] border-t-amber-gold bg-white px-5 py-[22px] transition-all duration-[var(--duration-normal)] ease-[var(--ease-standard)] hover:-translate-y-1 hover:shadow-md">
       <Badge tone="teal">{p.category}</Badge>
@@ -18,7 +21,7 @@ function CSRProjectCard({ p, onPick }) {
       <div className="mb-2.5 font-sans text-[15px] font-bold text-charcoal">{p.cost}</div>
       <p className="mb-4 font-sans text-[15px] leading-normal text-charcoal">{p.body}</p>
       <Button variant="outline" size="sm" onClick={() => onPick(p.name)}>
-        Partner on this
+        {partnerLabel}
       </Button>
     </div>
   );
@@ -100,7 +103,7 @@ function isValidMobileNumber(raw) {
   return digitCount >= 7 && digitCount <= 15;
 }
 
-export function CSRProjectsBoard({ projects: projectsInput }) {
+export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_FLAGSHIP, text = CSR_TEXT_DEFAULTS }) {
   // FORM01: unique per-mount prefix for this form's error-element ids --
   // see ContactForm.jsx's identical comment for the rationale (useId() is
   // stable per mount and guaranteed unique per component instance).
@@ -275,36 +278,45 @@ export function CSRProjectsBoard({ projects: projectsInput }) {
 
   return (
     <>
-      <section className="bg-white px-4 pt-8 sm:px-8">
-        <div className="mx-auto grid max-w-[1100px] items-center gap-6 rounded-md bg-sky-mist px-5 py-6 sm:grid-cols-2 sm:px-7 sm:py-8">
-          <div>
-            <Badge tone="teal">Building Infrastructure / CAPEX</Badge>
-            <h3 className="mt-3.5 mb-1.5 font-sans text-2xl font-bold text-vyoma-blue">{FLAGSHIP_NAME}</h3>
-            <div className="mb-3 font-sans text-xl font-bold text-charcoal">₹15 Crores (excluding land)</div>
-            <p className="mb-[18px] font-sans text-base leading-normal text-charcoal">
-              A unique Sanskrit hub with classrooms, e-learning spaces, library, recording studio, auditorium, meeting rooms, and a research centre.
-            </p>
-            <Button variant="solid" onClick={() => pick(FLAGSHIP_NAME)}>
-              Partner on this
-            </Button>
+      {flagship && (
+        <section className="bg-white px-4 pt-8 sm:px-8">
+          <div className="mx-auto grid max-w-[1100px] items-center gap-6 rounded-md bg-sky-mist px-5 py-6 sm:grid-cols-2 sm:px-7 sm:py-8">
+            <div>
+              {flagship.category && <Badge tone="teal">{flagship.category}</Badge>}
+              <h3 className="mt-3.5 mb-1.5 font-sans text-2xl font-bold text-vyoma-blue">{flagship.name}</h3>
+              {flagship.cost && <div className="mb-3 font-sans text-xl font-bold text-charcoal">{flagship.cost}</div>}
+              {flagship.body && (
+                <p className="mb-[18px] font-sans text-base leading-normal text-charcoal">
+                  {flagship.body}
+                </p>
+              )}
+              <Button variant="solid" onClick={() => pick(flagship.name)}>
+                {text.partnerButton}
+              </Button>
+            </div>
+            <div className="h-[220px] w-full">
+              <ImagePlaceholder
+                src={flagship.image?.url || undefined}
+                alt={flagship.image?.alt || flagship.name}
+                shape="rounded"
+                caption={flagship.imageCaption || '\u00a0'}
+              />
+            </div>
           </div>
-          <div className="h-[220px] w-full">
-            <ImagePlaceholder shape="rounded" caption="Experience Center render" />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="bg-white px-4 py-12 sm:px-8">
         <div className="mx-auto grid max-w-[1100px] grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
-            <CSRProjectCard key={p.name} p={p} onPick={pick} />
+            <CSRProjectCard key={p.name} p={p} onPick={pick} partnerLabel={text.partnerButton} />
           ))}
         </div>
       </section>
 
       <section id="csr-enquiry-form" className="bg-sky-mist px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-[640px]">
-          <h3 className="mb-6 text-center font-sans text-[26px] font-bold text-vyoma-blue">Partner Enquiry</h3>
+          {text.enquiryHeading && <h3 className="mb-6 text-center font-sans text-[26px] font-bold text-vyoma-blue">{text.enquiryHeading}</h3>}
           {status === 'sent' ? (
             <div className="rounded-md bg-white px-6 py-7 text-center">
               <div className="mx-auto mb-4 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-vyoma-blue/10">
@@ -406,7 +418,7 @@ export function CSRProjectsBoard({ projects: projectsInput }) {
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px] text-charcoal"
                 >
                   <option value="">Project of interest</option>
-                  <option>{FLAGSHIP_NAME}</option>
+                  {flagship && <option>{flagship.name}</option>}
                   {projects.map((p) => (
                     <option key={p.name}>{p.name}</option>
                   ))}
@@ -443,7 +455,7 @@ export function CSRProjectsBoard({ projects: projectsInput }) {
                 <p role="alert" className="font-sans text-sm text-red-600">{submitError}</p>
               )}
               <Button variant="solid" type="submit" disabled={status === 'submitting'}>
-                {status === 'submitting' ? 'Sending…' : 'Submit'}
+                {status === 'submitting' ? 'Sending…' : text.submitLabel}
               </Button>
             </form>
           )}

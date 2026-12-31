@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getAboutContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
@@ -148,7 +147,7 @@ function PeopleGroup({ id, index, eyebrow, heading, subtitle, people, bg }) {
 }
 
 export default async function LeadershipPage() {
-  const { BOARD, ADVISORS, COMMITTEE } = await getAboutContent();
+  const { BOARD, ADVISORS, COMMITTEE, CTA_STRIPS } = await getAboutContent();
   const boardMembers = toActiveContentArray(BOARD);
   const advisorMembers = toActiveContentArray(ADVISORS);
   const committeeMembers = toActiveContentArray(COMMITTEE);
@@ -275,14 +274,7 @@ export default async function LeadershipPage() {
         />
       ))}
 
-      <CtaStrip
-        badge="Support our mission"
-        heading="Help keep Sanskrit alive for the next generation."
-        subtext="Your support brings free, authentic Sanskrit learning to people who could never otherwise access it."
-      >
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/about" stripId="support" />
     </div>
   );
 }

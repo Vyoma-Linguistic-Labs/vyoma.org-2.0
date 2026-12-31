@@ -18,6 +18,7 @@
 export const METRIC_SECTIONS = Object.freeze({ INPUT: 'What we invest', IMPACT: 'Reach at scale' });
 
 export const DEFAULT_HEADING = 'The people & work behind Vyoma';
+export const MAX_HEADING_LENGTH = 160;
 export const DEFAULT_CAPTION = '{percent}% toward our goal of {target} by {year}';
 export const DEFAULT_TARGET_COUNT = 1000000;
 export const DEFAULT_TARGET_YEAR = 2032;
@@ -123,6 +124,8 @@ export function mergeOverviewConfig(stored) {
   const stats = bySlot(s.stats);
   const p = isObject(s.progress) ? s.progress : {};
   return {
+    // Missing -> shown; only an explicit false hides the whole widget.
+    visible: s.visible !== false,
     heading: typeof s.heading === 'string' ? s.heading : DEFAULT_HEADING,
     bars: BAR_SLOTS.map((def) => mergeSlot(def, bars.get(def.slot))),
     progress: {
@@ -179,7 +182,9 @@ export function resolveImpactOverview(data) {
       caption: renderCaption(cfg.progress.caption, { percent, target, year }),
     };
   }
-  return { heading: cfg.heading.trim() || DEFAULT_HEADING, bars, progress, stats };
+  // Never saved -> DEFAULT_HEADING (see mergeOverviewConfig); saved empty ->
+  // '' (only the heading is hidden, the rest of the widget stays).
+  return { visible: cfg.visible, heading: cfg.heading.trim(), bars, progress, stats };
 }
 
 // --- Validation (ContentEditorShell `validate(data)` contract) -------------
@@ -206,8 +211,12 @@ export function validateImpactOverview(data) {
     const dup = ids.find((id, i) => ids.indexOf(id) !== i);
     if (dup) return `Two metrics in "${METRIC_SECTIONS[section]}" share the reference "${dup}". Remove one of them, or re-select the metric in the Impact Overview tab.`;
   }
+  if (isObject(data.IMPACT_OVERVIEW) && 'visible' in data.IMPACT_OVERVIEW && typeof data.IMPACT_OVERVIEW.visible !== 'boolean') {
+    return 'Impact Overview: "Show" must be on or off.';
+  }
   const cfg = mergeOverviewConfig(data.IMPACT_OVERVIEW);
-  if (isBlank(cfg.heading)) return 'Impact Overview: the section heading is required.';
+  // The heading is optional: saved empty hides it.
+  if (cfg.heading.trim().length > MAX_HEADING_LENGTH) return `Impact Overview: the section heading can be at most ${MAX_HEADING_LENGTH} characters.`;
   for (const slot of cfg.bars) {
     const err = validateSlot(data, slot, 'bar');
     if (err) return err;
@@ -261,6 +270,7 @@ export function materializeOverview(data, random) {
     return { slot: slot.slot, label: slot.label, section: found.section, metricId: id };
   };
   const overview = {
+    visible: cfg.visible,
     heading: cfg.heading,
     bars: cfg.bars.map(link),
     progress: { ...link(cfg.progress), targetCount: cfg.progress.targetCount, targetYear: cfg.progress.targetYear, caption: cfg.progress.caption },
