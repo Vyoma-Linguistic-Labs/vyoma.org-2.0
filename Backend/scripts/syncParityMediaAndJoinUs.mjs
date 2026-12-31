@@ -26,9 +26,13 @@ async function main() {
   }
 
   const joinUsPatch = {
+    'data.VOLUNTEER_CATEGORIES': joinUs.VOLUNTEER_CATEGORIES,
     'data.VOLUNTEER_FEATURED': joinUs.VOLUNTEER_FEATURED,
+    'data.VOLUNTEER_OPENINGS': joinUs.VOLUNTEER_OPENINGS,
+    'data.VOLUNTEER_STATS': joinUs.VOLUNTEER_STATS,
     'data.VOLUNTEER_STORIES': joinUs.VOLUNTEER_STORIES,
     'data.VOLUNTEER_DIRECTORY': joinUs.VOLUNTEER_DIRECTORY,
+    'data.VOLUNTEER_APPLY_URL': joinUs.VOLUNTEER_APPLY_URL,
     'data.INTERNSHIP_OPENINGS': joinUs.INTERNSHIP_OPENINGS,
   };
   const joinRes = await ContentModel.updateOne({ type: 'pages/join-us' }, { $set: joinUsPatch });

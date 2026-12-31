@@ -66,6 +66,48 @@ function VolunteerFeaturedForm({ value, onChange }) {
   );
 }
 
+function VolunteerOpeningsForm({ value, onChange }) {
+  return (
+    <SimpleRepeatableForm
+      value={value}
+      onChange={onChange}
+      labelKey="taskType"
+      newItemTemplate={{
+        code: '',
+        taskType: '',
+        effortHours: '',
+        sanskritRequired: 'No',
+        languages: '',
+        description: '',
+        active: true,
+      }}
+      fields={[
+        { key: 'code', type: 'text', label: 'Requirement ID (e.g. VR25-001)' },
+        { key: 'taskType', type: 'text', label: 'Type of Task' },
+        { key: 'effortHours', type: 'text', label: 'Estimated Effort (e.g. 10 hrs)' },
+        { key: 'sanskritRequired', type: 'text', label: 'Sanskrit Knowledge Required?' },
+        { key: 'languages', type: 'text', label: 'Required languages' },
+        { key: 'description', type: 'textarea', label: 'Task Description' },
+      ]}
+    />
+  );
+}
+
+function VolunteerStatsForm({ value, onChange }) {
+  return (
+    <SimpleRepeatableForm
+      value={value}
+      onChange={onChange}
+      labelKey="label"
+      newItemTemplate={{ label: '', value: '', active: true }}
+      fields={[
+        { key: 'label', type: 'text', label: 'Metric label' },
+        { key: 'value', type: 'text', label: 'Value (e.g. 51,292)' },
+      ]}
+    />
+  );
+}
+
 function VolunteerStoriesForm({ value, onChange }) {
   return (
     <SimpleRepeatableForm
@@ -285,7 +327,9 @@ function CareerStepsForm({ value, onChange }) {
 
 const SECTIONS = [
   { key: 'TRACKS', label: 'Tracks', description: 'The 5 cards on the Join Us landing page.', publicPath: '/join-us', Form: TracksForm },
-  { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"Where you can help" categories.', publicPath: '/join-us/volunteer', Form: VolunteerCategoriesForm },
+  { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"How You Can Help Us?" categories.', publicPath: '/join-us/volunteer', Form: VolunteerCategoriesForm },
+  { key: 'VOLUNTEER_OPENINGS', label: 'Volunteer: Requirements', description: 'Current Volunteer Requirements cards on /join-us/volunteer.', publicPath: '/join-us/volunteer', Form: VolunteerOpeningsForm },
+  { key: 'VOLUNTEER_STATS', label: 'Volunteer: Stats', description: 'Seva Workforce, Volunteers / Freelancers, and Volunteering Hours metrics.', publicPath: '/join-us/volunteer', Form: VolunteerStatsForm },
   { key: 'VOLUNTEER_FEATURED', label: 'Volunteer: Featured', description: 'Featured volunteer profiles.', publicPath: '/join-us/volunteer', Form: VolunteerFeaturedForm },
   { key: 'VOLUNTEER_STORIES', label: 'Volunteer: Stories', description: 'Transformation stories gallery on /join-us/volunteer.', publicPath: '/join-us/volunteer', Form: VolunteerStoriesForm },
   { key: 'VOLUNTEER_DIRECTORY', label: 'Volunteer: Directory', description: 'Volunteer photo groups (Linguist, Technology, Admin, Promotion).', publicPath: '/join-us/volunteer', Form: VolunteerDirectoryForm },
