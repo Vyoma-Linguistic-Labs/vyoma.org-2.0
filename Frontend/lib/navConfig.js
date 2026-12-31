@@ -35,7 +35,6 @@ export const NAV = [
     label: 'Impact',
     href: '/impact',
     children: [
-      { label: 'Resources', href: '/media/resources' },
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
       { label: 'Where Sanskrit?', href: '/media/where-iks' },
     ],
@@ -84,6 +83,17 @@ export function isHiddenCredibilityPath(href) {
   if (typeof href !== 'string') return false;
   const normalized = href.trim().replace(/\/+$/, '').toLowerCase();
   return HIDDEN_CREDIBILITY_PATHS.includes(normalized);
+}
+
+// Media / Impact sub-pages held in draft and withdrawn from public navigation,
+// landing cards, site search, and sitemap while keeping CMS content and admin
+// draft previews intact.
+export const HIDDEN_MEDIA_PATHS = ['/media/resources'];
+
+export function isHiddenMediaPath(href) {
+  if (typeof href !== 'string') return false;
+  const normalized = href.trim().replace(/\/+$/, '').toLowerCase();
+  return HIDDEN_MEDIA_PATHS.includes(normalized);
 }
 
 export const CONTACT_LINK = { label: 'Contact Us', href: '/contact' };

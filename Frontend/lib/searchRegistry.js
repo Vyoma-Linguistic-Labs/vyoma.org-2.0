@@ -64,7 +64,6 @@ export const SEARCH_REGISTRY = [
   { path: '/media/gallery', title: 'Gallery', description: "Moments from Vyoma's work, events, outreach, and recognition." },
   { path: '/media/newsletter', title: 'Newsletter', description: "Our journey in Vyoma's own words — milestones, programmes, and moments, issue by issue since 2011." },
   { path: '/media/press', title: 'Press', description: "Vyoma's work in the words of others, across newspapers, radio, and magazines." },
-  { path: '/media/resources', title: 'Where Sanskrit?', description: 'A curated compilation of Sanskrit repositories, video learning, dictionaries, computational tools, and eLearning links.' },
   { path: '/media/testimonials', title: 'Testimonials', description: 'In their own words, learners across India and the world on what Vyoma has meant to them.' },
   { path: '/media/what-sanskrit', title: 'What Sanskrit?', description: 'Illustrative representation of the knowledge repository in Sanskrit, with introductory Vyoma courses grouped by traditional shastra.' },
   { path: '/media/where-iks', title: 'Where Sanskrit?', description: 'O-MANTRI — a curated directory of Indian Knowledge Systems resources, organised into Universal, Domain Specific, and Auxiliary Tools series.' },

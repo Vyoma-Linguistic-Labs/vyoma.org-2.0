@@ -58,7 +58,7 @@ export default async function WhatSanskritPage() {
 
           <div className="flex justify-center pt-2">
             <Link
-              href="/media/resources"
+              href="/media/where-iks"
               className="inline-flex items-center gap-2 rounded-full bg-vyoma-blue px-7 py-3 font-sans text-sm font-bold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-vyoma-blue-deep hover:shadow-hover"
             >
               <span>Where Sanskrit?</span>

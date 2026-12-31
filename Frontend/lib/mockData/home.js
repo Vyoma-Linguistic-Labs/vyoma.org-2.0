@@ -100,7 +100,7 @@ export const HOME_ACTIVITIES = [
     title: 'Where SSS?',
     description: null,
     icon: null,
-    link: { label: 'Explore Now', href: '/media/resources', external: false },
+    link: { label: 'Explore Now', href: '/media/where-iks', external: false },
     active: true,
   },
 ];

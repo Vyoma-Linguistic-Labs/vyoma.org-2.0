@@ -47,7 +47,6 @@ const STATIC_ROUTES = [
   '/media/testimonials',
   '/media/newsletter',
   '/media/gallery',
-  '/media/resources',
   '/join-us',
   '/join-us/volunteer',
   '/join-us/internship',

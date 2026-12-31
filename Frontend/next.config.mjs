@@ -82,7 +82,7 @@ const nextConfig = {
       { source: '/media/blog/:path*', destination: '/blog/:path*', permanent: true },
       { source: '/where-iks', destination: '/media/where-iks', permanent: true },
       { source: '/what-sanskrit', destination: '/media/what-sanskrit', permanent: true },
-      { source: '/where-sanskrit', destination: '/media/resources', permanent: true },
+      { source: '/where-sanskrit', destination: '/media/where-iks', permanent: false },
       { source: '/why-sanskrit', destination: '/blog/why-sanskrit-is-not-finished-it-is-alive', permanent: true },
     ];
   },

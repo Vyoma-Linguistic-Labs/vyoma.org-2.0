@@ -154,10 +154,11 @@ test('/media/newsletter activates Newsletter under Credibility only, and Media i
   assert.equal(isNavGroupActive(media, NAV, (href) => isRouteActive('/media/newsletter', href)), false);
 });
 
-test('/media/resources, /media/what-sanskrit, and /media/where-iks activate Impact only, and Media is not spuriously active', () => {
+test('/media/what-sanskrit and /media/where-iks activate Impact only, and Media is not spuriously active (Resources removed)', () => {
   const impact = groupByLabel('Impact');
   const media = groupByLabel('Media');
-  for (const href of ['/media/resources', '/media/what-sanskrit', '/media/where-iks']) {
+  assert.equal(impact.children.some((c) => c.href === '/media/resources' || c.label === 'Resources'), false);
+  for (const href of ['/media/what-sanskrit', '/media/where-iks']) {
     assert.equal(getActiveSubmenuHref(href, desktopCandidates(impact)), href);
     assert.equal(isNavGroupActive(impact, NAV, (candidate) => isRouteActive(href, candidate)), true);
     assert.equal(isNavGroupActive(media, NAV, (candidate) => isRouteActive(href, candidate)), false);
