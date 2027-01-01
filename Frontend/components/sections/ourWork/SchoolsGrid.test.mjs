@@ -39,7 +39,10 @@ test('Backend seedData/ourWork.js includes the exact same Samskrita name and all
   }
 });
 
-test('SchoolsGrid.jsx renders the approved Samskrita banner and each school sanskritName', () => {
+test('SchoolsGrid.jsx renders the approved Samskrita banner, each school sanskritName, and distinct SVG icons for all 7 schools', () => {
   assert.match(gridSrc, /व्योम-वाग्विज्ञान-विद्यापीठम्/);
   assert.match(gridSrc, /s\.sanskritName/);
+  for (const key of ['SOL', 'SOAE', 'SOS', 'SIKS', 'SOFT', 'SOT', 'SOIL']) {
+    assert.ok(gridSrc.includes(`case '${key}':`), `Expected icon branch for ${key}`);
+  }
 });
