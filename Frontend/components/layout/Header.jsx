@@ -280,7 +280,7 @@ function MobileNavPanel({ panelId, isActive, activeSubmenuHref, openGroup, setOp
   return (
     <div ref={panelRef} id={panelId} role="dialog" aria-modal="true" aria-label="Site navigation" className="fixed inset-0 z-40 xl:hidden">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
-      <div className="absolute inset-x-0 top-0 max-h-screen overflow-y-auto bg-gradient-to-b from-vyoma-blue-darker to-vyoma-blue-deep px-6 pb-8 pt-4 shadow-hover">
+      <div className="absolute inset-x-0 top-0 max-h-screen overflow-y-auto overscroll-contain bg-gradient-to-b from-vyoma-blue-darker to-vyoma-blue-deep px-6 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 shadow-hover scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] supports-[height:100dvh]:max-h-dvh md:scroll-pb-0 md:pb-8">
         <div className="mb-4 flex items-center justify-between">
           <Link href="/" onClick={onNavigate}>
             <Image src="/images/logo-white.png" alt="Vyoma" width={208} height={101} className="h-[64px] w-auto" />
@@ -693,7 +693,7 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
         if (!res.ok) return;
         const data = await res.json();
         if (!controller.signal.aborted) {
-          setSuggest(data);
+          setSuggest({ ...data, forQuery: trimmed });
         }
       } catch {
         // Ignore aborts or transient errors; Enter still goes to /search
@@ -723,8 +723,12 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
 
   const isDark = tone === 'dark';
   const trimmed = value.trim();
-  const hasResults = (suggest?.results?.length || 0) > 0;
-  const quickChips = suggest?.suggestions?.length ? suggest.suggestions : QUICK_SEARCH_GUIDE;
+  // Only use suggestions fetched for the keyword currently typed -- a payload
+  // from an earlier keyword must never drive the results list, the typo
+  // notice or the "View all results" target while the new one is loading.
+  const activeSuggest = !trimmed || suggest?.forQuery === trimmed ? suggest : null;
+  const hasResults = (activeSuggest?.results?.length || 0) > 0;
+  const quickChips = activeSuggest?.suggestions?.length ? activeSuggest.suggestions : QUICK_SEARCH_GUIDE;
 
   const navigateDirect = (href) => {
     setValue('');
@@ -842,10 +846,10 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
             {loadingSuggest && <span className="font-sans text-mini text-charcoal/55">Searching…</span>}
           </div>
 
-          {suggest?.correctedFrom && suggest?.correctedTo && (
+          {activeSuggest?.correctedFrom && activeSuggest?.correctedTo && (
             <div className="mb-2.5 rounded-lg border border-vyoma-blue/20 bg-sky-tint px-2.5 py-1.5 font-sans text-xs text-vyoma-blue-deep">
               Auto-fixed typo: showing matches for{' '}
-              <strong className="font-semibold">&ldquo;{suggest.correctedTo}&rdquo;</strong>
+              <strong className="font-semibold">&ldquo;{activeSuggest.correctedTo}&rdquo;</strong>
             </div>
           )}
 
@@ -872,7 +876,7 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
           {trimmed && hasResults && (
             <div>
               <ul className="flex max-h-[260px] flex-col gap-1 overflow-y-auto">
-                {suggest.results.map((r) => (
+                {activeSuggest.results.map((r) => (
                   <li key={r.href}>
                     <button
                       type="button"
@@ -890,11 +894,11 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
               </ul>
               <button
                 type="button"
-                onClick={() => runSuggestedQuery(suggest?.correctedTo || trimmed)}
+                onClick={() => runSuggestedQuery(activeSuggest?.correctedTo || trimmed)}
                 className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-vyoma-blue/20 bg-sky-tint px-3 py-1.5 font-sans text-xs font-semibold text-vyoma-blue hover:bg-sky-mist"
               >
                 <span>
-                  View all {suggest?.total || ''} results for &ldquo;{suggest?.correctedTo || trimmed}&rdquo;
+                  View all {activeSuggest?.total || ''} results for &ldquo;{activeSuggest?.correctedTo || trimmed}&rdquo;
                 </span>
                 <span aria-hidden="true">→</span>
               </button>
