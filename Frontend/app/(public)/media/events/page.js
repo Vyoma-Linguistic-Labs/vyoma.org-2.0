@@ -49,7 +49,7 @@ export default async function EventsPage() {
                 </span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal ring-1 ring-vyoma-blue/10">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal ring-1 ring-vyoma-blue/10">
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                       <span>Upcoming Events</span>
                     </span>
@@ -57,7 +57,7 @@ export default async function EventsPage() {
                       No scheduled events right now
                     </h2>
                   </div>
-                  <p className="mt-0.5 font-sans text-xs text-charcoal/75 sm:text-[13px]">
+                  <p className="mt-0.5 font-sans text-xs text-charcoal/75 sm:text-caption">
                     Check back soon for new talks, workshops, and Sanskrit gatherings — or get notified by email.
                   </p>
                 </div>

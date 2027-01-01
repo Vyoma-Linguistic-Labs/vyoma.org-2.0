@@ -86,7 +86,7 @@ function SearchResultCard({ item, query, onJumpToCategory }) {
     <article className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-vyoma-blue bg-white p-4 shadow-xs transition-shadow hover:shadow-card sm:p-5">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
         {item.series ? (
-          <div className="inline-flex items-center rounded-full bg-sky-mist/80 px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue-deep">
+          <div className="inline-flex items-center rounded-full bg-sky-mist/80 px-2.5 py-0.5 font-sans text-mini font-bold text-vyoma-blue-deep">
             <HighlightText text={item.series} query={query} />
           </div>
         ) : <span />}
@@ -94,13 +94,13 @@ function SearchResultCard({ item, query, onJumpToCategory }) {
           <button
             type="button"
             onClick={() => onJumpToCategory(item.domain)}
-            className="font-sans text-[11px] font-bold text-vyoma-blue hover:underline"
+            className="font-sans text-mini font-bold text-vyoma-blue hover:underline"
           >
             Open in directory ↓
           </button>
         )}
       </div>
-      <div className="mb-1.5 font-sans text-[13px] text-charcoal/75">
+      <div className="mb-1.5 font-sans text-caption text-charcoal/75">
         <strong className="text-vyoma-blue-deep">Domain:</strong>{' '}
         <HighlightText text={item.domain || '-'} query={query} />
       </div>
@@ -283,7 +283,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
           </div>
         </div>
 
-        <p className="mt-3.5 rounded-lg bg-sky-tint/60 px-4 py-2 text-center font-sans text-xs leading-relaxed text-charcoal/75 sm:text-[13px]">
+        <p className="mt-3.5 rounded-lg bg-sky-tint/60 px-4 py-2 text-center font-sans text-xs leading-relaxed text-charcoal/75 sm:text-caption">
           The search feature performs a <strong>keyword-based search</strong> across the available links. If you are unable to locate the desired resource, we encourage you to browse the thematic sections and tabs below, where you may discover related content organized under broader subject areas.
         </p>
 
@@ -387,7 +387,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
                   setSearch('');
                   setPage(1);
                 }}
-                className={`rounded-full border px-3.5 py-1.5 font-sans text-[13px] font-semibold transition-all duration-[var(--duration-fast)] ${
+                className={`rounded-full border px-3.5 py-1.5 font-sans text-caption font-semibold transition-all duration-[var(--duration-fast)] ${
                   active
                     ? 'border-vyoma-blue bg-vyoma-blue text-white shadow-xs'
                     : 'border-[var(--border-subtle)] bg-sky-tint/70 text-vyoma-blue-deep hover:border-vyoma-blue/40 hover:bg-sky-mist/70'
@@ -534,7 +534,7 @@ export function WhereIksExplorer({ series, categories, categoryMeta = {}, rows }
               </>
             )}
 
-            <p className="mt-4 font-sans text-[13px] text-charcoal/70">
+            <p className="mt-4 font-sans text-caption text-charcoal/70">
               Showing {rangeStart} to {rangeEnd} of {filtered.length} entries.
             </p>
 

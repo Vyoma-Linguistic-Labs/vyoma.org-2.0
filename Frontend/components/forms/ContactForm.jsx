@@ -193,7 +193,7 @@ export function ContactForm({ subject = 'General inquiry', showRoleBanner = fals
     );
   }
 
-  const errorText = 'mt-1 font-sans text-[13px] text-red-600';
+  const errorText = 'mt-1 font-sans text-caption text-red-600';
 
   return (
     <form onSubmit={handleSubmit} onBlur={handleBlur} noValidate className="flex flex-col gap-3.5">

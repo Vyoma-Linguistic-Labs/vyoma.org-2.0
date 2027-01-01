@@ -123,13 +123,13 @@ export function BlogCard({ post, large = false }) {
         {post.categories?.[0] && (
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
             {large && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-mist px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-mist px-2.5 py-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>Featured</span>
               </span>
             )}
             <span
-              className={`inline-flex items-center rounded-full px-3 py-1 font-sans text-[11px] font-bold tracking-wide shadow-sm ${getCategoryBadgeTone(primaryCategory)}`}
+              className={`inline-flex items-center rounded-full px-3 py-1 font-sans text-mini font-bold tracking-wide shadow-sm ${getCategoryBadgeTone(primaryCategory)}`}
             >
               {post.categories[0]}
             </span>
@@ -139,7 +139,7 @@ export function BlogCard({ post, large = false }) {
         {!post.categories?.[0] && (
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             {large && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-mist px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-mist px-2.5 py-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
                 Featured
               </span>
             )}
@@ -155,7 +155,7 @@ export function BlogCard({ post, large = false }) {
         </p>
 
         {(formattedDate || authorName || readMinutes) && (
-          <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[12px] font-medium text-charcoal/70">
+          <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-xs font-medium text-charcoal/70">
             {authorName && (
               <span className="inline-flex items-center gap-1.5">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-vyoma-blue/80">

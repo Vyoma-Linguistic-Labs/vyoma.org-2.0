@@ -277,7 +277,7 @@ export function ZoomableImageModal({
 
       <p
         onClick={(e) => e.stopPropagation()}
-        className="mx-auto mt-2 text-center font-sans text-[11px] text-white/70"
+        className="mx-auto mt-2 text-center font-sans text-mini text-white/70"
       >
         Click + / −, scroll wheel, or double-click image to zoom · Drag to pan when zoomed in · Esc to close
       </p>

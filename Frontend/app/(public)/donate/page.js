@@ -96,7 +96,7 @@ export default async function DonatePage({ searchParams }) {
             {HERO.citation && (
               <>
                 <span aria-hidden="true" className="text-vyoma-blue/25">·</span>
-                <span className="font-sans text-[11px] font-semibold uppercase tracking-eyebrow text-teal">{HERO.citation}</span>
+                <span className="font-sans text-mini font-semibold uppercase tracking-eyebrow text-teal">{HERO.citation}</span>
               </>
             )}
           </div>
@@ -129,7 +129,7 @@ export default async function DonatePage({ searchParams }) {
         <div className="mx-auto max-w-[1200px]">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-xs">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal" />
                 <span>Stewardship Options</span>
               </div>
@@ -146,7 +146,7 @@ export default async function DonatePage({ searchParams }) {
             <div className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-vyoma-blue bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] hover:-translate-y-0.5 hover:border-vyoma-blue/40 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <div>
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-vyoma-blue">
+                  <span className="rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-semibold uppercase tracking-wider text-vyoma-blue">
                     Recurring Giving
                   </span>
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-tint text-vyoma-blue-deep">
@@ -175,7 +175,7 @@ export default async function DonatePage({ searchParams }) {
             <div className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-amber-gold bg-white p-6 shadow-card transition-all duration-[var(--duration-normal)] hover:-translate-y-0.5 hover:border-vyoma-blue/40 hover:shadow-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0">
               <div>
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-amber-gold/30 bg-amber-gold/10 px-2.5 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-charcoal">
+                  <span className="rounded-full border border-amber-gold/30 bg-amber-gold/10 px-2.5 py-0.5 font-sans text-mini font-semibold uppercase tracking-wider text-charcoal">
                     Institutional &amp; Endowment
                   </span>
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-tint text-vyoma-blue-deep">
@@ -203,7 +203,7 @@ export default async function DonatePage({ searchParams }) {
                   Direct domestic &amp; international wire transfer details
                 </p>
               </div>
-              <span className="rounded-full border border-vyoma-blue/20 bg-sky-tint px-3 py-1 font-sans text-[11px] font-semibold uppercase tracking-wider text-vyoma-blue-deep">
+              <span className="rounded-full border border-vyoma-blue/20 bg-sky-tint px-3 py-1 font-sans text-mini font-semibold uppercase tracking-wider text-vyoma-blue-deep">
                 NEFT · RTGS · IMPS · SWIFT
               </span>
             </div>
@@ -214,7 +214,7 @@ export default async function DonatePage({ searchParams }) {
                   <div className="font-sans text-sm font-bold text-vyoma-blue-deep">
                     Indian account{bank.indiaBankName ? ` — ${bank.indiaBankName}` : ''}
                   </div>
-                  <span className="shrink-0 rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue">
+                  <span className="shrink-0 rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue">
                     80G Eligible
                   </span>
                 </div>
@@ -239,7 +239,7 @@ export default async function DonatePage({ searchParams }) {
                   <div className="font-sans text-sm font-bold text-vyoma-blue-deep">
                     FCRA account{bank.fcraBankName ? ` — ${bank.fcraBankName}` : ''}
                   </div>
-                  <span className="shrink-0 rounded-full border border-teal/25 bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-teal">
+                  <span className="shrink-0 rounded-full border border-teal/25 bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-teal">
                     Foreign / NRI
                   </span>
                 </div>

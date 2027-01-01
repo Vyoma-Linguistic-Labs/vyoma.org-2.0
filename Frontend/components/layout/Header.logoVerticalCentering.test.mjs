@@ -20,7 +20,8 @@ const source = fs.readFileSync(path.join(__dirname, 'Header.jsx'), 'utf8');
 
 test('header/nav uses standard sticky full-width white header flex ROW (items-center)', () => {
   assert.match(source, /<header className="sticky top-0 z-40">/);
-  assert.match(source, /<nav className="border-b border-\[var\(--border-subtle\)\] bg-white\/95 backdrop-blur-sm">/);
+  // Solid white navbar (no backdrop-filter): keeps nav and Donate text rendered sharply.
+  assert.match(source, /<nav className="border-b border-\[var\(--border-subtle\)\] bg-white">/);
   assert.match(source, /max-w-\[1240px\] items-center justify-between gap-(?:2|4)/);
   assert.doesNotMatch(source, /flex-col justify-center gap-2\.5 bg-vyoma-blue/);
 });
@@ -34,7 +35,7 @@ test('the logo is the first flex child of the header row before the nav row', ()
 });
 
 test('the desktop nav links live inside navRowRef', () => {
-  assert.match(source, /<div ref=\{navRowRef\} className="hidden (?:shrink-0 )?md:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)(?: xl:gap-[56])?">/);
+  assert.match(source, /<div ref=\{navRowRef\} className="hidden (?:shrink-0 )?xl:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)(?: xl:gap-[56])?">/);
 });
 
 test('centering uses only plain flexbox alignment -- no arbitrary margins or transforms on the logo', () => {
@@ -50,15 +51,15 @@ test('the logo stays on the left, never horizontally centered', () => {
 });
 
 test('the compact logo height and intrinsic 1552x754 aspect-ratio props are preserved on desktop', () => {
-  assert.match(source, /<Image src="\/images\/Vyoma_logo\.png" alt="Vyoma" width=\{1552\} height=\{754\} priority className="(?:h-11 w-auto lg:h-12 xl:h-14|h-9 w-auto xl:h-11|h-10 w-auto sm:h-11)" \/>/);
-  assert.match(source, /backdrop-blur-sm/);
+  assert.match(source, /<Image src="\/images\/Vyoma_logo\.png" alt="Vyoma" width=\{1552\} height=\{754\} priority className="relative -left-1 h-12 w-auto xl:-left-6 xl:h-16" \/>/);
+  assert.doesNotMatch(source, /<nav className="[^"]*backdrop-blur/);
 });
 
 test('search, Contact Us, Donate, the desktop nav-links row, dropdown positioning and the mobile toggle/panel are preserved', () => {
   assert.match(source, /<SearchBox tone="light" \/>/);
   assert.match(source, /<NavLink href=\{CONTACT_LINK\.href\}/);
   assert.match(source, /onClick=\{openDonate\}/);
-  assert.match(source, /<div ref=\{navRowRef\} className="hidden (?:shrink-0 )?md:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)(?: xl:gap-[56])?">/);
+  assert.match(source, /<div ref=\{navRowRef\} className="hidden (?:shrink-0 )?xl:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)(?: xl:gap-[56])?">/);
   assert.match(source, /top-\[calc\(100%\+10px\)\]/);
   assert.match(source, /toggleMobileMenu/);
   assert.match(source, /h-\[64px\]/);

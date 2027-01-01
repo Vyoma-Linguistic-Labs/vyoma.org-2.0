@@ -28,7 +28,7 @@ test('the Media dropdown includes Press, Events, Testimonials, and Gallery in or
 });
 
 test('this applies to every multi-child nav item\'s dropdown generically (NavItem is one shared component, not duplicated per label)', () => {
-  assert.match(source, /function NavItem\(\{ item, isActive, activeSubmenuHref, openItem, setOpenItem \}\)/);
+  assert.match(source, /function NavItem\(\{ item, isActive, activeSubmenuHref, openItem, setOpenItem, onHoverOpen, onHoverLeave, onHoverPlainLink \}\)/);
   const navItemMatches = source.match(/function NavItem\(/g) || [];
   assert.equal(navItemMatches.length, 1, 'expected exactly one shared NavItem definition, not a per-label duplicate');
 });
@@ -36,7 +36,7 @@ test('this applies to every multi-child nav item\'s dropdown generically (NavIte
 test('the existing outside-click/Escape close handling, hover-to-open, and z-30 stacking are all unchanged -- this is a height/scroll-only fix', () => {
   assert.match(source, /function handleOutsideClick\(e\) \{/);
   assert.match(source, /if \(e\.key === 'Escape'\) setOpenItem\(null\);/);
-  assert.match(source, /onMouseEnter=\{\(\) => setOpenItem\(item\.label\)\}/);
+  assert.match(source, /onMouseEnter=\{\(\) => onHoverOpen\(item\.label\)\}/);
 });
 
 test('`header` establishes its own stacking context (explicit z-40)', () => {

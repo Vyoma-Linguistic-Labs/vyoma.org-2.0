@@ -74,17 +74,17 @@ export default async function InternshipPage() {
                     <div className="max-w-[78ch]">
                       <div className="flex flex-wrap items-center gap-2">
                         {o.code && (
-                          <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-teal">
+                          <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-wide text-teal">
                             {o.code}
                           </span>
                         )}
                         {o.department && (
-                          <span className="rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep">
+                          <span className="rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue-deep">
                             {o.department}
                           </span>
                         )}
                         {o.mode && (
-                          <span className="rounded-full bg-amber-gold/20 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-charcoal">
+                          <span className="rounded-full bg-amber-gold/20 px-2.5 py-0.5 font-sans text-mini font-semibold text-charcoal">
                             {o.mode}
                           </span>
                         )}

@@ -42,7 +42,7 @@ export default async function WhereIksPage() {
         <div className="mx-auto flex max-w-[1180px] flex-col gap-8">
           {/* Verbatim O-MANTRI Header, Overview, Note & Review Date */}
           <div className="rounded-2xl border border-vyoma-blue/15 border-t-4 border-t-vyoma-blue bg-gradient-to-br from-sky-mist/55 via-white to-sky-tint/45 px-5 py-6 text-center shadow-card sm:px-10 sm:py-8">
-            <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
+            <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-mini font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
               <span className="h-2 w-2 rounded-full bg-amber-gold" />
               <span>700+ Curated IKS Links · Links are Reviewed and Updated as of Q 1, 2026</span>
             </div>

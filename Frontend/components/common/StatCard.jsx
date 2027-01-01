@@ -15,7 +15,7 @@ export function StatCard({ value, label, icon }) {
           {value}
         </div>
       </div>
-      <div className="mt-2 font-sans text-[13px] font-medium leading-snug text-charcoal/80">{label}</div>
+      <div className="mt-2 font-sans text-caption font-medium leading-snug text-charcoal/80">{label}</div>
     </div>
   );
 }

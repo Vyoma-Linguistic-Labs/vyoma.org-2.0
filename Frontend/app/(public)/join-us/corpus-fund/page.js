@@ -44,7 +44,7 @@ export default async function CorpusFundPage() {
         <div className="mx-auto max-w-[1060px] space-y-8">
           <div className="rounded-2xl border border-vyoma-blue/12 bg-white p-6 shadow-card sm:p-8">
             {text.eyebrow && (
-              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>{text.eyebrow}</span>
               </div>
@@ -82,7 +82,7 @@ export default async function CorpusFundPage() {
                   <div className="min-w-0">
                     {item.title && <div className="font-display text-[15px] font-semibold text-vyoma-blue-deep">{item.title}</div>}
                     {item.body && (
-                      <p className="mt-0.5 m-0 font-sans text-xs leading-relaxed text-charcoal/75 sm:text-[13px]">
+                      <p className="mt-0.5 m-0 font-sans text-xs leading-relaxed text-charcoal/75 sm:text-caption">
                         {item.body}
                       </p>
                     )}

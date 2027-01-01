@@ -26,10 +26,32 @@
   --font-sans: var(--font-source-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* tokens/typography.css */
-  --text-eyebrow: 11px;
-  --text-nav: 14px;
-  --text-body-size: 16px;
-  --text-small: 13px;
+  --text-eyebrow: 13px;
+  --text-nav: 16px;
+  --text-body-size: 17px;
+  --text-small: 15px;
+
+  /* Readability floor for small type (fix/typography-donation-button).
+   * Tailwind's default small tiers read too small on the public site, so the
+   * body (17px) and the xs/sm/base/lg/xl tiers are raised one step centrally
+   * here; text-2xl and larger headings are unchanged.
+   * text-tiny / text-mini / text-caption replace the former arbitrary
+   * text-[8px] / text-[10px|11px] / text-[13px] sizes in public code. They
+   * intentionally have no --line-height companion, so (like the arbitrary
+   * sizes they replace) they set font-size only and keep inherited leading. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: calc(1.25 / 0.875);
+  --text-sm: 1rem;
+  --text-sm--line-height: calc(1.5 / 1);
+  --text-base: 1.0625rem;
+  --text-base--line-height: calc(1.625 / 1.0625);
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: calc(1.75 / 1.1875);
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: calc(1.875 / 1.3125);
+  --text-tiny: 12px;
+  --text-mini: 13px;
+  --text-caption: 15px;
   --text-h3: 20px;
   --text-h2: 34px;
   --text-h1: 48px;
@@ -1178,4 +1200,20 @@
     border: none !important;
     padding: 0 !important;
   }
+}
+
+/* Admin dashboard keeps Tailwind's original small text sizes; the larger
+   text-xs / text-sm tokens above are for the public website's readability. */
+.admin-type-scale {
+  font-size: 16px;
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
 }

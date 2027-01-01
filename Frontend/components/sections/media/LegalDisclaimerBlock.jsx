@@ -39,7 +39,7 @@ export function LegalDisclaimerBlock({
         </div>
       )}
 
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/30 p-5 font-sans text-xs leading-relaxed text-charcoal/80 shadow-xs sm:p-6 sm:text-[13px]">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-sky-tint/30 p-5 font-sans text-xs leading-relaxed text-charcoal/80 shadow-xs sm:p-6 sm:text-caption">
         <div className="mb-2.5 flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2 font-bold uppercase tracking-wider text-vyoma-blue-deep">
           <span>Disclaimer</span>
         </div>

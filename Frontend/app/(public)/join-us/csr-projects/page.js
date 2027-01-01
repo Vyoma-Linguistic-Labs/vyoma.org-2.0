@@ -33,7 +33,7 @@ export default async function CsrProjectsPage() {
         <div className="relative mx-auto max-w-[740px]">
           <h1 className="mx-auto mb-1.5 font-display text-xl font-semibold leading-[1.15] tracking-tight text-vyoma-blue-deep sm:text-[26px]">{text.pageTitle}</h1>
           {text.intro && (
-            <p className="mx-auto mb-2.5 max-w-[540px] font-sans text-xs leading-snug text-charcoal/80 sm:text-[13px]">
+            <p className="mx-auto mb-2.5 max-w-[540px] font-sans text-xs leading-snug text-charcoal/80 sm:text-caption">
               {text.intro}
             </p>
           )}
@@ -46,7 +46,7 @@ export default async function CsrProjectsPage() {
         <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 rounded-xl border border-vyoma-blue/15 border-l-4 border-l-amber-gold bg-sky-tint/55 px-4 py-2.5 sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
             {text.mandatesBadge && (
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>{text.mandatesBadge}</span>
               </span>

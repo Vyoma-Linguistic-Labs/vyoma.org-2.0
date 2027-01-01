@@ -116,7 +116,7 @@ function ResourcesTableInner({ categories, rows }) {
             className="rounded-xl border border-[var(--border-subtle)] bg-white p-4 shadow-xs"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="inline-flex shrink-0 items-center rounded-md bg-sky-mist px-2 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue tabular-nums">
+              <span className="inline-flex shrink-0 items-center rounded-md bg-sky-mist px-2 py-0.5 font-sans text-mini font-bold text-vyoma-blue tabular-nums">
                 #{startIndex + i + 1}
               </span>
               <a

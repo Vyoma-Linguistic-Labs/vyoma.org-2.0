@@ -122,7 +122,7 @@ export default async function SearchPage({ searchParams }) {
       {/* UI-07A: brought in line with the approved Sky Mist/Vyoma
           Blue/Charcoal combination (was solid Vyoma Blue with white text). */}
       <section className="border-b border-[var(--border-subtle)] bg-sky-mist px-4 py-5 text-center sm:px-8 sm:py-6">
-        <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/80 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+        <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/80 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-xs">
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-vyoma-blue" />
           <span>Smart Site Search</span>
         </div>
@@ -249,7 +249,7 @@ export default async function SearchPage({ searchParams }) {
                     <Link href={r.href} prefetch={false} className="font-sans text-lg font-bold text-vyoma-blue hover:underline">
                       {r.title}
                     </Link>
-                    <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-medium text-vyoma-blue-deep/80">
+                    <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-medium text-vyoma-blue-deep/80">
                       {r.href}
                     </span>
                   </div>
