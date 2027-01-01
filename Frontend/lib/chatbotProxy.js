@@ -4,8 +4,6 @@
 import { extractTrustedClientIp } from './clientIp.js';
 
 const UPSTREAM_CHATBOT_API = 'https://cross-platform-chatbot.ai.vyoma.org/v1/chat';
-const PREVIEW_CHATBOT_API = 'https://cross-platform-chatbot.ai.vyoma.org/staging-chat/v1/chat';
-const STAGING_ORIGIN = 'https://new.vyoma.org';
 const ALLOWED_PLATFORM_ID = 'vyoma';
 const MAX_MESSAGE_LEN = 2000;
 const RATE_WINDOW_MS = 60_000;
@@ -83,14 +81,9 @@ export async function handleChatbotRequest(request, { fetchImpl = fetch } = {}) 
         ? body.session_id.trim().slice(0, 120)
         : `vyoma-${Date.now()}`;
 
-    // Nginx passes the original host. Require the matching browser origin too.
-    // Never use a client-supplied URL or pass visitor credentials upstream.
-    const preview = request.headers.get('host') === 'new.vyoma.org' &&
-      request.headers.get('origin') === STAGING_ORIGIN;
-    const upstreamRes = await fetchImpl(preview ? PREVIEW_CHATBOT_API : UPSTREAM_CHATBOT_API, {
+    const upstreamRes = await fetchImpl(UPSTREAM_CHATBOT_API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(preview ? { Origin: STAGING_ORIGIN } : {}) },
-      redirect: 'error',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         platform_id: ALLOWED_PLATFORM_ID,
         message,

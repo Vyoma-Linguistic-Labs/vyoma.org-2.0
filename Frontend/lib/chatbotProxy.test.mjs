@@ -109,24 +109,3 @@ test('a timeout gives a friendly 502', async () => {
   assert.equal(res.status, 502);
   assert.match((await res.json()).error, /took too long/);
 });
-
-test('only same-site staging chat reaches preview, retaining the Vyoma scope', async () => {
-  clearChatbotRateLimitForTests();
-  for (const [host, origin, preview] of [
-    ['new.vyoma.org', 'https://new.vyoma.org', true],
-    ['vyoma.org', 'https://vyoma.org', false],
-    ['vyoma.org', 'https://new.vyoma.org', false],
-    ['new.vyoma.org', 'https://new.vyoma.org.example.com', false],
-  ]) {
-    const fetchImpl = okFetch();
-    const request = chatRequest({ message: 'Open Annual Reports', platform_id: 'all' },
-      { host, origin, authorization: 'Bearer fixture', cookie: 'session=fixture' });
-    await handleChatbotRequest(request, { fetchImpl });
-    const { url, init } = fetchImpl.calls[0];
-    assert.equal(url, 'https://cross-platform-chatbot.ai.vyoma.org' + (preview ? '/staging-chat' : '') + '/v1/chat');
-    assert.equal(JSON.parse(init.body).platform_id, 'vyoma');
-    assert.equal(new Headers(init.headers).get('origin'), preview ? origin : null);
-    assert.equal(new Headers(init.headers).get('authorization'), null);
-    assert.equal(new Headers(init.headers).get('cookie'), null);
-  }
-});
