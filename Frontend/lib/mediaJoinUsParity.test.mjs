@@ -35,8 +35,13 @@ describe('Old website parity for Events, Gallery, Newsletter, Volunteer, Interns
     assert.match(clientSrc, /Special Issues/);
   });
 
-  it('volunteer page carries featured portraits, transformation stories, and all 4 community directories', () => {
+  it('volunteer page carries featured portraits, open requirements, all 6 categories, stats, apply link, stories, and 4 community directories', () => {
     assert.ok(media.GALLERY_ALBUMS.length > 0);
+    assert.equal(joinUs.VOLUNTEER_CATEGORIES.length, 6);
+    assert.ok(joinUs.VOLUNTEER_CATEGORIES.some((c) => /Your Seva/i.test(c.title)));
+    assert.equal(joinUs.VOLUNTEER_OPENINGS.length, 6);
+    assert.equal(joinUs.VOLUNTEER_STATS.length, 3);
+    assert.match(joinUs.VOLUNTEER_APPLY_URL || '', /^https:\/\/docs\.google\.com\/forms\//);
     assert.ok(joinUs.VOLUNTEER_FEATURED.length >= 4);
     assert.ok(joinUs.VOLUNTEER_FEATURED.every((v) => v.image?.url));
     assert.equal(joinUs.VOLUNTEER_STORIES.length, 10);

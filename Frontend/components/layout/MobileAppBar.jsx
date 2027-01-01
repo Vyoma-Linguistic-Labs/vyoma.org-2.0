@@ -119,7 +119,7 @@ export function MobileAppBar() {
   return (
     <nav
       aria-label="Mobile quick actions"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-vyoma-blue/15 bg-white/95 shadow-[0_-8px_28px_rgba(0,30,86,0.12)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-vyoma-blue/15 bg-white shadow-[0_-8px_28px_rgba(0,30,86,0.12)] md:hidden"
       style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))' }}
     >
       <div className="mx-auto grid max-w-md grid-cols-5 items-end px-2 pt-1.5">
@@ -128,7 +128,7 @@ export function MobileAppBar() {
           href="/"
           prefetch={false}
           aria-current={isHome ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-[11px] transition-colors ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-mini transition-colors ${
             isHome
               ? 'font-bold text-vyoma-blue'
               : 'font-medium text-charcoal/70 hover:text-vyoma-blue-deep'
@@ -143,7 +143,7 @@ export function MobileAppBar() {
           href="/our-work"
           prefetch={false}
           aria-current={isWork ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-[11px] transition-colors ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-mini transition-colors ${
             isWork
               ? 'font-bold text-vyoma-blue'
               : 'font-medium text-charcoal/70 hover:text-vyoma-blue-deep'
@@ -160,10 +160,10 @@ export function MobileAppBar() {
           aria-label="Donate"
           className="group flex flex-col items-center justify-end pb-0.5 font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
         >
-          <span className="-mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-amber-gold text-vyoma-blue-deep shadow-[0_10px_24px_-4px_rgba(245,158,11,0.55)] ring-4 ring-white transition-transform duration-150 group-active:scale-95">
+          <span className="-mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-amber-gold text-vyoma-blue-deep shadow-[0_2px_5px_rgba(23,43,64,0.28)] ring-4 ring-white transition-transform duration-150 group-active:scale-95">
             <DonateOfferingIcon className="h-5 w-5" />
           </span>
-          <span className="mt-1 text-[11px] font-bold tracking-tight text-vyoma-blue-deep">
+          <span className="mt-1 text-mini font-bold tracking-tight text-vyoma-blue-deep">
             Donate
           </span>
         </button>
@@ -173,7 +173,7 @@ export function MobileAppBar() {
           href="/blog"
           prefetch={false}
           aria-current={isBlog ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-[11px] transition-colors ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-mini transition-colors ${
             isBlog
               ? 'font-bold text-vyoma-blue'
               : 'font-medium text-charcoal/70 hover:text-vyoma-blue-deep'
@@ -190,7 +190,7 @@ export function MobileAppBar() {
           aria-expanded={botOpen}
           aria-controls="vyoma-360-chatbot-panel"
           aria-label={botOpen ? 'Close Vyoma AI Bot' : 'Open Vyoma AI Bot'}
-          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-[11px] transition-colors ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-1 font-sans text-mini transition-colors ${
             botOpen
               ? 'font-bold text-vyoma-blue'
               : 'font-medium text-charcoal/70 hover:text-vyoma-blue-deep'

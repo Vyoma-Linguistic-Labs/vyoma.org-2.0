@@ -1,12 +1,14 @@
 import { getImpactContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
+import { DonateCta } from '@/components/sections/CtaButtons';
 import { MetricCard } from '@/components/sections/impact/MetricCard';
 import { KpiDashboard } from '@/components/sections/impact/KpiDashboard';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
 import { resolveSectionSubtitle } from '@/lib/impactSectionSubtitles.mjs';
+import { formatImpactMetricItems, splitInputAndEvents } from '@/lib/impactMetricsFormat.mjs';
+import { resolveImpactPageText, resolveSectionHeading } from '@/lib/impactPageText.mjs';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
 // (DNS failure, transient outage) cannot fail `next build` — see
@@ -27,20 +29,28 @@ export async function generateMetadata() {
   return meta;
 }
 
+// The anchor the explore-metrics button scrolls to (fixed; only its label is
+// editable). It is on the Reach at scale section, as on the live page.
+const BREAKDOWN_ANCHOR = 'impact-breakdown';
+
 function MetricSection({ id, eyebrow, title, subtitle, items, bg = 'bg-white', accent = 'blue' }) {
   return (
     <section id={id} style={id ? { scrollMarginTop: '125px' } : undefined} className={`${bg} px-6 py-10 sm:px-8`}>
       <div className="mx-auto max-w-[1240px]">
-        <div className="mb-2 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
-            <span>{eyebrow}</span>
-          </span>
-        </div>
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">{title}</h2>
-          {subtitle && <p className="font-sans text-sm text-charcoal/70">{subtitle}</p>}
-        </div>
+        {eyebrow && (
+          <div className="mb-2 flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-sm">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <span>{eyebrow}</span>
+            </span>
+          </div>
+        )}
+        {(title || subtitle) && (
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            {title && <h2 className="font-display text-2xl font-semibold tracking-tight text-vyoma-blue-deep sm:text-h2">{title}</h2>}
+            {subtitle && <p className="font-sans text-sm text-charcoal/70">{subtitle}</p>}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {toActiveContentArray(items).map((m) => (
             <MetricCard key={m.label} value={m.value} label={m.label} accent={accent} />
@@ -51,8 +61,38 @@ function MetricSection({ id, eyebrow, title, subtitle, items, bg = 'bg-white', a
   );
 }
 
+// Order, colours and data source of the metric sections (fixed in code).
+// EVENTS (Events / Talks) is split out of INPUT by lib/impactMetricsFormat.mjs
+// unless a separate EVENTS list is stored.
+const METRIC_SECTIONS = [
+  { key: 'IMPACT', bg: 'bg-sky-mist', accent: 'blue' },
+  { key: 'INPUT', bg: 'bg-white', accent: 'teal' },
+  { key: 'EVENTS', bg: 'bg-sky-mist', accent: 'blue' },
+  { key: 'OUTPUT', bg: 'bg-sky-mist', accent: 'gold' },
+];
+
 export default async function ImpactPage() {
-  const { IMPACT, INPUT, OUTPUT, IMPACT_OVERVIEW, SECTION_SUBTITLES } = await getImpactContent();
+  const { IMPACT, INPUT, OUTPUT, EVENTS, IMPACT_OVERVIEW, SECTION_SUBTITLES, IMPACT_PAGE_TEXT, SECTION_HEADINGS, CTA_STRIPS } = await getImpactContent();
+  const text = resolveImpactPageText(IMPACT_PAGE_TEXT);
+  const formattedImpact = formatImpactMetricItems(toActiveContentArray(IMPACT));
+  const { input: formattedInput, events: splitEvents } = splitInputAndEvents(toActiveContentArray(INPUT));
+  const formattedEvents = Array.isArray(EVENTS) && EVENTS.length > 0
+    ? formatImpactMetricItems(toActiveContentArray(EVENTS))
+    : splitEvents;
+  const formattedOutput = formatImpactMetricItems(toActiveContentArray(OUTPUT));
+  const items = { IMPACT: formattedImpact, INPUT: formattedInput, EVENTS: formattedEvents, OUTPUT: formattedOutput };
+  // As on the live page: Events / Talks only when it has metrics; the other
+  // sections are always rendered.
+  const sections = METRIC_SECTIONS.filter((s) => s.key !== 'EVENTS' || formattedEvents.length > 0);
+  // Events / Talks has no subtitle (as on the live page).
+  const subtitles = {
+    IMPACT: resolveSectionSubtitle(SECTION_SUBTITLES, 'IMPACT'),
+    INPUT: resolveSectionSubtitle(SECTION_SUBTITLES, 'INPUT'),
+    OUTPUT: resolveSectionSubtitle(SECTION_SUBTITLES, 'OUTPUT'),
+  };
+  const showsEvents = sections.some((s) => s.key === 'EVENTS');
+  const showExplore = Boolean(text.exploreLabel);
+  const showButtons = Boolean(text.donateLabel) || showExplore;
 
   return (
     <div className="font-sans">
@@ -61,66 +101,66 @@ export default async function ImpactPage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-sky-mist),transparent_70%)]"
         />
-        <div className="relative mx-auto max-w-[740px]">
-          <div className="mb-2 flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/85 px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-eyebrow text-teal shadow-sm backdrop-blur-sm">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal" />
-              <span>Impact</span>
-            </span>
-          </div>
-          <h1 className="mx-auto max-w-[760px] font-display text-2xl font-semibold leading-[1.12] tracking-tight text-vyoma-blue-deep sm:text-[34px]">
-            Measurable impact, timeless roots.
-          </h1>
+        <div className="relative mx-auto max-w-[680px] overflow-hidden rounded-2xl border border-vyoma-blue/12 bg-white/95 px-6 py-5 shadow-card sm:px-8 sm:py-6">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold"
+          />
+          {text.eyebrow && (
+            <div className="mb-2 flex justify-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-sky-tint/80 px-3 py-0.5 font-sans text-xs font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span>{text.eyebrow}</span>
+              </span>
+            </div>
+          )}
+          {text.heading && (
+            <h1 className="mx-auto max-w-[620px] font-display text-2xl font-semibold leading-[1.12] tracking-tight text-vyoma-blue-deep sm:text-[32px]">
+              {text.heading}
+            </h1>
+          )}
           <div
             aria-hidden="true"
             className="mx-auto mt-2.5 h-0.5 w-12 rounded-full bg-gradient-to-r from-vyoma-blue/70 to-teal/70"
           />
-          <p className="mx-auto mb-4 mt-2.5 max-w-[660px] font-sans text-sm leading-relaxed text-charcoal/80 sm:text-base">
-            Open reporting on the people and hours we invest, what we build, and the lives transformed across Sanskrit and IKS.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <DonateCta variant="solid">Support this work</DonateCta>
-            <a
-              href="#impact-breakdown"
-              className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-white/90 px-4 py-2 font-sans text-xs font-semibold text-vyoma-blue shadow-sm transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist sm:text-sm"
-            >
-              <span>Explore metrics</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </div>
+          {text.intro && (
+            <p className={`mx-auto mt-2.5 max-w-[660px] font-sans text-sm leading-relaxed text-charcoal/80 sm:text-[15px] ${showButtons ? 'mb-4' : ''}`}>{text.intro}</p>
+          )}
+          {showButtons && (
+            <div className={`flex flex-wrap items-center justify-center gap-3 ${text.intro ? '' : 'mt-4'}`}>
+              {text.donateLabel && <DonateCta variant="solid">{text.donateLabel}</DonateCta>}
+              {showExplore && (
+                <a
+                  href={`#${BREAKDOWN_ANCHOR}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-sky-tint/60 px-4 py-2 font-sans text-xs font-semibold text-vyoma-blue shadow-xs transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist sm:text-sm"
+                >
+                  <span>{text.exploreLabel}</span>
+                  <span aria-hidden="true">↓</span>
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
       <KpiDashboard input={INPUT} impact={IMPACT} overview={IMPACT_OVERVIEW} />
-      <MetricSection
-        id="impact-breakdown"
-        eyebrow="Impact"
-        title="Reach at scale"
-        subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'IMPACT')}
-        items={IMPACT}
-        bg="bg-sky-mist"
-        accent="blue"
-      />
-      <MetricSection
-        eyebrow="Input"
-        title="What we invest"
-        subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'INPUT')}
-        items={INPUT}
-        bg="bg-white"
-        accent="teal"
-      />
-      <MetricSection
-        eyebrow="Output achieved"
-        title="What we've built"
-        subtitle={resolveSectionSubtitle(SECTION_SUBTITLES, 'OUTPUT')}
-        items={OUTPUT}
-        bg="bg-sky-mist"
-        accent="gold"
-      />
+      {sections.map((s) => {
+        const heading = resolveSectionHeading(SECTION_HEADINGS, s.key);
+        return (
+          <MetricSection
+            key={s.key}
+            id={s.key === 'IMPACT' ? BREAKDOWN_ANCHOR : undefined}
+            eyebrow={heading.eyebrow}
+            title={heading.title}
+            subtitle={subtitles[s.key]}
+            items={items[s.key]}
+            bg={s.key === 'OUTPUT' && showsEvents ? 'bg-white' : s.bg}
+            accent={s.accent}
+          />
+        );
+      })}
 
-      <CtaStrip badge="For Corporates & CSR Partners" heading="See these numbers grow with your support">
-        <ContactCta subject="CSR partnership">Get CSR details</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/impact" stripId="csr" />
     </div>
   );
 }

@@ -6,6 +6,22 @@ import { SeoForm } from '@/components/admin/cms/SeoForm';
 import { SimpleRepeatableForm } from '@/components/admin/ui/SimpleRepeatableForm';
 import { SimpleTextListForm } from '@/components/admin/ui/SimpleTextListForm';
 import { RepeatableList } from '@/components/admin/ui/RepeatableList';
+import { CtaStripsForm } from '@/components/admin/cms/fields/CtaStripsForm';
+import { CareerRolesForm } from '@/components/admin/cms/joinUs/CareerRolesForm';
+import {
+  CareersTextForm,
+  CorpusFundPillarsForm,
+  CorpusFundTextForm,
+  CsrFlagshipForm,
+  CsrTextForm,
+  InternshipTextForm,
+  JoinUsTextForm,
+  VolunteerHighlightsForm,
+  VolunteerTextForm,
+  withHiringHeading,
+} from '@/components/admin/cms/joinUs/JoinUsTextForms';
+import { validateJoinUsPageSettings } from '@/lib/joinUsPageText.mjs';
+import { validateCtaStrips } from '@/lib/ctaStrips.mjs';
 
 const TYPE = 'pages/join-us';
 const inputClass = 'w-full rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 font-sans text-sm text-charcoal';
@@ -19,7 +35,7 @@ function TracksForm({ value, onChange }) {
       newItemTemplate={{ title: '', href: '', body: '', active: true }}
       fields={[
         { key: 'title', type: 'text', label: 'Title' },
-        { key: 'href', type: 'text', label: 'Path (e.g. /join-us/volunteer)' },
+        { key: 'href', type: 'text', label: 'Path (e.g. /people/volunteers)' },
         { key: 'body', type: 'textarea', label: 'Description' },
       ]}
     />
@@ -61,6 +77,48 @@ function VolunteerFeaturedForm({ value, onChange }) {
         { key: 'role', type: 'text', label: 'Role / Location (optional)' },
         { key: 'note', type: 'textarea', label: 'Note' },
         { key: 'image', type: 'image', label: 'Photo' },
+      ]}
+    />
+  );
+}
+
+function VolunteerOpeningsForm({ value, onChange }) {
+  return (
+    <SimpleRepeatableForm
+      value={value}
+      onChange={onChange}
+      labelKey="taskType"
+      newItemTemplate={{
+        code: '',
+        taskType: '',
+        effortHours: '',
+        sanskritRequired: 'No',
+        languages: '',
+        description: '',
+        active: true,
+      }}
+      fields={[
+        { key: 'code', type: 'text', label: 'Requirement ID (e.g. VR25-001)' },
+        { key: 'taskType', type: 'text', label: 'Type of Task' },
+        { key: 'effortHours', type: 'text', label: 'Estimated Effort (e.g. 10 hrs)' },
+        { key: 'sanskritRequired', type: 'text', label: 'Sanskrit Knowledge Required?' },
+        { key: 'languages', type: 'text', label: 'Required languages' },
+        { key: 'description', type: 'textarea', label: 'Task Description' },
+      ]}
+    />
+  );
+}
+
+function VolunteerStatsForm({ value, onChange }) {
+  return (
+    <SimpleRepeatableForm
+      value={value}
+      onChange={onChange}
+      labelKey="label"
+      newItemTemplate={{ label: '', value: '', active: true }}
+      fields={[
+        { key: 'label', type: 'text', label: 'Metric label' },
+        { key: 'value', type: 'text', label: 'Value (e.g. 51,292)' },
       ]}
     />
   );
@@ -163,24 +221,8 @@ function CsrProjectsForm({ value, onChange }) {
   );
 }
 
-function CareerRolesForm({ value, onChange }) {
-  return (
-    <SimpleRepeatableForm
-      value={value}
-      onChange={onChange}
-      labelKey="title"
-      newItemTemplate={{ title: '', dept: '', type: 'Full-time', loc: 'Bengaluru', desc: null, applyUrl: null, active: true }}
-      fields={[
-        { key: 'title', type: 'text', label: 'Role title' },
-        { key: 'dept', type: 'text', label: 'Department' },
-        { key: 'type', type: 'text', label: 'Employment type' },
-        { key: 'loc', type: 'text', label: 'Location' },
-        { key: 'desc', type: 'textarea', label: 'Description (optional)' },
-        { key: 'applyUrl', type: 'text', label: 'Apply URL (optional)', placeholder: 'https://… — leave blank to use the contact fallback' },
-      ]}
-    />
-  );
-}
+// CareerRolesForm (Careers: Roles, incl. per-role work mode and location
+// note) lives in components/admin/cms/joinUs/CareerRolesForm.jsx.
 
 // Batch 3: only enforced on save/publish, not per-keystroke — blank/null is
 // always valid (no destination yet is the expected default), and a non-blank
@@ -250,6 +292,16 @@ function validateJoinUs(data) {
   return null;
 }
 
+// Existing Join Us rules first, then the Phase 1 page-text settings
+// (lib/joinUsPageText.mjs) and the call-to-action strips.
+function validateJoinUsAll(data) {
+  return validateJoinUs(data) || validateJoinUsPageSettings(data) || validateCtaStrips(data?.CTA_STRIPS, TYPE);
+}
+
+function JoinUsCtaStripsForm(props) {
+  return <CtaStripsForm {...props} type={TYPE} />;
+}
+
 // Singleton field, not a repeatable list — see VOLUNTEER_APPLY_URL's own
 // comment in seedData/joinUs.js for why this isn't per-category.
 function VolunteerApplyUrlForm({ value, onChange }) {
@@ -283,23 +335,37 @@ function CareerStepsForm({ value, onChange }) {
   );
 }
 
+const CareerStepsWithHeadingForm = withHiringHeading(CareerStepsForm);
+
 const SECTIONS = [
+  { key: 'JOIN_US_TEXT', label: 'Join Us: Page text', description: 'Hidden page heading and the card link text on /join-us.', publicPath: '/join-us', Form: JoinUsTextForm },
   { key: 'TRACKS', label: 'Tracks', description: 'The 5 cards on the Join Us landing page.', publicPath: '/join-us', Form: TracksForm },
-  { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"Where you can help" categories.', publicPath: '/join-us/volunteer', Form: VolunteerCategoriesForm },
-  { key: 'VOLUNTEER_FEATURED', label: 'Volunteer: Featured', description: 'Featured volunteer profiles.', publicPath: '/join-us/volunteer', Form: VolunteerFeaturedForm },
-  { key: 'VOLUNTEER_STORIES', label: 'Volunteer: Stories', description: 'Transformation stories gallery on /join-us/volunteer.', publicPath: '/join-us/volunteer', Form: VolunteerStoriesForm },
-  { key: 'VOLUNTEER_DIRECTORY', label: 'Volunteer: Directory', description: 'Volunteer photo groups (Linguist, Technology, Admin, Promotion).', publicPath: '/join-us/volunteer', Form: VolunteerDirectoryForm },
-  { key: 'VOLUNTEER_APPLY_URL', label: 'Volunteer: Apply URL', description: 'External application form link for the "Become a Volunteer" button. Leave blank to use the contact form fallback.', publicPath: '/join-us/volunteer', Form: VolunteerApplyUrlForm },
+  { key: 'VOLUNTEER_CATEGORIES', label: 'Volunteer: Categories', description: '"How You Can Help Us?" categories.', publicPath: '/people/volunteers', Form: VolunteerCategoriesForm },
+  { key: 'VOLUNTEER_OPENINGS', label: 'Volunteer: Requirements', description: 'Current Volunteer Requirements cards on /people/volunteers.', publicPath: '/people/volunteers', Form: VolunteerOpeningsForm },
+  { key: 'VOLUNTEER_STATS', label: 'Volunteer: Stats', description: 'Seva Workforce, Volunteers / Freelancers, and Volunteering Hours metrics.', publicPath: '/people/volunteers', Form: VolunteerStatsForm },
+  { key: 'VOLUNTEER_FEATURED', label: 'Volunteer: Featured', description: 'Featured volunteer profiles.', publicPath: '/people/volunteers', Form: VolunteerFeaturedForm },
+  { key: 'VOLUNTEER_STORIES', label: 'Volunteer: Stories', description: 'Transformation stories gallery on /people/volunteers.', publicPath: '/people/volunteers', Form: VolunteerStoriesForm },
+  { key: 'VOLUNTEER_DIRECTORY', label: 'Volunteer: Directory', description: 'Volunteer photo groups (Linguist, Technology, Admin, Promotion).', publicPath: '/people/volunteers', Form: VolunteerDirectoryForm },
+  { key: 'VOLUNTEER_APPLY_URL', label: 'Volunteer: Apply URL', description: 'External application form link for the "Become a Volunteer" button. Leave blank to use the contact form fallback.', publicPath: '/people/volunteers', Form: VolunteerApplyUrlForm },
+  { key: 'CAREERS_TEXT', label: 'Careers: Page text', description: 'Summary cards, roles board text, role-details defaults and the Workplace note.', publicPath: '/join-us/careers', Form: CareersTextForm },
   { key: 'INTERNSHIP_REASONS', label: 'Internship: Reasons', description: '"Why intern at Vyoma?" list.', publicPath: '/join-us/internship', Form: InternshipReasonsForm },
   { key: 'INTERNSHIP_OPENINGS', label: 'Internship: Openings', description: 'Current internship openings (empty by default).', publicPath: '/join-us/internship', Form: InternshipOpeningsForm },
   { key: 'CSR_PROJECTS', label: 'CSR: Projects', description: 'The CSR project cards.', publicPath: '/join-us/csr-projects', Form: CsrProjectsForm },
-  { key: 'CAREER_ROLES', label: 'Careers: Roles', description: 'Open roles.', publicPath: '/join-us/careers', Form: CareerRolesForm },
-  { key: 'CAREER_STEPS', label: 'Careers: Hiring steps', description: '"How we hire" steps.', publicPath: '/join-us/careers', Form: CareerStepsForm },
+  { key: 'CAREER_ROLES', label: 'Careers: Roles', description: 'Open roles, each with its own work mode and location note (or the page defaults).', publicPath: '/join-us/careers', Form: CareerRolesForm },
+  { key: 'CAREER_STEPS', label: 'Careers: Hiring steps', description: '"How we hire" heading and steps.', publicPath: '/join-us/careers', Form: CareerStepsWithHeadingForm },
+  { key: 'INTERNSHIP_TEXT', label: 'Internship: Page text', description: 'Headings, the no-openings message and the opening labels.', publicPath: '/join-us/internship', Form: InternshipTextForm },
+  { key: 'VOLUNTEER_TEXT', label: 'Volunteer: Page text', description: 'Summary cards, Seva Call banner, requirements, "Why volunteer" and section headings, gallery headings.', publicPath: '/people/volunteers', Form: VolunteerTextForm },
+  { key: 'VOLUNTEER_HIGHLIGHTS', label: 'Volunteer: Highlights', description: 'The three value cards under the volunteer stats.', publicPath: '/people/volunteers', Form: VolunteerHighlightsForm },
+  { key: 'CSR_TEXT', label: 'CSR: Page text', description: 'Header, registration badge, mandates banner and enquiry form labels.', publicPath: '/join-us/csr-projects', Form: CsrTextForm },
+  { key: 'CSR_FLAGSHIP', label: 'CSR: Flagship project', description: 'The highlighted flagship project above the project cards.', publicPath: '/join-us/csr-projects', Form: CsrFlagshipForm },
+  { key: 'CORPUS_FUND_TEXT', label: 'Corpus Fund: Page text', description: 'Heading, text and the donation-schemes link. The donation widget is not edited here.', publicPath: '/join-us/corpus-fund', Form: CorpusFundTextForm },
+  { key: 'CORPUS_FUND_PILLARS', label: 'Corpus Fund: Pillars', description: 'The numbered points under the Corpus Fund text.', publicPath: '/join-us/corpus-fund', Form: CorpusFundPillarsForm },
+  { key: 'CTA_STRIPS', label: 'Call-to-action strips', description: 'The blue band at the end of each Join Us page.', publicPath: '/join-us', Form: JoinUsCtaStripsForm },
   { key: 'SEO', label: 'SEO', description: 'Title, meta description, canonical, social image.', publicPath: '/join-us', Form: SeoForm },
 ];
 
 function JoinUsCmsContent() {
-  return <ContentEditorShell pageLabel="Join Us" type={TYPE} sections={SECTIONS} validate={validateJoinUs} />;
+  return <ContentEditorShell pageLabel="Join Us" type={TYPE} sections={SECTIONS} validate={validateJoinUsAll} />;
 }
 
 export default function JoinUsCmsPage() {

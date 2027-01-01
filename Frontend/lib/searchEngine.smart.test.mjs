@@ -27,7 +27,7 @@ test('searchEntriesSmart automatically recovers results for misspelled queries a
   assert.equal(res.correctedFrom, 'leadrship');
   assert.equal(res.correctedTo, 'leadership');
   assert.ok(res.total > 0);
-  assert.ok(res.results.some((r) => r.href === '/about/leadership'));
+  assert.ok(res.results.some((r) => r.href === '/people/leadership'));
 });
 
 test('searchEntriesSmart understands domain synonyms and natural phrases', () => {

@@ -11,6 +11,27 @@ import { isRouteActive, getActiveSubmenuHref } from './navActiveLogic.mjs';
 
 const MOBILE_NAV_PANEL_ID = 'mobile-nav-panel';
 
+// Grace period before a hovered dropdown closes after the pointer leaves it.
+export const NAV_HOVER_CLOSE_DELAY_MS = 200;
+
+function BlogIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" />
+      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />
+    </svg>
+  );
+}
+
 export function Header() {
   const pathname = usePathname();
   const { openDonate } = useModal();
@@ -25,6 +46,37 @@ export function Header() {
   useEffect(() => {
     setOpenItem(null);
   }, [pathname]);
+
+  // Hover intent for the desktop dropdowns (Bug 4): hovering an item opens
+  // its dropdown; leaving both the item and its dropdown closes it after a
+  // short grace period (so crossing the small gap between trigger and panel
+  // never flickers); hovering any other item -- including plain links with
+  // no dropdown -- switches or closes immediately. One shared timer, so only
+  // one dropdown is ever open. Click, keyboard, Escape and outside-click
+  // handling are unchanged.
+  const hoverCloseTimer = useRef(null);
+  const cancelHoverClose = () => {
+    if (hoverCloseTimer.current) {
+      clearTimeout(hoverCloseTimer.current);
+      hoverCloseTimer.current = null;
+    }
+  };
+  const hoverOpen = (label) => {
+    cancelHoverClose();
+    setOpenItem(label);
+  };
+  const hoverLeave = () => {
+    cancelHoverClose();
+    hoverCloseTimer.current = setTimeout(() => {
+      hoverCloseTimer.current = null;
+      setOpenItem(null);
+    }, NAV_HOVER_CLOSE_DELAY_MS);
+  };
+  const hoverPlainLink = () => {
+    cancelHoverClose();
+    setOpenItem(null);
+  };
+  useEffect(() => () => cancelHoverClose(), []);
 
   // Task 7K: the mobile nav panel's open/accordion state and its Escape-key,
   // scroll-lock, route-change, and focus-management behavior all live in
@@ -97,14 +149,14 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="hidden border-b border-white/15 bg-gradient-to-r from-vyoma-blue-darker/95 via-vyoma-blue-darker/88 to-vyoma-blue-deep/92 text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,18,52,0.18)] backdrop-blur-md backdrop-saturate-150 md:block">
-        <div className="mx-auto flex h-9 w-full max-w-[1240px] items-center justify-between px-4 font-sans text-xs sm:px-6 lg:px-8">
+      <div className="hidden border-b border-white/15 bg-gradient-to-r from-vyoma-blue-darker/95 via-vyoma-blue-darker/88 to-vyoma-blue-deep/92 text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,18,52,0.18)] backdrop-blur-md backdrop-saturate-150 lg:block">
+        <div className="mx-auto flex h-9 w-full max-w-[1240px] items-center justify-between whitespace-nowrap px-4 font-sans text-xs sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
             <span className="font-semibold tracking-[0.01em] text-white">
               Vyoma Linguistic Labs Foundation
             </span>
             <span aria-hidden="true" className="h-3 w-px bg-white/20" />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-sky-mist shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-mini font-medium tracking-wide text-sky-mist shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-sky-accent" />
               <span>80G &amp; FCRA Registered Non-Profit</span>
             </span>
@@ -114,13 +166,13 @@ export function Header() {
               href="/blog"
               prefetch={false}
               aria-current={isActive('/blog') ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-accent ${
+              className={`group inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-accent ${
                 isActive('/blog')
                   ? 'border-sky-accent bg-vyoma-blue text-white shadow-sm'
                   : 'border-sky-accent/40 bg-white/12 text-white hover:border-sky-accent hover:bg-white/20'
               }`}
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <BlogIcon className="h-3.5 w-3.5 shrink-0 text-amber-gold transition-transform duration-[var(--duration-fast)] group-hover:scale-110" />
               <span>Blog</span>
             </Link>
             <span aria-hidden="true" className="h-3 w-px bg-white/20" />
@@ -146,7 +198,7 @@ export function Header() {
               <span>Sanskrit From Home</span>
               <span
                 aria-hidden="true"
-                className="text-[10px] text-sky-accent/90 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                className="text-mini text-sky-accent/90 transition-transform duration-[var(--duration-fast)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
               >
                 ↗
               </span>
@@ -155,17 +207,17 @@ export function Header() {
         </div>
       </div>
 
-      <nav className="border-b border-[var(--border-subtle)] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-[68px] w-full max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <nav className="border-b border-[var(--border-subtle)] bg-white">
+        <div className="mx-auto flex h-[74px] w-full max-w-[1240px] items-center justify-between gap-2 px-3 sm:px-4 xl:px-8">
           <Link
             href="/"
             prefetch={false}
             className="relative z-10 shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
-            <Image src="/images/Vyoma_logo.png" alt="Vyoma" width={1552} height={754} priority className="h-10 w-auto sm:h-11" />
+            <Image src="/images/Vyoma_logo.png" alt="Vyoma" width={1552} height={754} priority className="relative -left-1 h-12 w-auto xl:-left-6 xl:h-16" />
           </Link>
 
-          <div ref={navRowRef} className="hidden shrink-0 md:flex items-center gap-2 lg:gap-3 xl:gap-5">
+          <div ref={navRowRef} className="hidden shrink-0 xl:flex items-center gap-2 lg:gap-3 xl:gap-5">
             {NAV.map((item) => (
               <NavItem
                 key={item.label}
@@ -174,22 +226,25 @@ export function Header() {
                 activeSubmenuHref={activeSubmenuHref}
                 openItem={openItem}
                 setOpenItem={setOpenItem}
+                onHoverOpen={hoverOpen}
+                onHoverLeave={hoverLeave}
+                onHoverPlainLink={hoverPlainLink}
               />
             ))}
-            <NavLink href={CONTACT_LINK.href} active={isActive(CONTACT_LINK.href)}>
+            <NavLink href={CONTACT_LINK.href} active={isActive(CONTACT_LINK.href)} onMouseEnter={hoverPlainLink}>
               {CONTACT_LINK.label}
             </NavLink>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <div className="hidden shrink-0 md:flex items-center gap-3 border-l border-[var(--border-subtle)] pl-4">
+            <div className="hidden shrink-0 md:flex items-center gap-3 border-l border-[var(--border-subtle)] pl-2.5">
               <SearchBox tone="light" />
               <button
                 type="button"
                 onClick={openDonate}
-                className="inline-flex shrink-0 items-center justify-center whitespace-nowrap cursor-pointer rounded-full border border-donation-gold-hover/80 bg-donation-gold px-5 py-2 font-sans text-sm font-bold text-donation-ink ring-2 ring-donation-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_3px_12px_-2px_rgba(232,165,37,0.48)]
+                className="inline-flex shrink-0 items-center justify-center whitespace-nowrap cursor-pointer rounded-full border border-donation-ink/20 bg-donation-gold px-3.5 py-2 font-sans text-sm font-bold text-donation-ink shadow-[0_1px_2px_rgba(23,43,64,0.22)] xl:px-5
                   transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)]
-                  hover:-translate-y-0.5 hover:border-donation-gold-hover hover:bg-donation-gold-hover hover:ring-donation-gold/40 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_6px_16px_-2px_rgba(232,165,37,0.58)]
+                  hover:-translate-y-0.5 hover:border-donation-ink/20 hover:bg-donation-gold-hover hover:shadow-[0_2px_4px_rgba(23,43,64,0.24)]
                   active:translate-y-0
                   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
               >
@@ -203,7 +258,7 @@ export function Header() {
               aria-expanded={mobileOpen}
               aria-controls={MOBILE_NAV_PANEL_ID}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex items-center justify-center rounded-lg p-2 text-vyoma-blue-deep hover:bg-sky-mist md:hidden"
+              className="flex items-center justify-center rounded-lg p-2 text-vyoma-blue-deep hover:bg-sky-mist xl:hidden"
             >
               {mobileOpen ? <CloseIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
             </button>
@@ -241,9 +296,9 @@ export function Header() {
 // `onNavigate` at the right moments.
 function MobileNavPanel({ panelId, isActive, activeSubmenuHref, openGroup, setOpenGroup, onNavigate, onClose, closeButtonRef, panelRef, openDonate }) {
   return (
-    <div ref={panelRef} id={panelId} role="dialog" aria-modal="true" aria-label="Site navigation" className="fixed inset-0 z-40 md:hidden">
+    <div ref={panelRef} id={panelId} role="dialog" aria-modal="true" aria-label="Site navigation" className="fixed inset-0 z-40 xl:hidden">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden="true" />
-      <div className="absolute inset-x-0 top-0 max-h-screen overflow-y-auto bg-gradient-to-b from-vyoma-blue-darker to-vyoma-blue-deep px-6 pb-8 pt-4 shadow-hover">
+      <div className="absolute inset-x-0 top-0 max-h-screen overflow-y-auto overscroll-contain bg-gradient-to-b from-vyoma-blue-darker to-vyoma-blue-deep px-6 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 shadow-hover scroll-pb-[calc(6rem+env(safe-area-inset-bottom))] supports-[height:100dvh]:max-h-dvh md:scroll-pb-0 md:pb-8">
         <div className="mb-4 flex items-center justify-between">
           <Link href="/" onClick={onNavigate}>
             <Image src="/images/logo-white.png" alt="Vyoma" width={208} height={101} className="h-[64px] w-auto" />
@@ -281,8 +336,9 @@ function MobileNavPanel({ panelId, isActive, activeSubmenuHref, openGroup, setOp
                 isActive('/blog') ? 'font-bold text-white' : 'font-normal text-white/90'
               }`}
             >
+              <BlogIcon className="h-4 w-4 shrink-0 text-amber-gold" />
               <span>Blog</span>
-              <span className="inline-flex items-center rounded-full bg-amber-gold/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-gold">
+              <span className="inline-flex items-center rounded-full bg-amber-gold/20 px-2 py-0.5 text-mini font-bold uppercase tracking-wider text-amber-gold">
                 Featured
               </span>
             </Link>
@@ -319,7 +375,7 @@ function MobileNavPanel({ panelId, isActive, activeSubmenuHref, openGroup, setOp
                 onNavigate();
                 openDonate();
               }}
-              className="inline-flex w-full items-center justify-center rounded-full border border-donation-gold-hover/80 bg-donation-gold px-5 py-3 text-center font-sans text-base font-bold text-donation-ink ring-2 ring-donation-gold/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(232,165,37,0.4)] transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] active:bg-donation-gold-hover active:border-donation-gold-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
+              className="inline-flex w-full items-center justify-center rounded-full border border-donation-ink/20 bg-donation-gold px-5 py-3 text-center font-sans text-base font-bold text-donation-ink shadow-[0_1px_2px_rgba(23,43,64,0.22)] transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] active:bg-donation-gold-hover active:border-donation-gold-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
             >
               Donate
             </button>
@@ -440,13 +496,10 @@ function ChevronIcon(props) {
 // no independent per-item CSS `group-hover` state left to ever disagree
 // with it (removed entirely -- visibility is driven only by `isOpen` now).
 //
-// Deliberately no `onMouseLeave`-driven auto-close: moving the pointer
-// away from an open dropdown (without clicking elsewhere, pressing
-// Escape, or hovering a different item) is not one of the required close
-// conditions, and omitting it removes any chance of a hover-vs-click race
-// or flicker -- there is nothing for a click's own state update to be
-// "undone" by, since leaving never changes `openItem` on its own.
-function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
+// Bug 4: leaving the trigger+panel area now closes the dropdown after a
+// short shared grace period (see hoverLeave in Header), and hovering any
+// other item -- with or without a dropdown -- switches/closes immediately.
+function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem, onHoverOpen, onHoverLeave, onHoverPlainLink }) {
   const active = isActive(item.href) || item.children?.some((c) => isActive(c.href));
   const ownedByOtherGroup =
     !item.children?.some((c) => isActive(c.href)) &&
@@ -459,7 +512,7 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
 
   if (!hasChildren) {
     return (
-      <NavLink href={item.href} active={active}>
+      <NavLink href={item.href} active={active} onMouseEnter={onHoverPlainLink}>
         {item.label}
       </NavLink>
     );
@@ -487,13 +540,13 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
   const activeHref = activeSubmenuHref(submenuCandidates);
 
   return (
-    <div className="relative" onMouseEnter={() => setOpenItem(item.label)}>
+    <div className="relative" onMouseEnter={() => onHoverOpen(item.label)} onMouseLeave={onHoverLeave}>
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={dropdownId}
         onClick={() => setOpenItem(isOpen ? null : item.label)}
-        className={`inline-flex shrink-0 whitespace-nowrap cursor-pointer items-center gap-1 border-b-2 bg-transparent px-1 py-1.5 font-sans text-[13px] lg:text-[14px] xl:text-[15px] transition-colors duration-[var(--duration-fast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
+        className={`inline-flex shrink-0 whitespace-nowrap cursor-pointer items-center gap-0.5 border-b-2 bg-transparent px-0.5 py-1.5 font-sans text-nav xl:px-1 transition-colors duration-[var(--duration-fast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
           effectiveActive || isOpen
             ? 'border-vyoma-blue font-semibold text-vyoma-blue-deep'
             : 'border-transparent font-medium text-charcoal hover:border-vyoma-blue/30 hover:text-vyoma-blue-deep'
@@ -543,7 +596,7 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
             href={item.href}
             prefetch={false}
             onClick={() => setOpenItem(null)}
-            className={`mb-1 flex items-center justify-between gap-3 whitespace-nowrap border-b border-[var(--border-subtle)] border-l-[3px] px-4 py-2 font-sans text-[15px] leading-6 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-dropdown-hover hover:text-dropdown-hover-text hover:border-l-vyoma-blue focus-visible:bg-dropdown-hover focus-visible:text-dropdown-hover-text focus-visible:border-l-vyoma-blue hover:[&>span:last-child]:translate-x-0.5 hover:[&>span:last-child]:opacity-100 focus-visible:[&>span:last-child]:opacity-100 ${
+            className={`mb-1 flex items-center justify-between gap-3 whitespace-nowrap border-b border-[var(--border-subtle)] border-l-[3px] px-4 py-2 font-sans text-nav leading-6 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-dropdown-hover hover:text-dropdown-hover-text hover:border-l-vyoma-blue focus-visible:bg-dropdown-hover focus-visible:text-dropdown-hover-text focus-visible:border-l-vyoma-blue hover:[&>span:last-child]:translate-x-0.5 hover:[&>span:last-child]:opacity-100 focus-visible:[&>span:last-child]:opacity-100 ${
               activeHref === item.href
                 ? 'border-l-vyoma-blue bg-sky-tint/70 font-bold text-vyoma-blue'
                 : 'border-l-transparent font-semibold text-vyoma-blue'
@@ -564,7 +617,7 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
             href={c.href}
             prefetch={false}
             onClick={() => setOpenItem(null)}
-            className={`flex items-center justify-between gap-3 whitespace-nowrap border-l-[3px] px-4 py-2 font-sans text-[15px] leading-6 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-dropdown-hover hover:text-dropdown-hover-text hover:border-l-vyoma-blue focus-visible:bg-dropdown-hover focus-visible:text-dropdown-hover-text focus-visible:border-l-vyoma-blue hover:[&>span:last-child]:translate-x-0.5 hover:[&>span:last-child]:opacity-100 focus-visible:[&>span:last-child]:opacity-100 ${
+            className={`flex items-center justify-between gap-3 whitespace-nowrap border-l-[3px] px-4 py-2 font-sans text-nav leading-6 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-dropdown-hover hover:text-dropdown-hover-text hover:border-l-vyoma-blue focus-visible:bg-dropdown-hover focus-visible:text-dropdown-hover-text focus-visible:border-l-vyoma-blue hover:[&>span:last-child]:translate-x-0.5 hover:[&>span:last-child]:opacity-100 focus-visible:[&>span:last-child]:opacity-100 ${
               activeHref === c.href
                 ? 'border-l-vyoma-blue bg-sky-tint/70 font-bold text-vyoma-blue'
                 : 'border-l-transparent font-medium text-vyoma-blue-deep/90'
@@ -584,13 +637,14 @@ function NavItem({ item, isActive, activeSubmenuHref, openItem, setOpenItem }) {
   );
 }
 
-function NavLink({ href, active, children }) {
+function NavLink({ href, active, children, onMouseEnter }) {
   return (
     <Link
       href={href}
       prefetch={false}
+      onMouseEnter={onMouseEnter}
       aria-current={active ? 'page' : undefined}
-      className={`shrink-0 whitespace-nowrap border-b-2 px-1 py-1.5 font-sans text-[13px] lg:text-[14px] xl:text-[15px] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
+      className={`shrink-0 whitespace-nowrap border-b-2 px-0.5 py-1.5 font-sans text-nav xl:px-1 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue ${
         active
           ? 'border-vyoma-blue font-semibold text-vyoma-blue-deep'
           : 'border-transparent font-medium text-charcoal hover:border-vyoma-blue/30 hover:text-vyoma-blue-deep'
@@ -658,7 +712,7 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
         if (!res.ok) return;
         const data = await res.json();
         if (!controller.signal.aborted) {
-          setSuggest(data);
+          setSuggest({ ...data, forQuery: trimmed });
         }
       } catch {
         // Ignore aborts or transient errors; Enter still goes to /search
@@ -688,8 +742,12 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
 
   const isDark = tone === 'dark';
   const trimmed = value.trim();
-  const hasResults = (suggest?.results?.length || 0) > 0;
-  const quickChips = suggest?.suggestions?.length ? suggest.suggestions : QUICK_SEARCH_GUIDE;
+  // Only use suggestions fetched for the keyword currently typed -- a payload
+  // from an earlier keyword must never drive the results list, the typo
+  // notice or the "View all results" target while the new one is loading.
+  const activeSuggest = !trimmed || suggest?.forQuery === trimmed ? suggest : null;
+  const hasResults = (activeSuggest?.results?.length || 0) > 0;
+  const quickChips = activeSuggest?.suggestions?.length ? activeSuggest.suggestions : QUICK_SEARCH_GUIDE;
 
   const navigateDirect = (href) => {
     setValue('');
@@ -800,17 +858,17 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
           </div>
 
           <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-            <span className="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+            <span className="inline-flex items-center gap-1.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-vyoma-blue" />
               <span>Smart Site Search</span>
             </span>
-            {loadingSuggest && <span className="font-sans text-[11px] text-charcoal/55">Searching…</span>}
+            {loadingSuggest && <span className="font-sans text-mini text-charcoal/55">Searching…</span>}
           </div>
 
-          {suggest?.correctedFrom && suggest?.correctedTo && (
+          {activeSuggest?.correctedFrom && activeSuggest?.correctedTo && (
             <div className="mb-2.5 rounded-lg border border-vyoma-blue/20 bg-sky-tint px-2.5 py-1.5 font-sans text-xs text-vyoma-blue-deep">
               Auto-fixed typo: showing matches for{' '}
-              <strong className="font-semibold">&ldquo;{suggest.correctedTo}&rdquo;</strong>
+              <strong className="font-semibold">&ldquo;{activeSuggest.correctedTo}&rdquo;</strong>
             </div>
           )}
 
@@ -837,7 +895,7 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
           {trimmed && hasResults && (
             <div>
               <ul className="flex max-h-[260px] flex-col gap-1 overflow-y-auto">
-                {suggest.results.map((r) => (
+                {activeSuggest.results.map((r) => (
                   <li key={r.href}>
                     <button
                       type="button"
@@ -846,7 +904,7 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-sans text-sm font-semibold text-vyoma-blue-deep">{r.title}</span>
-                        <span className="shrink-0 font-sans text-[11px] text-charcoal/45">{r.href}</span>
+                        <span className="shrink-0 font-sans text-mini text-charcoal/45">{r.href}</span>
                       </div>
                       {r.text && <span className="mt-0.5 line-clamp-1 font-sans text-xs text-charcoal/70">{r.text}</span>}
                     </button>
@@ -855,11 +913,11 @@ function SearchBox({ onNavigate, tone = 'light' } = {}) {
               </ul>
               <button
                 type="button"
-                onClick={() => runSuggestedQuery(suggest?.correctedTo || trimmed)}
+                onClick={() => runSuggestedQuery(activeSuggest?.correctedTo || trimmed)}
                 className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-vyoma-blue/20 bg-sky-tint px-3 py-1.5 font-sans text-xs font-semibold text-vyoma-blue hover:bg-sky-mist"
               >
                 <span>
-                  View all {suggest?.total || ''} results for &ldquo;{suggest?.correctedTo || trimmed}&rdquo;
+                  View all {activeSuggest?.total || ''} results for &ldquo;{activeSuggest?.correctedTo || trimmed}&rdquo;
                 </span>
                 <span aria-hidden="true">→</span>
               </button>

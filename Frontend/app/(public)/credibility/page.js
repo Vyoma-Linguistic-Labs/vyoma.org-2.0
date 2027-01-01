@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getCredibilityContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
 import { isHiddenCredibilityPath } from '@/lib/navConfig';
@@ -27,7 +26,7 @@ export async function generateMetadata() {
 }
 
 export default async function CredibilityPage() {
-  const { CREDIBILITY_SECTIONS: SECTIONS_ALL } = await getCredibilityContent();
+  const { CREDIBILITY_SECTIONS: SECTIONS_ALL, CTA_STRIPS } = await getCredibilityContent();
   // Tiles for withdrawn sub-pages (e.g. the Audit Reports tile the migration
   // appended to the stored grid) are skipped here; the stored data is kept.
   const CREDIBILITY_SECTIONS = toActiveContentArray(SECTIONS_ALL).filter((s) => !isHiddenCredibilityPath(s.href));
@@ -64,12 +63,7 @@ export default async function CredibilityPage() {
         </div>
       </section>
 
-      <CtaStrip
-        heading="Evaluating Vyoma as a partner?"
-        subtext="Our team can walk you through our governance, reports, and registrations, or share anything you need for due diligence."
-      >
-        <ContactCta>Contact our team</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/credibility" stripId="partner" />
     </div>
   );
 }

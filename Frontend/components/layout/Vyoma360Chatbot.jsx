@@ -180,7 +180,7 @@ function FormattedBotMessage({ text }) {
       <ListTag
         key={`list-${blocks.length}`}
         className={[
-          'space-y-1 pl-4 text-[13px] leading-relaxed',
+          'space-y-1 pl-4 text-caption leading-relaxed',
           listKind === 'ol' ? 'list-decimal' : 'list-disc',
         ].join(' ')}
       >
@@ -210,7 +210,7 @@ function FormattedBotMessage({ text }) {
     }
     flushList();
     blocks.push(
-      <p key={`p-${blocks.length}`} className="text-[13px] leading-relaxed">
+      <p key={`p-${blocks.length}`} className="text-caption leading-relaxed">
         {renderInlineTokens(line, `p-${blocks.length}`)}
       </p>
     );
@@ -363,7 +363,7 @@ export function Vyoma360Chatbot() {
               <p className="truncate font-serif text-[15px] font-bold leading-tight tracking-tight text-white">
                 Vyoma AI Bot
               </p>
-              <p className="truncate font-sans text-[11px] font-medium text-sky-mist/90">
+              <p className="truncate font-sans text-mini font-medium text-sky-mist/90">
                 Vyoma Public Knowledge Assistant
               </p>
             </div>
@@ -398,10 +398,10 @@ export function Vyoma360Chatbot() {
           id="vyoma-scope-bar"
           className="flex items-center justify-between gap-2 border-b border-vyoma-blue/10 bg-sky-mist/55 px-4 py-2 font-sans"
         >
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-charcoal/70">
-            Chat opened on
+          <span className="text-mini font-semibold uppercase tracking-wider text-charcoal/70">
+            Website scope
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-vyoma-blue-deep shadow-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-0.5 text-mini font-semibold text-vyoma-blue-deep shadow-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-teal-600" aria-hidden="true" />
             <span>Vyoma</span>
           </span>
@@ -423,7 +423,7 @@ export function Vyoma360Chatbot() {
             >
               <div
                 className={[
-                  'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed',
+                  'max-w-[88%] rounded-2xl px-3.5 py-2.5 text-caption leading-relaxed',
                   msg.role === 'user'
                     ? 'rounded-tr-sm bg-vyoma-blue text-white shadow-xs'
                     : 'rounded-tl-sm border border-vyoma-blue/15 bg-sky-mist/45 text-charcoal',
@@ -438,7 +438,7 @@ export function Vyoma360Chatbot() {
 
               {msg.sources && msg.sources.length > 0 && (
                 <div className="flex max-w-[90%] flex-wrap items-center gap-1.5 pl-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-charcoal/55">
+                  <span className="text-mini font-semibold uppercase tracking-wider text-charcoal/55">
                     Sources:
                   </span>
                   {msg.sources.map((src) => (
@@ -447,7 +447,7 @@ export function Vyoma360Chatbot() {
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/20 bg-sky-mist/50 px-2 py-0.5 text-[11px] font-medium text-vyoma-blue-deep transition-colors hover:bg-sky-mist"
+                      className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/20 bg-sky-mist/50 px-2 py-0.5 text-mini font-medium text-vyoma-blue-deep transition-colors hover:bg-sky-mist"
                     >
                       <span className="max-w-[240px] truncate">
                         {SOURCE_SITES[src.platform_id] && src.platform_id !== 'vyoma' && !src.title.startsWith(SOURCE_SITES[src.platform_id])
@@ -482,7 +482,7 @@ export function Vyoma360Chatbot() {
                 type="button"
                 disabled={loading}
                 onClick={() => sendMessage(suggestion)}
-                className="rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-1 text-left text-[11px] font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist/50 disabled:opacity-50"
+                className="rounded-full border border-vyoma-blue/20 bg-white px-2.5 py-1 text-left text-mini font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist/50 disabled:opacity-50"
               >
                 {suggestion}
               </button>
@@ -524,11 +524,11 @@ export function Vyoma360Chatbot() {
             </button>
           </div>
           {error && (
-            <p role="alert" className="mt-1.5 text-[11px] font-medium text-red-600">
+            <p role="alert" className="mt-1.5 text-mini font-medium text-red-600">
               {error}
             </p>
           )}
-          <div className="mt-1.5 flex items-center justify-between text-[10px] text-charcoal/55">
+          <div className="mt-1.5 flex items-center justify-between text-mini text-charcoal/55">
             <span>Powered by Vyoma AI Bot · Public info only</span>
           </div>
         </form>

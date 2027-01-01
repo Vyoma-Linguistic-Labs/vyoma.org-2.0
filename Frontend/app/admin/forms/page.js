@@ -5,6 +5,8 @@ import { useAdminAuth } from '@/lib/AdminAuthContext';
 import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { SubmissionFilters } from '@/components/admin/forms/SubmissionFilters';
 import { SubmissionList } from '@/components/admin/forms/SubmissionList';
+import { HrRoleSummaryPanel } from '@/components/admin/forms/HrRoleSummaryPanel';
+import { saveBlob } from '@/lib/departmentFormat';
 import { startOfLocalDayIso, startOfNextLocalDayIso } from './dateRangeBoundary.mjs';
 
 // Existing, unchanged backend default (forms.admin.controller.js's own
@@ -18,22 +20,9 @@ function buildQuery(filters, page) {
   if (filters.category) params.set('category', filters.category);
   if (filters.formKey.trim()) params.set('formKey', filters.formKey.trim());
   if (filters.status) params.set('status', filters.status);
-  // Both boundaries are computed in the browser's own local timezone, at
-  // the specific calendar date selected -- never a bare "YYYY-MM-DD"
-  // parsed as UTC (which is what the old, broken dateTo behavior did).
-  // dateFrom keeps its existing name/contract (a full ISO timestamp is
-  // just as valid an input to the backend's existing $gte handling as a
-  // bare date always was). dateToExclusive is a new, explicit parameter
-  // (see forms.admin.controller.js) -- the exclusive start of the day
-  // *after* the selected one, so the entire selected local day is
-  // included without ambiguity.
-  //
-  // A non-empty filter value that fails to convert (startOf*DayIso
-  // returning null) throws here instead of silently omitting the
-  // parameter -- an admin who explicitly chose a date must never have it
-  // silently dropped into an unintentionally broader, unfiltered request.
-  // An empty value (no date chosen) is not an error -- it simply means
-  // "no filter on this boundary", exactly as before.
+  if (filters.role?.trim()) params.set('role', filters.role.trim());
+  if (filters.experience) params.set('experience', filters.experience);
+  if (filters.hasResume === 'true') params.set('hasResume', 'true');
   if (filters.dateFrom) {
     const dateFromIso = startOfLocalDayIso(filters.dateFrom);
     if (!dateFromIso) throw new Error('The From Date is not a valid date.');
@@ -49,11 +38,22 @@ function buildQuery(filters, page) {
   return params.toString();
 }
 
+function buildFilterQuery(filters) {
+  const params = new URLSearchParams(buildQuery(filters, 1));
+  params.delete('page');
+  params.delete('limit');
+  return params;
+}
+
 function FormsListContent() {
   const { apiFetchWithMeta } = useAdminAuth();
+  const { apiFetch, apiFetchBlob } = useAdminAuth();
   const [filters, setFilters] = useState({ category: '', formKey: '', status: '', dateFrom: '', dateTo: '' });
   const [page, setPage] = useState(1);
   const [state, setState] = useState({ loading: true, error: null, items: [], total: 0, limit: PAGE_SIZE });
+  const [roleSummary, setRoleSummary] = useState(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportNotice, setExportNotice] = useState(null);
 
   // SubmissionFilters' onChange always replaces the whole filters object in
   // one call (category/formKey/status/dateFrom/dateTo alike), so resetting
@@ -63,6 +63,28 @@ function FormsListContent() {
     setFilters(nextFilters);
     setPage(1);
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    let qs = '';
+    try {
+      qs = buildFilterQuery({ ...filters, role: '' }).toString();
+    } catch {
+      return () => {
+        cancelled = true;
+      };
+    }
+    apiFetch(`/admin/forms/roles-summary${qs ? `?${qs}` : ''}`)
+      .then((summary) => {
+        if (!cancelled) setRoleSummary(summary);
+      })
+      .catch(() => {
+        if (!cancelled) setRoleSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [apiFetch, filters]);
 
   // Same stale-response guard pattern already established in
   // app/admin/content/page.js: a local `cancelled` flag, set in this
@@ -112,9 +134,40 @@ function FormsListContent() {
   const rangeStart = state.total === 0 ? 0 : (page - 1) * state.limit + 1;
   const rangeEnd = Math.min(page * state.limit, state.total);
 
+  const handleExport = async () => {
+    setExportNotice(null);
+    setExporting(true);
+    try {
+      const qs = buildFilterQuery(filters).toString();
+      const file = await apiFetchBlob(`/admin/forms/export${qs ? `?${qs}` : ''}`);
+      saveBlob(file);
+      setExportNotice(`Exported ${file.filename}.`);
+    } catch (err) {
+      setExportNotice(err.message);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
-    <div className="mx-auto mt-10 max-w-[800px] px-4">
-      <h1 className="mb-4 font-sans text-h2 font-bold text-vyoma-blue">Forms</h1>
+    <div className="mx-auto mt-10 max-w-[1000px] px-4 pb-12">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-sans text-h2 font-bold text-vyoma-blue">Forms &amp; HR Applications</h1>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={exporting}
+          className="cursor-pointer rounded-lg border border-vyoma-blue bg-white px-4 py-2 font-sans text-sm font-semibold text-vyoma-blue hover:bg-vyoma-blue hover:text-white disabled:opacity-50"
+        >
+          {exporting ? 'Exporting CSV…' : 'Export CSV'}
+        </button>
+      </div>
+      {exportNotice && <p className="mb-3 font-sans text-xs text-vyoma-blue-deep">{exportNotice}</p>}
+      <HrRoleSummaryPanel
+        summary={roleSummary}
+        activeRole={filters.role}
+        onSelectRole={(role) => handleFiltersChange({ ...filters, role })}
+      />
       <SubmissionFilters filters={filters} onChange={handleFiltersChange} />
       {state.loading && <p className="font-sans text-sm text-charcoal/60">Loading…</p>}
       {state.error && <p className="font-sans text-sm text-red-600">{state.error}</p>}

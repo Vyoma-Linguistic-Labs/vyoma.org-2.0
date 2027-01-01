@@ -108,7 +108,7 @@ export function TestimonialCard({ item, featured = false }) {
         )}
         <div className="p-5">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-teal">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-wide text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Video Story</span>
             </span>
@@ -204,7 +204,7 @@ export function TestimonialCard({ item, featured = false }) {
           &ldquo;
         </div>
         {featured && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-teal">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-wide text-teal">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>Featured Voice</span>
           </span>

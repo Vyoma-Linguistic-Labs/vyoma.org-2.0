@@ -3,8 +3,7 @@ import { getPublicSettings } from '@/services/settingsService';
 import { PageHero } from '@/components/sections/PageHero';
 import { SchoolsGrid } from '@/components/sections/ourWork/SchoolsGrid';
 import { CurrentWorkStage } from '@/components/sections/ourWork/CurrentWorkStage';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 
 // PENDING ROUTE: not in the LLD route table (Phase 1 conflict). Preserved per
@@ -22,24 +21,21 @@ export const metadata = pageMetadata({
 });
 
 export default async function OurWorkAllPage() {
-  const [{ SCHOOLS, CW_PLATFORMS, CW_PROGRAMMES }, settings] = await Promise.all([getOurWorkContent(), getPublicSettings()]);
+  const [{ SCHOOLS, CW_PLATFORMS, CW_PROGRAMMES, CTA_STRIPS }, settings] = await Promise.all([getOurWorkContent(), getPublicSettings()]);
 
   return (
     <div className="font-sans">
       <PageHero
         eyebrow="Our Work"
         eyebrowSize="text-[16px]"
-        pill="Provisional — the Seven Schools are under review and may change."
+        pill="व्योम-वाग्विज्ञान-विद्यापीठम् · 7 Schools of Vyoma"
         title="The Seven Schools of Vyoma"
-        body="From phonetics to applied AI, from children's value education to advanced research, each School advances one facet of a living tradition, backed by scholarship and built to reach millions."
+        body="From linguistics to technology, from Bāla Gurukulam to classical śāstras and IKS, each School advances one facet of व्योम-वाग्विज्ञान-विद्यापीठम्."
         maxWidth="max-w-[760px]"
       />
       <SchoolsGrid schools={SCHOOLS} />
       <CurrentWorkStage platforms={CW_PLATFORMS} programmes={CW_PROGRAMMES} socialLinks={settings.socialLinks} headingLevel="h2" />
-      <CtaStrip badge="Support & Partnerships" heading="Want to support this work?">
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/our-work" stripId="support" />
     </div>
   );
 }

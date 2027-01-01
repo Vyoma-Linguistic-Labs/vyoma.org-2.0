@@ -44,7 +44,7 @@ export default async function NewsletterPage() {
         <div className="relative mx-auto max-w-[1160px]">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-sm">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>Current Edition</span>
               </div>
@@ -90,7 +90,7 @@ export default async function NewsletterPage() {
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                     <span>{latest.label}</span>
                   </div>
-                  <span className="rounded-full bg-amber-gold/20 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-wide text-vyoma-blue-deep">
+                  <span className="rounded-full bg-amber-gold/20 px-3 py-1 font-sans text-mini font-bold uppercase tracking-wide text-vyoma-blue-deep">
                     Featured Release
                   </span>
                 </div>
@@ -151,7 +151,7 @@ export default async function NewsletterPage() {
       <section id="archive" className="bg-white px-4 py-12 sm:px-8">
         <div className="mx-auto max-w-[1160px]">
           <div className="mb-8 text-center">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-sm">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>{archiveView.range ? `${archiveView.range.replace('–', ' – ')} Chronicle` : 'Chronicle'}</span>
             </div>
@@ -178,7 +178,7 @@ export default async function NewsletterPage() {
 
             <div className="relative grid grid-cols-1 items-center gap-7 lg:grid-cols-12">
               <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold backdrop-blur-sm">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-amber-gold backdrop-blur-sm">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>Stay Connected</span>
                 </div>

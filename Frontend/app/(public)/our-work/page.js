@@ -1,8 +1,7 @@
 import { getOurWorkContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
 import { SchoolsGrid } from '@/components/sections/ourWork/SchoolsGrid';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
@@ -25,22 +24,20 @@ export async function generateMetadata() {
 }
 
 export default async function OurWorkPage() {
-  const { SCHOOLS } = await getOurWorkContent();
+  const { SCHOOLS, CTA_STRIPS } = await getOurWorkContent();
 
   return (
     <div className="font-sans">
       <PageHero
         eyebrow="Our Work"
         eyebrowSize="text-[16px]"
-        pill="Provisional — the Seven Schools are under review and may change."
+        pill="व्योम-वाग्विज्ञान-विद्यापीठम् · 7 Schools of Vyoma"
         title="The Seven Schools of Vyoma"
-        body="From phonetics to applied AI, from children's value education to advanced research, each School advances one facet of a living tradition, backed by scholarship and built to reach millions."
+        body="From linguistics to technology, from Bāla Gurukulam to classical śāstras and IKS, each School advances one facet of व्योम-वाग्विज्ञान-विद्यापीठम्."
         maxWidth="max-w-[760px]"
       />
       <SchoolsGrid schools={SCHOOLS} />
-      <CtaStrip badge="Institutional & Academic Partners" heading="Interested in collaborating with one of our Schools?">
-        <ContactCta subject="Institutional partnership">Contact our team</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/our-work" stripId="schools" />
     </div>
   );
 }

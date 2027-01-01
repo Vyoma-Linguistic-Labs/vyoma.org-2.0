@@ -1,7 +1,6 @@
 import { getCredibilityContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { AwardBlocks } from '@/components/sections/credibility/AwardBlocks';
 import { pageMetadata } from '@/lib/seo';
 
@@ -18,7 +17,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function AwardsRecognitionPage() {
-  const { AWARDS_ITEMS } = await getCredibilityContent();
+  const { AWARDS_ITEMS, CTA_STRIPS } = await getCredibilityContent();
 
   return (
     <div className="font-sans">
@@ -31,12 +30,7 @@ export default async function AwardsRecognitionPage() {
 
       <AwardBlocks items={AWARDS_ITEMS} />
 
-      <CtaStrip
-        heading="Evaluating Vyoma as a partner?"
-        subtext="Our team can walk you through our governance, reports, and registrations, or share anything you need for due diligence."
-      >
-        <ContactCta>Contact our team</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/credibility" stripId="partner" />
     </div>
   );
 }

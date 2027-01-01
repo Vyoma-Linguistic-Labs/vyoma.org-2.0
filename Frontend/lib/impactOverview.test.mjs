@@ -110,7 +110,7 @@ test('deleted linked metric: left out publicly and refused by validation; never 
   const r = resolveImpactOverview(deleted);
   assert.equal(r.bars.find((b) => b.slot === 'workshops').ok, false);
   assert.equal(r.bars.filter((b) => b.ok).length, 4);
-  assert.match(validateImpactOverview(deleted), /"Workshops" is linked to a metric that no longer exists in "What we invest"/);
+  assert.match(validateImpactOverview(deleted), /"Workshops" is linked to a metric that no longer exists in "What we dedicate"/);
   // A new metric with the same label is NOT silently adopted.
   const readded = { ...deleted, INPUT: [...deleted.INPUT, { value: '30', label: 'Workshops', active: true }] };
   assert.equal(resolveImpactOverview(readded).bars.find((b) => b.slot === 'workshops').ok, false);
@@ -127,7 +127,9 @@ test('validation refuses every invalid field with a clear message', () => {
   const ok = { ...LIVE, ...sections, IMPACT_OVERVIEW: overview };
   const withOv = (patch) => ({ ...ok, IMPACT_OVERVIEW: { ...overview, ...patch } });
   assert.equal(validateImpactOverview(ok), null);
-  assert.match(validateImpactOverview(withOv({ heading: ' ' })), /section heading is required/);
+  // Phase 1 (IM-03): the heading is optional -- saved empty hides it.
+  assert.equal(validateImpactOverview(withOv({ heading: ' ' })), null);
+  assert.match(validateImpactOverview(withOv({ heading: 'x'.repeat(161) })), /section heading can be at most 160/);
   assert.match(validateImpactOverview(withOv({ bars: overview.bars.map((b, i) => (i === 2 ? { ...b, label: '' } : b)) })), /bar needs a display label/);
   assert.match(validateImpactOverview(withOv({ stats: overview.stats.map((s, i) => (i === 1 ? { ...s, label: '' } : s)) })), /figure card needs a display label/);
   assert.match(validateImpactOverview(withOv({ progress: { ...overview.progress, targetCount: 0 } })), /target count must be a whole number/);

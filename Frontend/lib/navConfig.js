@@ -16,11 +16,11 @@ export const NAV = [
   },
   {
     label: 'People',
-    href: '/about/leadership',
+    href: '/people/leadership',
     children: [
-      { label: 'Leadership', href: '/about/leadership' },
-      { label: 'Core Team', href: '/about/core-team' },
-      { label: 'Volunteers', href: '/join-us/volunteer' },
+      { label: 'Leadership', href: '/people/leadership' },
+      { label: 'Core Team', href: '/people/core-team' },
+      { label: 'Volunteers', href: '/people/volunteers' },
     ],
   },
   {
@@ -34,8 +34,11 @@ export const NAV = [
   {
     label: 'Impact',
     href: '/impact',
+  },
+  {
+    label: 'Stories',
+    href: '/media/what-sanskrit',
     children: [
-      { label: 'Resources', href: '/media/resources' },
       { label: 'What Sanskrit?', href: '/media/what-sanskrit' },
       { label: 'Where Sanskrit?', href: '/media/where-iks' },
     ],
@@ -86,6 +89,17 @@ export function isHiddenCredibilityPath(href) {
   return HIDDEN_CREDIBILITY_PATHS.includes(normalized);
 }
 
+// Media / Impact sub-pages held in draft and withdrawn from public navigation,
+// landing cards, site search, and sitemap while keeping CMS content and admin
+// draft previews intact.
+export const HIDDEN_MEDIA_PATHS = ['/media/resources'];
+
+export function isHiddenMediaPath(href) {
+  if (typeof href !== 'string') return false;
+  const normalized = href.trim().replace(/\/+$/, '').toLowerCase();
+  return HIDDEN_MEDIA_PATHS.includes(normalized);
+}
+
 export const CONTACT_LINK = { label: 'Contact Us', href: '/contact' };
 export const DONATE_LINK = { label: 'Donate', href: '/donate' };
 export const FAQ_LINK = { label: 'FAQ', href: '/faq' };
@@ -109,5 +123,4 @@ export const PLATFORM_LINKS = [
   { label: 'Sanskrit From Home', href: 'https://www.sanskritfromhome.org/', external: true },
   { label: 'Digital Sanskrit', href: 'https://digitalsanskrit.com/', external: true },
   { label: 'Digital Sanskrit Guru', href: 'https://digitalsanskritguru.com/?v=13b5bfe96f3e', external: true },
-  { label: 'Vyoma USA', href: 'https://vyomausa.org/', external: true },
 ];

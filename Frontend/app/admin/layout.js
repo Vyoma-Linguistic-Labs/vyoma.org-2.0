@@ -8,7 +8,11 @@ export const metadata = {
 };
 
 export default function AdminLayout({ children }) {
+  // The public readability fix enlarged the shared text-xs/text-sm tokens; the
+  // admin-type-scale wrapper (display: contents, no layout box) keeps the Admin
+  // dashboard on its original sizes.
   return (
+    <div className="admin-type-scale contents">
     <AdminAuthProvider>
       <ToastProvider>
         <AdminShell>
@@ -16,5 +20,6 @@ export default function AdminLayout({ children }) {
         </AdminShell>
       </ToastProvider>
     </AdminAuthProvider>
+    </div>
   );
 }

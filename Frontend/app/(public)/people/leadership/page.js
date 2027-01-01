@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getAboutContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
@@ -15,7 +14,7 @@ import { CoreTeamDirectory } from '../core-team/CoreTeamDirectory';
 export const dynamic = 'force-dynamic';
 
 export const metadata = pageMetadata({
-  path: '/about/leadership',
+  path: '/people/leadership',
   title: 'Leadership',
   description: 'Vyoma is led by a team of scholars, technologists, and institution-builders, guided by an experienced advisory board.',
 });
@@ -32,11 +31,11 @@ function PeopleGroup({ id, index, eyebrow, heading, subtitle, people, bg }) {
     >
       <div className="mx-auto max-w-[1100px]">
         <div className="mb-2.5 flex items-center justify-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>{eyebrow || `Council ${String(index + 1).padStart(2, '0')}`}</span>
           </span>
-          <span className="inline-flex items-center rounded-full border border-vyoma-blue/12 bg-white/85 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue">
+          <span className="inline-flex items-center rounded-full border border-vyoma-blue/12 bg-white/85 px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue">
             {activePeople.length} {activePeople.length === 1 ? 'Member' : 'Members'}
           </span>
         </div>
@@ -130,7 +129,7 @@ function PeopleGroup({ id, index, eyebrow, heading, subtitle, people, bg }) {
                     </div>
                   )}
                   <div className="mt-auto pt-3.5">
-                    <div className="flex items-center justify-center gap-1.5 border-t border-[var(--border-subtle)]/70 pt-2.5 font-sans text-[11px] font-semibold tracking-wide text-vyoma-blue/75 transition-colors group-hover:text-vyoma-blue">
+                    <div className="flex items-center justify-center gap-1.5 border-t border-[var(--border-subtle)]/70 pt-2.5 font-sans text-mini font-semibold tracking-wide text-vyoma-blue/75 transition-colors group-hover:text-vyoma-blue">
                       <span>Executive profile</span>
                       <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
                         →
@@ -148,7 +147,7 @@ function PeopleGroup({ id, index, eyebrow, heading, subtitle, people, bg }) {
 }
 
 export default async function LeadershipPage() {
-  const { BOARD, ADVISORS, COMMITTEE } = await getAboutContent();
+  const { BOARD, ADVISORS, COMMITTEE, CTA_STRIPS } = await getAboutContent();
   const boardMembers = toActiveContentArray(BOARD);
   const advisorMembers = toActiveContentArray(ADVISORS);
   const committeeMembers = toActiveContentArray(COMMITTEE);
@@ -202,8 +201,8 @@ export default async function LeadershipPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Board</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Management</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Board</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Management</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {boardMembers.length}
@@ -215,8 +214,8 @@ export default async function LeadershipPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Advisors</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Advisory Council</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Advisors</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Advisory Council</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {advisorMembers.length}
@@ -228,8 +227,8 @@ export default async function LeadershipPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Committee</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Working Group</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Committee</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Working Group</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {committeeMembers.length}
@@ -237,13 +236,13 @@ export default async function LeadershipPage() {
           </a>
 
           <Link
-            href="/about/core-team"
+            href="/people/core-team"
             prefetch={false}
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Directory</div>
-              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Core Team</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-vyoma-blue">Directory</div>
+              <div className="font-sans text-mini font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Core Team</div>
             </div>
             <span aria-hidden="true" className="text-xs font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
           </Link>
@@ -256,7 +255,7 @@ export default async function LeadershipPage() {
         countUnit="Leaders"
         groupUnit="Councils"
         itemUnit="leaders"
-        crossLink={{ href: '/about/core-team', label: 'Explore Core Team' }}
+        crossLink={{ href: '/people/core-team', label: 'Explore Core Team' }}
         searchPlaceholder="Find by name, council, or executive role..."
         emptyHeading="No matching leaders found"
         emptyHint="Try searching by a role like CEO, Advisor, Strategy, or clear the filter."
@@ -275,14 +274,7 @@ export default async function LeadershipPage() {
         />
       ))}
 
-      <CtaStrip
-        badge="Support our mission"
-        heading="Help keep Sanskrit alive for the next generation."
-        subtext="Your support brings free, authentic Sanskrit learning to people who could never otherwise access it."
-      >
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/about" stripId="support" />
     </div>
   );
 }

@@ -18,7 +18,9 @@ test('the desktop logo is rendered at a compact height instead of the previous o
   assert.doesNotMatch(source, /h-\[104px\]/);
   const desktopLogoLine = source.split('\n').find((l) => /Vyoma_logo\.png/.test(l) && /width=\{1552\}/.test(l));
   assert.ok(desktopLogoLine, 'expected to find the desktop header logo <Image> line');
-  assert.match(desktopLogoLine, /h-9 w-auto xl:h-11|h-10 w-auto sm:h-11/);
+  assert.match(desktopLogoLine, /relative -left-1 h-12 w-auto xl:-left-6 xl:h-16/);
+  // Larger logo must not grow the navbar: the row keeps its fixed 74px height.
+  assert.match(source, /<div className="mx-auto flex h-\[74px\] w-full max-w-\[1240px\]/);
 });
 
 test('the logo\'s real intrinsic width/height props (1552x754) are preserved on desktop', () => {
@@ -27,12 +29,13 @@ test('the logo\'s real intrinsic width/height props (1552x754) are preserved on 
 
 test('the header uses standard full-width sticky positioning with utility strip and white navbar', () => {
   assert.match(source, /<header className="sticky top-0 z-40">/);
-  assert.match(source, /<nav className="border-b border-\[var\(--border-subtle\)\] bg-white\/95 backdrop-blur-sm">/);
+  // Solid white navbar (no backdrop-filter): keeps nav and Donate text rendered sharply.
+  assert.match(source, /<nav className="border-b border-\[var\(--border-subtle\)\] bg-white">/);
 });
 
 test('desktop utility cluster, nav-links row, search box, Contact Us link and Donate button are preserved', () => {
   assert.match(source, /hidden (?:shrink-0 )?md:flex items-center gap-3 border-l border-\[var\(--border-subtle\)\] pl-(?:2\.5|3|4)/);
-  assert.match(source, /hidden (?:shrink-0 )?md:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)/);
+  assert.match(source, /hidden (?:shrink-0 )?xl:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)/);
   assert.match(source, /<SearchBox tone="light" \/>/);
   assert.match(source, /<NavLink href=\{CONTACT_LINK\.href\}/);
   assert.match(source, /onClick=\{openDonate\}/);
@@ -42,4 +45,23 @@ test('the mobile nav panel\'s own logo size, dropdown positioning, and mobile me
   assert.match(source, /h-\[64px\]/);
   assert.match(source, /top-\[calc\(100%\+10px\)\]/);
   assert.match(source, /toggleMobileMenu/);
+});
+
+test('Donate buttons have a crisp edge: no translucent ring or blurred gold glow', () => {
+  const header = fs.readFileSync(new URL('./Header.jsx', import.meta.url), 'utf8');
+  const bar = fs.readFileSync(new URL('./MobileAppBar.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(header, /ring-donation-gold\/(25|40)/);
+  assert.doesNotMatch(header, /rgba\(232,165,37,0\.(4|48|58)\)/);
+  assert.doesNotMatch(bar, /rgba\(245,158,11,0\.55\)/);
+  assert.doesNotMatch(bar, /fixed inset-x-0 bottom-0[^"]*backdrop-blur/);
+});
+
+test('navigation readability: 16px links and dropdown items; full row from xl, utility strip from lg', () => {
+  const header = fs.readFileSync(new URL('./Header.jsx', import.meta.url), 'utf8');
+  assert.equal((header.match(/font-sans text-nav xl:px-1/g) || []).length, 2, 'top-level links use the 16px nav token');
+  assert.equal((header.match(/px-4 py-2 font-sans text-nav leading-6/g) || []).length, 2, 'dropdown items use the 16px nav token');
+  assert.match(fs.readFileSync(new URL('../../app/globals.css', import.meta.url), 'utf8'), /--text-nav: 16px;/);
+  assert.match(header, /<div ref=\{navRowRef\} className="hidden shrink-0 xl:flex/);
+  assert.match(header, /backdrop-saturate-150 lg:block">/);
+  assert.match(header, /whitespace-nowrap px-4 font-sans text-xs/);
 });

@@ -55,6 +55,32 @@ export function SubmissionFilters({ filters, onChange }) {
         </select>
       </div>
       <div>
+        <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Role</label>
+        <input
+          type="text"
+          placeholder="Filter by role"
+          value={filters.role || ''}
+          onChange={(e) => set('role', e.target.value)}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Experience</label>
+        <select value={filters.experience || ''} onChange={(e) => set('experience', e.target.value)} className={inputClass}>
+          <option value="">All</option>
+          <option value="Fresher">Fresher</option>
+          <option value="Experienced">Experienced</option>
+        </select>
+      </div>
+      <label className="mb-1.5 flex cursor-pointer items-center gap-1.5 font-sans text-xs font-bold text-charcoal/75">
+        <input
+          type="checkbox"
+          checked={filters.hasResume === 'true'}
+          onChange={(e) => set('hasResume', e.target.checked ? 'true' : '')}
+        />
+        <span>With Resume Only</span>
+      </label>
+      <div>
         <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">From</label>
         <input type="date" value={filters.dateFrom} onChange={(e) => set('dateFrom', e.target.value)} className={inputClass} />
       </div>

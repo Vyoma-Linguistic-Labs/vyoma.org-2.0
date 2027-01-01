@@ -44,8 +44,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // generateMetadata and/or its default export) and relies on force-dynamic,
 // relative to this test file's own directory (app/(public)).
 const FORCE_DYNAMIC_PAGES = [
-  'about/core-team/page.js',
-  'about/leadership/page.js',
+  'people/core-team/page.js',
+  'people/leadership/page.js',
   'about/our-story/page.js',
   'about/page.js',
   'about/patrons/page.js',
@@ -64,7 +64,7 @@ const FORCE_DYNAMIC_PAGES = [
   'join-us/csr-projects/page.js',
   'join-us/internship/page.js',
   'join-us/page.js',
-  'join-us/volunteer/page.js',
+  'people/volunteers/page.js',
   'blog/page.js',
   'media/events/page.js',
   'media/gallery/page.js',

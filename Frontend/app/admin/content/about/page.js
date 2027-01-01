@@ -3,6 +3,8 @@
 import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { ContentEditorShell } from '@/components/admin/cms/ContentEditorShell';
 import { SeoForm } from '@/components/admin/cms/SeoForm';
+import { CtaStripsForm } from '@/components/admin/cms/fields/CtaStripsForm';
+import { validateCtaStrips } from '@/lib/ctaStrips.mjs';
 import { TimelineForm } from '@/components/admin/cms/about/TimelineForm';
 import { PhasesForm } from '@/components/admin/cms/about/PhasesForm';
 import { PeopleForm } from '@/components/admin/cms/about/PeopleForm';
@@ -19,10 +21,10 @@ const SECTIONS = [
   { key: 'EXPLORE_MORE_LINKS', label: 'About: Explore more', description: 'The card grid on the About landing page.', publicPath: '/about', Form: ExploreMoreLinksForm },
   { key: 'TIMELINE_FULL', label: 'Our Story: Timeline', description: 'The year-by-year timeline.', publicPath: '/about/our-story', Form: TimelineForm },
   { key: 'PHASES', label: 'Roadmap: Phases', description: 'The phased-journey cards.', publicPath: '/about/roadmap', Form: PhasesForm },
-  { key: 'BOARD', label: 'Leadership: Board', description: 'Company Management Board.', publicPath: '/about/leadership', Form: PeopleForm },
-  { key: 'ADVISORS', label: 'Leadership: Advisors', description: 'Advisory Board.', publicPath: '/about/leadership', Form: PeopleForm },
-  { key: 'COMMITTEE', label: 'Leadership: Committee', description: 'Executive Working Committee.', publicPath: '/about/leadership', Form: PeopleForm },
-  { key: 'CORE_TEAMS', label: 'Core Team', description: 'All 14 core team groups and their people.', publicPath: '/about/core-team', Form: CoreTeamsForm },
+  { key: 'BOARD', label: 'Leadership: Board', description: 'Company Management Board.', publicPath: '/people/leadership', Form: PeopleForm },
+  { key: 'ADVISORS', label: 'Leadership: Advisors', description: 'Advisory Board.', publicPath: '/people/leadership', Form: PeopleForm },
+  { key: 'COMMITTEE', label: 'Leadership: Committee', description: 'Executive Working Committee.', publicPath: '/people/leadership', Form: PeopleForm },
+  { key: 'CORE_TEAMS', label: 'Core Team', description: 'All 14 core team groups and their people.', publicPath: '/people/core-team', Form: CoreTeamsForm },
   {
     key: 'PATRON_CATEGORIES',
     label: 'Patrons: Categories & Patrons',
@@ -45,11 +47,23 @@ const SECTIONS = [
     publicPath: '/about/patrons',
     Form: PatronMatchingPartnersForm,
   },
+  {
+    key: 'CTA_STRIPS',
+    label: 'Call-to-action strips',
+    description: 'The blue call-to-action band at the end of the About pages (Support our mission, Patrons, Roadmap).',
+    publicPath: '/about',
+    Form: (props) => <CtaStripsForm {...props} type={TYPE} />,
+  },
   { key: 'SEO', label: 'SEO', description: 'Title, meta description, canonical, social image — applies to /about.', publicPath: '/about', Form: SeoForm },
 ];
 
+// Composes every section's own validation (only the CTA strips have any today).
+function validateAboutPage(data) {
+  return validateCtaStrips(data?.CTA_STRIPS, TYPE);
+}
+
 function AboutCmsContent() {
-  return <ContentEditorShell pageLabel="About" type={TYPE} sections={SECTIONS} />;
+  return <ContentEditorShell pageLabel="About" type={TYPE} sections={SECTIONS} validate={validateAboutPage} />;
 }
 
 export default function AboutCmsPage() {

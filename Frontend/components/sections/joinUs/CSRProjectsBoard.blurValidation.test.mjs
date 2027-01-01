@@ -203,7 +203,7 @@ for (const f of ['name', 'email', 'organisation', 'mobile', 'selected', 'comment
   test(`the ${f} field's onBlur is wired to handleFieldBlur('${f}'), with aria-describedby/error-id pairing and role="alert"`, () => {
     assert.match(source, new RegExp(`onBlur=\\{handleFieldBlur\\('${f}'\\)\\}`));
     assert.match(source, new RegExp(`aria-describedby=\\{fieldErrors\\.${f} \\? ${f}ErrorId : undefined\\}`));
-    assert.match(source, new RegExp(`<p id=\\{${f}ErrorId\\} role="alert" className="mt-1 font-sans text-\\[13px\\] text-red-600">`));
+    assert.match(source, new RegExp(`<p id=\\{${f}ErrorId\\} role="alert" className="mt-1 font-sans text-caption text-red-600">`));
   });
 }
 

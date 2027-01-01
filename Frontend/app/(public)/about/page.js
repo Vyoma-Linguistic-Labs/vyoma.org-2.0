@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getAboutContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { ImagePlaceholder } from '@/components/common/ImagePlaceholder';
 import { pageMetadata } from '@/lib/seo';
 
@@ -26,8 +25,14 @@ export async function generateMetadata() {
 }
 
 export default async function AboutPage() {
-  const { EXPLORE_MORE_LINKS: LINKS_ALL } = await getAboutContent();
-  const EXPLORE_MORE_LINKS = LINKS_ALL.filter((l) => l.active !== false);
+  const { EXPLORE_MORE_LINKS: LINKS_ALL, CTA_STRIPS } = await getAboutContent();
+  const ABOUT_TO_PEOPLE = {
+    '/about/leadership': '/people/leadership',
+    '/about/core-team': '/people/core-team',
+  };
+  const EXPLORE_MORE_LINKS = (LINKS_ALL || [])
+    .filter((l) => l.active !== false)
+    .map((l) => ({ ...l, href: ABOUT_TO_PEOPLE[l.href] || l.href }));
 
   return (
     <div className="font-sans">
@@ -139,14 +144,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <CtaStrip
-        badge="Support our mission"
-        heading="Help keep Sanskrit alive for the next generation."
-        subtext="Your support brings free, authentic Sanskrit learning to people who could never otherwise access it."
-      >
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/about" stripId="support" />
     </div>
   );
 }

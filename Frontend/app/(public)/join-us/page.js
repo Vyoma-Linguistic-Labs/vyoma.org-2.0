@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { getJoinUsContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
+import { resolveJoinUsText } from '@/lib/joinUsPageText.mjs';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
 // (DNS failure, transient outage) cannot fail `next build` — see
@@ -26,15 +26,18 @@ export async function generateMetadata() {
 }
 
 export default async function JoinUsPage() {
-  const { TRACKS: TRACKS_ALL } = await getJoinUsContent();
-  const TRACKS = toActiveContentArray(TRACKS_ALL);
+  const { TRACKS: TRACKS_ALL, JOIN_US_TEXT, CTA_STRIPS } = await getJoinUsContent();
+  const TRACKS = toActiveContentArray(TRACKS_ALL).map((t) =>
+    t.href === '/join-us/volunteer' ? { ...t, href: '/people/volunteers' } : t
+  );
+  const text = resolveJoinUsText(JOIN_US_TEXT);
 
   return (
     <div className="font-sans">
       <PageHero
         eyebrow="Join Us"
         eyebrowSize="text-[16px]"
-        title="Careers, internships, and volunteering — one mission."
+        title={text.pageTitle}
         body="Whether you give your time, your skills, your company's support, or your career, there is a place for you in Vyoma's work. Choose the path that fits you."
         maxWidth="max-w-[720px]"
       />
@@ -51,18 +54,18 @@ export default async function JoinUsPage() {
                 <div className="mb-2 font-display text-xl font-semibold text-vyoma-blue-deep">{t.title}</div>
                 <div className="font-sans text-[15px] leading-relaxed text-charcoal/80">{t.body}</div>
               </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm font-semibold text-vyoma-blue">
-                <span>Explore pathway</span>
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
-              </span>
+              {text.exploreLabel && (
+                <span className="mt-5 inline-flex items-center gap-1.5 border-t border-[var(--border-subtle)] pt-3.5 font-sans text-sm font-semibold text-vyoma-blue">
+                  <span>{text.exploreLabel}</span>
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+                </span>
+              )}
             </Link>
           ))}
         </div>
       </section>
 
-      <CtaStrip badge="Careers, Internships & Volunteering" heading="Want to be part of this?">
-        <ContactCta>Get in touch</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/join-us" stripId="landing" />
     </div>
   );
 }

@@ -72,7 +72,11 @@ test('an admin can save and publish both flags; the public API returns them unch
     TESTIMONIALS_FEATURED: [text({ id: 'f-legacy' })],
     TESTIMONIALS_ALL: [text({ id: 'a-child-consent', isChildTestimonial: true, parentalConsentVerified: true }), text({ id: 'a-child-no-consent', isChildTestimonial: true, parentalConsentVerified: false }), text({ id: 'a-legacy' })],
   };
+  // The dedicated Testimonials editor's order: 'pages/media' first, then the
+  // legacy 'media' mirror (which accepts only a faithful mirror).
+  assert.equal((await put(token, 'pages/media', data)).status, 200);
   assert.equal((await put(token, 'media', data)).status, 200);
+  assert.equal((await publish(token, 'pages/media')).status, 200);
   assert.equal((await publish(token, 'media')).status, 200);
   const pub = await (await fetch(`${env.baseUrl}/api/v1/public/media`)).json();
   const all = (pub.data.data ?? pub.data).TESTIMONIALS_ALL;

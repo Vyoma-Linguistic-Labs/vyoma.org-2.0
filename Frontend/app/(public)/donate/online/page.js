@@ -33,7 +33,7 @@ export default async function DonateOnlinePage({ searchParams }) {
           Give once or every month. Your donation receipt is emailed to you after the payment.
         </p>
         <DanamojoWidget productIds={scheme.productIds} qrCode={scheme.qrCode} layout={DANAMOJO_LAYOUT} />
-        <p className="mt-8 text-center font-sans text-[13px] text-charcoal/70">
+        <p className="mt-8 text-center font-sans text-caption text-charcoal/70">
           Prefer a bank transfer?{' '}
           <a href="/donate#bank-transfer" className="text-vyoma-blue underline">
             View bank details

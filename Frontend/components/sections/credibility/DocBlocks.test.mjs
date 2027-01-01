@@ -37,5 +37,5 @@ test('the "View" link, document titles/body, layout and styling are completely u
 });
 
 test('"Not uploaded yet" fallback for a document with no url at all is unchanged', () => {
-  assert.match(source, /<span className="font-sans text-\[13px\] italic text-charcoal\/50">Not uploaded yet<\/span>/);
+  assert.match(source, /<span className="font-sans text-caption italic text-charcoal\/50">Not uploaded yet<\/span>/);
 });

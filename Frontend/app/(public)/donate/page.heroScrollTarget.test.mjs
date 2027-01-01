@@ -23,14 +23,12 @@ const modalProviderSource = fs.readFileSync(
   'utf8'
 );
 
-test('the hero CTA is a real anchor targeting #schemes, not the site-wide DonateCta/openDonate handler', () => {
-  // UI-10A: variant changed from "outline" to "donation" (the approved
-  // gold treatment for this primary Donate Now CTA) -- the href="#schemes"
-  // anchor-jump behaviour this test exists to guard is unchanged.
+test('the hero CTA points to the configured HERO.ctaHref (falling back to #schemes), not the site-wide DonateCta/openDonate handler', () => {
+  assert.match(pageSource, /const heroHref = HERO\.ctaHref \|\| '#schemes';/);
   assert.match(
     pageSource,
-    /<Button variant="donation" size="lg" href="#schemes">\s*\{HERO\.ctaLabel\}\s*<\/Button>/,
-    'expected the hero CTA to be a Button with href="#schemes", rendering HERO.ctaLabel unchanged'
+    /<Button[\s\S]*?variant="donation"[\s\S]*?href=\{heroHref\}[\s\S]*?>\s*\{HERO\.ctaLabel\}\s*<\/Button>/,
+    'expected the hero CTA Button to use heroHref and render HERO.ctaLabel'
   );
   assert.ok(!pageSource.includes('<DonateCta'), 'the hero CTA must no longer render the shared DonateCta component, which only router.push(\'/donate\')s');
   assert.ok(!pageSource.includes("from '@/components/sections/CtaButtons'"), 'the now-unused DonateCta import should be removed, not left dangling');

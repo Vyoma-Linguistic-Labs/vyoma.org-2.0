@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAdminAuth } from '@/lib/AdminAuthContext';
 import { RequireAdminAuth } from '@/components/admin/RequireAdminAuth';
 import { ContentTypeList } from '@/components/admin/content/ContentTypeList';
+import { legacyEditorTypes } from '@/lib/legacyContentTypes';
 
 function ContentListContent() {
   const { apiFetch } = useAdminAuth();
@@ -14,10 +15,9 @@ function ContentListContent() {
     apiFetch('/admin/content/types')
       .then((types) => {
         // Every type with its own structured editor (Website Content -> ...)
-        // is hidden here so there's exactly one place to edit it, per the CMS
-        // redesign's "old editor is a fallback, not a second workflow" rule.
-        const migrated = ['pages/home', 'pages/about', 'pages/our-work', 'pages/impact', 'pages/credibility', 'pages/join-us', 'pages/donate', 'pages/faq', 'pages/contact', 'pages/privacy', 'pages/terms'];
-        if (!cancelled) setState({ loading: false, error: null, types: types.filter((t) => !migrated.includes(t)) });
+        // and the read-only legacy 'media' twin are hidden here, so there's
+        // exactly one place to edit each (see lib/legacyContentTypes.js).
+        if (!cancelled) setState({ loading: false, error: null, types: legacyEditorTypes(types) });
       })
       .catch((err) => {
         if (!cancelled) setState({ loading: false, error: err.message, types: [] });

@@ -526,11 +526,11 @@ export function BlogReaderExperience({
         >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+              <span className="inline-flex items-center gap-1.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>Saved reading position</span>
               </span>
-              <span className="rounded-full bg-white px-2 py-0.5 font-sans text-[11px] font-semibold text-teal tabular-nums">
+              <span className="rounded-full bg-white px-2 py-0.5 font-sans text-mini font-semibold text-teal tabular-nums">
                 {resumePrompt.pct}% read
               </span>
             </div>
@@ -687,7 +687,7 @@ export function BlogReaderExperience({
         {hasToc && (
           <aside className="hidden lg:sticky lg:top-[122px] lg:block">
             <div className="rounded-2xl border border-vyoma-blue/12 bg-sky-tint/50 p-4 shadow-xs">
-              <div className="mb-2.5 flex items-center gap-2 border-b border-vyoma-blue/10 pb-2 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+              <div className="mb-2.5 flex items-center gap-2 border-b border-vyoma-blue/10 pb-2 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>In This Article</span>
               </div>

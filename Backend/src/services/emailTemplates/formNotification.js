@@ -124,7 +124,10 @@ function buildContact(values) {
   const fields = [
     { label: 'Name', value: values.name },
     { label: 'Email', value: values.email },
-    { label: 'Organization', value: values.organization },
+    { label: 'Role Applying For', value: values.appliedRole },
+    { label: 'Experience Level', value: values.experienceLevel },
+    { label: 'Current Organization', value: values.organization },
+    { label: 'Resume Attached', value: values.resume?.filename },
     { label: 'Topic', value: topic },
     { label: 'Message', value: values.message, multiline: true },
   ];
@@ -236,5 +239,79 @@ export function buildNewsletterSubscriberConfirmationEmail(email, subscribedAt =
       closing,
       footerNote: 'You received this confirmation because this address was subscribed on vyoma.org. If you did not subscribe, you can ignore this email.',
     }),
+  };
+}
+
+// Branded Thank-You Auto-Reply sent directly to the person who submitted a form.
+export function buildFormAutoReplyEmail(formKey, values = {}, submittedAt = new Date()) {
+  const safeName = typeof values.name === 'string' && values.name.trim() ? values.name.trim() : 'Friend';
+  const topic = String(values.subject || values.reason || '').trim();
+  const appliedRole = typeof values.appliedRole === 'string' && values.appliedRole.trim() ? values.appliedRole.trim() : '';
+  const isCareer = formKey === 'contact' && (topic.toLowerCase().startsWith('careers') || Boolean(appliedRole));
+
+  let subject = 'Thank you for contacting Vyoma Linguistic Labs Foundation';
+  let heading = `Thank you, ${safeName}!`;
+  let intro =
+    'We have received your message and appreciate you reaching out to Vyoma Linguistic Labs Foundation. Our team will review your submission and respond within 2 business days.';
+
+  if (isCareer) {
+    subject = appliedRole
+      ? `Thank you for applying for ${appliedRole} – Vyoma.org`
+      : 'Thank you for your career application – Vyoma.org';
+    heading = `Thank you for applying, ${safeName}!`;
+    intro = appliedRole
+      ? `We have received your application for "${appliedRole}" at Vyoma Linguistic Labs Foundation. Our HR team will review your profile and reach out if there is a suitable fit.`
+      : 'We have received your application at Vyoma Linguistic Labs Foundation. Our HR team will review your profile and reach out if there is a suitable opportunity.';
+  } else if (topic.toLowerCase().startsWith('internship')) {
+    subject = 'Thank you for your internship application – Vyoma.org';
+    heading = `Thank you for applying, ${safeName}!`;
+    intro = 'We have received your internship application. Our HR team will review your submission and contact you regarding next steps.';
+  } else if (topic.toLowerCase() === 'volunteering') {
+    subject = 'Thank you for your interest in volunteering – Vyoma.org';
+    heading = `Thank you, ${safeName}!`;
+    intro = 'We have received your volunteering enquiry. Our coordinator will connect with you regarding suitable seva opportunities.';
+  }
+
+  const summaryFields = [
+    { label: 'Name', value: safeName },
+    { label: 'Applied Role', value: appliedRole || undefined },
+    { label: 'Experience', value: values.experienceLevel || undefined },
+    { label: 'Current Organization', value: values.organization || undefined },
+    { label: 'Resume Uploaded', value: values.resume?.filename || undefined },
+    { label: 'Submitted On', value: formatIstDateTime(submittedAt) },
+  ];
+
+  const bodyHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 4px 0;">${renderFieldRowsHtml(summaryFields)}</table>`;
+  const bodyText = renderFieldRowsText(summaryFields);
+  const closing = 'Warm regards, Vyoma Linguistic Labs Foundation (vyoma.org)';
+  const footerNote = 'This is an automated confirmation email acknowledging your submission on vyoma.org.';
+
+  return {
+    subject,
+    html: renderEmailHtml({ heading, intro, bodyHtml, closing, footerNote }),
+    text: renderEmailText({ heading, intro, bodyText, closing, footerNote }),
+  };
+}
+
+// Individual email composed and sent by HR / Admin from the backend dashboard.
+export function buildApplicantReplyEmail({ recipientName, subject, message, senderEmail, roleLabel }) {
+  const safeName = typeof recipientName === 'string' && recipientName.trim() ? recipientName.trim() : 'Applicant';
+  const safeSubject = String(subject || '').trim() || 'Update from Vyoma Linguistic Labs Foundation';
+  const heading = safeSubject;
+  const intro = `Namaste ${safeName},`;
+  const fields = [
+    ...(roleLabel ? [{ label: 'Regarding', value: roleLabel }] : []),
+    { label: 'Message', value: message, multiline: true },
+  ];
+  const bodyHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 4px 0;">${renderFieldRowsHtml(fields)}</table>`;
+  const bodyText = renderFieldRowsText(fields);
+  const closing = senderEmail
+    ? `Warm regards, HR & Team (${senderEmail}) — Vyoma Linguistic Labs Foundation`
+    : 'Warm regards, HR & Team — Vyoma Linguistic Labs Foundation';
+
+  return {
+    subject: safeSubject,
+    html: renderEmailHtml({ heading, intro, bodyHtml, closing }),
+    text: renderEmailText({ heading, intro, bodyText, closing }),
   };
 }

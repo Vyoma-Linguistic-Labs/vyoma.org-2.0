@@ -41,8 +41,11 @@ test('preserves the exact original visual classes from the dead <span> it replac
   assert.match(source, /className="flex-shrink-0 cursor-pointer border-0 bg-transparent p-0 font-sans text-sm font-bold text-vyoma-blue"/);
 });
 
-test('renders the same "Apply →" label text as before', () => {
-  assert.match(source, />\s*Apply →\s*</);
+test('renders the same "Apply →" label text as before by default (now CMS-managed via INTERNSHIP_TEXT.applyLabel)', () => {
+  assert.match(source, /export function InternshipApplyButton\(\{ role, label = INTERNSHIP_TEXT_DEFAULTS\.applyLabel \}\)/);
+  assert.match(source, />\s*\{label\}\s*</);
+  const defaults = fs.readFileSync(path.join(__dirname, '../../../lib/joinUsPageText.mjs'), 'utf8');
+  assert.match(defaults, /applyLabel: 'Apply →',/);
 });
 
 // ModalProvider.jsx's openContact() now delegates its actual decision logic
