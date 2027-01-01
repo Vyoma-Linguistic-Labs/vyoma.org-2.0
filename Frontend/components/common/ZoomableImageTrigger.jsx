@@ -19,7 +19,7 @@ export function ZoomableImageTrigger({ src, alt, caption = '', className = '', c
           {children}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-vyoma-blue-darker/80 px-2.5 py-1 font-sans text-[11px] font-semibold text-white opacity-90 shadow-sm backdrop-blur-xs transition-opacity group-hover/zoom:opacity-100"
+            className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-vyoma-blue-darker/80 px-2.5 py-1 font-sans text-mini font-semibold text-white opacity-90 shadow-sm backdrop-blur-xs transition-opacity group-hover/zoom:opacity-100"
           >
             <span>+ Zoom</span>
           </span>

@@ -85,7 +85,7 @@ export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }
           <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               {text.rolesEyebrow && (
-                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>{text.rolesEyebrow}</span>
                 </div>
@@ -142,7 +142,7 @@ export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }
           {/* Filter Strip */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-vyoma-blue/12 bg-sky-tint/55 p-3 sm:px-4">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-charcoal/60">
+              <span className="mr-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-charcoal/60">
                 Team
               </span>
               {depts.map((d) => {
@@ -161,7 +161,7 @@ export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }
                   >
                     <span>{d}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                      className={`rounded-full px-1.5 py-0.2 text-mini font-bold ${
                         active ? 'bg-white/20 text-white' : 'bg-sky-tint text-vyoma-blue'
                       }`}
                     >
@@ -174,7 +174,7 @@ export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }
 
             {types.length > 2 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-charcoal/60">
+                <span className="mr-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-charcoal/60">
                   Type
                 </span>
                 {types.map((t) => {
@@ -240,11 +240,11 @@ export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }
 
                   <div className="min-w-0 pl-2">
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                         <span>{r.dept}</span>
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/12 bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-vyoma-blue/12 bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue-deep">
                         {r.type}
                       </span>
                       <span className="inline-flex items-center gap-1 font-sans text-xs text-charcoal/70">
@@ -269,7 +269,7 @@ export function CareersBoard({ roles: rolesInput, text = CAREERS_TEXT_DEFAULTS }
                     </button>
 
                     {r.desc && (
-                      <p className="mt-1 line-clamp-1 max-w-[660px] font-sans text-xs leading-relaxed text-charcoal/75 sm:text-[13px]">
+                      <p className="mt-1 line-clamp-1 max-w-[660px] font-sans text-xs leading-relaxed text-charcoal/75 sm:text-caption">
                         {r.desc}
                       </p>
                     )}

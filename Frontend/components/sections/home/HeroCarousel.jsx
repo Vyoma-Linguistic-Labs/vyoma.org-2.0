@@ -72,7 +72,7 @@ export function HeroCarousel({ slides, eyebrow = DEFAULT_HOME_TEXT.heroEyebrow, 
       <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-7 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
         <div className="min-w-0">
           {eyebrow && (
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs backdrop-blur-sm">
+            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-xs backdrop-blur-sm">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>{eyebrow}</span>
             </div>
@@ -269,7 +269,7 @@ export function HeroCarousel({ slides, eyebrow = DEFAULT_HOME_TEXT.heroEyebrow, 
               {showCaption && (
                 <div className="flex min-w-0 items-start gap-2 sm:items-center">
                   <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-gold sm:mt-0" />
-                  <span className="min-w-0 font-sans text-xs font-semibold leading-snug text-vyoma-blue-deep sm:truncate sm:text-[13px]">
+                  <span className="min-w-0 font-sans text-xs font-semibold leading-snug text-vyoma-blue-deep sm:truncate sm:text-caption">
                     {caption}
                   </span>
                 </div>
@@ -306,7 +306,7 @@ export function HeroCarousel({ slides, eyebrow = DEFAULT_HOME_TEXT.heroEyebrow, 
                     type="button"
                     onClick={() => setPaused((p) => !p)}
                     aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
-                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-vyoma-blue/10 p-0 text-[10px] text-vyoma-blue transition-all duration-[var(--duration-fast)] hover:bg-vyoma-blue hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-vyoma-blue/10 p-0 text-mini text-vyoma-blue transition-all duration-[var(--duration-fast)] hover:bg-vyoma-blue hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
                   >
                     {paused ? (
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

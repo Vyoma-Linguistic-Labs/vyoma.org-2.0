@@ -113,7 +113,7 @@ export function CorpusDonateWidget() {
           </div>
           <div>
             <div className="font-display text-lg font-semibold text-vyoma-blue-deep">Corpus Fund</div>
-            <div className="mt-0.5 font-sans text-xs font-bold text-[#9a6a00] sm:text-[13px]">Tax Benefit: 50% (80G)</div>
+            <div className="mt-0.5 font-sans text-xs font-bold text-[#9a6a00] sm:text-caption">Tax Benefit: 50% (80G)</div>
           </div>
         </div>
 
@@ -185,7 +185,7 @@ export function CorpusDonateWidget() {
         ) : (
           // DON-01: no approved conversion/preset exists for this currency --
           // an honest "not available" state, never a fabricated amount.
-          <div className="mb-4 rounded-xl bg-sky-mist px-3.5 py-3 font-sans text-[13px] text-charcoal">
+          <div className="mb-4 rounded-xl bg-sky-mist px-3.5 py-3 font-sans text-caption text-charcoal">
             Corpus Fund donations in {cur.label} aren&apos;t available online yet. Please select Indian Rupee (₹), or
             contact us for other currencies.
           </div>

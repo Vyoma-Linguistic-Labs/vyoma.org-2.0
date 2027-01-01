@@ -78,7 +78,7 @@ test('/join-us/csr-projects custom hero (embeds a Badge below the body): uses sk
   // Phase 1 CMS: heading and badge text come from CSR_TEXT (defaults "CSR Projects"
   // and "CSR-registered with MCA · ..." in lib/joinUsPageText.mjs); colours unchanged.
   assert.match(src, /text-vyoma-blue-deep sm:text-\[26px\]">\{text\.pageTitle\}<\/h1>/);
-  assert.match(src, /font-sans text-xs leading-snug text-charcoal\/80 sm:text-\[13px\]">/);
+  assert.match(src, /font-sans text-xs leading-snug text-charcoal\/80 sm:text-caption">/);
   assert.match(src, /<Badge tone="teal">\{text\.registrationBadge\}<\/Badge>/);
   const defaults = read('lib', 'joinUsPageText.mjs');
   assert.match(defaults, /pageTitle: 'CSR Projects',/);

@@ -123,7 +123,7 @@ export function BlogCardStatusBadge({ slug }) {
 
   if (pct >= 95) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-teal/10 px-2.5 py-0.5 font-sans text-[11px] font-bold text-teal">
+      <span className="inline-flex items-center gap-1 rounded-full bg-teal/10 px-2.5 py-0.5 font-sans text-mini font-bold text-teal">
         <span aria-hidden="true">✓</span>
         <span>Read</span>
       </span>
@@ -131,7 +131,7 @@ export function BlogCardStatusBadge({ slug }) {
   }
   if (pct >= 10) {
     return (
-      <span className="inline-flex items-center rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue tabular-nums">
+      <span className="inline-flex items-center rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue tabular-nums">
         {pct}% read
       </span>
     );
@@ -192,7 +192,7 @@ export function BlogSavedShelf() {
                 <li key={item.slug} className="flex items-start justify-between gap-2 px-4 py-3 hover:bg-sky-tint/40">
                   <div className="min-w-0 flex-1">
                     {item.category && (
-                      <span className="font-sans text-[10px] font-bold uppercase tracking-wide text-teal">
+                      <span className="font-sans text-mini font-bold uppercase tracking-wide text-teal">
                         {item.category}
                       </span>
                     )}
@@ -356,12 +356,12 @@ export function BlogListMemoryBanner({
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-mist px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-mist px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-vyoma-blue-deep">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Pick up where you left off</span>
             </span>
             {hasArticle && (
-              <span className="rounded-full bg-sky-tint px-2 py-0.5 font-sans text-[11px] font-semibold text-teal tabular-nums">
+              <span className="rounded-full bg-sky-tint px-2 py-0.5 font-sans text-mini font-semibold text-teal tabular-nums">
                 {articleMemory.pct}% read
               </span>
             )}

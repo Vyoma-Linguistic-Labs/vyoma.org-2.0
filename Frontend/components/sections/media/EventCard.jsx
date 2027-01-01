@@ -34,7 +34,7 @@ export function EventCard({ event }) {
           >
             <SmartImage src={event.imageUrl} alt={event.title} />
             {allImages.length > 1 && (
-              <span className="absolute bottom-2 right-2 z-20 rounded-full bg-vyoma-blue-deep/85 px-2.5 py-0.5 font-sans text-[11px] font-bold text-white shadow-sm">
+              <span className="absolute bottom-2 right-2 z-20 rounded-full bg-vyoma-blue-deep/85 px-2.5 py-0.5 font-sans text-mini font-bold text-white shadow-sm">
                 +{allImages.length - 1} photos
               </span>
             )}
@@ -48,7 +48,7 @@ export function EventCard({ event }) {
           <span className="inline-block rounded-sm bg-sky-mist px-2.5 py-1 font-sans text-xs font-bold uppercase text-charcoal">
             {event.type}
           </span>
-          <span className="font-sans text-[13px] text-charcoal/70">{event.date}</span>
+          <span className="font-sans text-caption text-charcoal/70">{event.date}</span>
         </div>
         <h3 className="mt-3 font-sans text-lg font-bold text-vyoma-blue">{event.title}</h3>
         {event.note && <p className="mt-2 font-sans text-[15px] text-charcoal">{event.note}</p>}

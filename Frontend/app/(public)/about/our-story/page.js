@@ -36,24 +36,24 @@ export default async function OurStoryPage() {
         <div className="mx-auto mt-2.5 grid max-w-[580px] grid-cols-2 gap-1.5 text-left sm:grid-cols-4">
           <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Founded</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">First Launch</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Founded</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">First Launch</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep">2010</div>
           </div>
 
           <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Milestones</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Delivered</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Milestones</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Delivered</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep">{datedCount}</div>
           </div>
 
           <div className="flex items-center justify-between gap-1.5 rounded-lg border border-amber-gold/35 bg-white/90 px-2.5 py-1 shadow-xs backdrop-blur-md">
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-amber-gold">Highlight</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Digital OTT</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-amber-gold">Highlight</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Digital OTT</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep">2025</div>
           </div>
@@ -64,10 +64,10 @@ export default async function OurStoryPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vyoma-blue"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-vyoma-blue">
                 {upcomingCount > 0 ? `${upcomingCount} Upcoming` : '2032 Vision'}
               </div>
-              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Roadmap</div>
+              <div className="font-sans text-mini font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Roadmap</div>
             </div>
             <span aria-hidden="true" className="text-xs font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
           </Link>

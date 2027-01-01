@@ -17,9 +17,12 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const source = fs.readFileSync(path.join(__dirname, 'Header.jsx'), 'utf8');
 
-test('the desktop nav cluster and nav row are gated behind the md breakpoint, not removed', () => {
+// Below xl (1280px) the menu button is used: the full 16px nav row does not fit
+// narrower (it caused sideways scrolling), so it starts at xl; the search/donate
+// cluster stays visible from md.
+test('the desktop nav row is gated behind xl and the search/donate cluster behind md, not removed', () => {
   assert.match(source, /hidden (?:shrink-0 )?md:flex items-center gap-3/, 'expected the desktop search/donate cluster to be hidden below md');
-  assert.match(source, /hidden (?:shrink-0 )?md:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)/, 'expected the desktop NAV row to be hidden below md');
+  assert.match(source, /hidden (?:shrink-0 )?xl:flex items-center gap-(?:5|3\.5|2) lg:gap-(?:6|5|3)/, 'expected the desktop NAV row to be hidden below xl');
 });
 
 test('desktop regression: NavItem/NavLink/SearchBox exist, and dropdown visibility is driven only by the shared openItem state (QA Bug 6)', () => {
@@ -35,22 +38,23 @@ test('desktop regression: NavItem/NavLink/SearchBox exist, and dropdown visibili
   // the old, removed mechanism silently coming back.
   assert.ok(!source.includes('group-hover:visible'), 'the old independent per-item hover-visibility mechanism must remain removed');
   assert.ok(!source.includes('group-hover:opacity-100'), 'the old independent per-item hover-visibility mechanism must remain removed');
-  assert.match(source, /onMouseEnter=\{\(\) => setOpenItem\(item\.label\)\}/, 'hover must open the dropdown via the same shared openItem state as click');
+  assert.match(source, /onMouseEnter=\{\(\) => onHoverOpen\(item\.label\)\}/, 'hover must open the dropdown via the same shared openItem state as click');
+  assert.match(source, /const hoverOpen = \(label\) => \{\n    cancelHoverClose\(\);\n    setOpenItem\(label\);/, 'hover-open sets the same shared openItem');
   assert.match(source, /const isOpen = openItem === item\.label;/, 'dropdown visibility must be computed from the single shared openItem state');
 });
 
-test('the mobile menu toggle button is hidden at md and up, and carries the required aria attributes', () => {
+test('the mobile menu toggle button is hidden at xl and up, and carries the required aria attributes', () => {
   const buttonStart = source.indexOf('ref={mobileToggleRef}');
   const buttonBlock = source.slice(buttonStart, source.indexOf('</button>', buttonStart));
-  assert.match(buttonBlock, /md:hidden/);
+  assert.match(buttonBlock, /xl:hidden/);
   assert.match(buttonBlock, /aria-expanded=\{mobileOpen\}/);
   assert.match(buttonBlock, /aria-controls=\{MOBILE_NAV_PANEL_ID\}/);
   assert.match(buttonBlock, /aria-label=\{mobileOpen \? 'Close navigation menu' : 'Open navigation menu'\}/);
 });
 
-test('the mobile panel is only rendered while open, reuses NAV/CONTACT_LINK, and is hidden at md and up', () => {
+test('the mobile panel is only rendered while open, reuses NAV/CONTACT_LINK, and is hidden at xl and up', () => {
   assert.match(source, /\{mobileOpen && \(\s*<MobileNavPanel/, 'the panel must not be unconditionally mounted');
-  assert.match(source, /role="dialog" aria-modal="true" aria-label="Site navigation" className="fixed inset-0 z-40 md:hidden"/);
+  assert.match(source, /role="dialog" aria-modal="true" aria-label="Site navigation" className="fixed inset-0 z-40 xl:hidden"/);
   // Reuses the single NAV/CONTACT_LINK import already used by the desktop
   // nav above -- no second navigation-data source is ever defined.
   const navImportCount = (source.match(/import \{ NAV, CONTACT_LINK \} from '@\/lib\/navConfig';/g) || []).length;

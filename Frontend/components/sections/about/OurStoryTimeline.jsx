@@ -85,7 +85,7 @@ export function OurStoryTimeline({ items = [] }) {
               >
                 <span>{era.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${
+                  className={`rounded-full px-2 py-0.5 text-mini font-bold leading-none ${
                     selected ? 'bg-white/20 text-white' : 'bg-white text-vyoma-blue'
                   }`}
                 >
@@ -170,16 +170,16 @@ export function OurStoryTimeline({ items = [] }) {
 
                         <div className="flex items-center gap-2">
                           {isSpotlight && (
-                            <span className="inline-flex items-center rounded-full border border-amber-gold/40 bg-amber-gold/15 px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider text-charcoal">
+                            <span className="inline-flex items-center rounded-full border border-amber-gold/40 bg-amber-gold/15 px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-wider text-charcoal">
                               Spotlight Milestone
                             </span>
                           )}
                           {isUpcoming && (
-                            <span className="inline-flex items-center rounded-full border border-teal/25 bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider text-teal">
+                            <span className="inline-flex items-center rounded-full border border-teal/25 bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-wider text-teal">
                               In Progress
                             </span>
                           )}
-                          <span className="font-sans text-[11px] font-semibold text-charcoal/50">
+                          <span className="font-sans text-mini font-semibold text-charcoal/50">
                             #{String(t.originalIndex + 1).padStart(2, '0')}
                           </span>
                         </div>
@@ -201,7 +201,7 @@ export function OurStoryTimeline({ items = [] }) {
         </div>
 
         <div className="mt-12 overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/80 via-sky-tint to-white p-6 text-center shadow-card sm:p-8">
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>Looking Ahead</span>
           </div>

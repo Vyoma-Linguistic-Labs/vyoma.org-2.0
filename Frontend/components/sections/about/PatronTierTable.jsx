@@ -54,7 +54,7 @@ export function PatronTierTable({ categories }) {
         <div className="border-b border-[var(--border-subtle)] bg-sky-tint/70 p-4 sm:px-6 sm:py-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+              <span className="inline-flex items-center gap-1.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>Honour Directory</span>
               </span>
@@ -122,7 +122,7 @@ export function PatronTierTable({ categories }) {
                 >
                   <span>{c.sanskrit}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${
+                    className={`rounded-full px-2 py-0.5 text-mini font-bold leading-none ${
                       isSelected ? 'bg-white/20 text-white' : 'bg-sky-tint text-vyoma-blue'
                     }`}
                   >
@@ -148,7 +148,7 @@ export function PatronTierTable({ categories }) {
           {pageRows.length ? (
             pageRows.map((r, i) => (
               <div key={`${r.name}-mobile-${i}`} className="flex items-start gap-3 px-4 py-3.5 odd:bg-white even:bg-sky-tint/35">
-                <span className="mt-0.5 shrink-0 rounded-md bg-sky-tint px-2 py-0.5 font-sans text-[11px] font-bold text-teal tabular-nums">
+                <span className="mt-0.5 shrink-0 rounded-md bg-sky-tint px-2 py-0.5 font-sans text-mini font-bold text-teal tabular-nums">
                   {String(startOffset + i + 1).padStart(2, '0')}
                 </span>
                 <div className="min-w-0 flex-1 space-y-1.5">

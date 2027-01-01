@@ -42,7 +42,7 @@ test('RESP-02: a long CTA label can wrap on mobile instead of forcing its button
 });
 
 test('carousel indicators (play/pause + dots) use Vyoma Blue for contrast against the light background', () => {
-  assert.match(source, /bg-vyoma-blue\/10 p-0 text-\[10px\] text-vyoma-blue/);
+  assert.match(source, /bg-vyoma-blue\/10 p-0 text-mini text-vyoma-blue/);
   assert.match(source, /i === idx \? 'w-5 bg-vyoma-blue' : 'w-2 bg-vyoma-blue\/30/);
 });
 
