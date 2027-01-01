@@ -39,7 +39,7 @@ function BlockHeader({ block }) {
   return (
     <div className="mb-4">
       {block.badge && (
-        <span className="mb-2 inline-flex items-center rounded-full border border-vyoma-blue/15 bg-sky-mist/70 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider text-vyoma-blue">
+        <span className="mb-2 inline-flex items-center rounded-full border border-vyoma-blue/15 bg-sky-mist/70 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-wider text-vyoma-blue">
           {block.badge}
         </span>
       )}
@@ -206,7 +206,7 @@ function SingleIksBlock({ block, onOpenImage }) {
               )}
               <div className="flex flex-1 flex-col p-4">
                 {item.badge && (
-                  <span className="mb-2 w-fit rounded-pill bg-sky-mist px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue">
+                  <span className="mb-2 w-fit rounded-pill bg-sky-mist px-2.5 py-0.5 font-sans text-mini font-bold text-vyoma-blue">
                     {item.badge}
                   </span>
                 )}

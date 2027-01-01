@@ -184,7 +184,7 @@ export function ContactPageForm({ reasons, text }) {
     );
   }
 
-  const errorText = 'mt-1.5 font-sans text-[13px] font-medium text-red-600';
+  const errorText = 'mt-1.5 font-sans text-caption font-medium text-red-600';
 
   return (
     <form onSubmit={handleSubmit} onBlur={handleBlur} noValidate>
@@ -400,7 +400,7 @@ export function ContactPageForm({ reasons, text }) {
       <Button type="submit" variant="solid" size="lg" className="w-full" disabled={pending}>
         {pending ? 'Submitting…' : isCareerApplication ? 'Submit Application' : t.submitLabel}
       </Button>
-      {t.responseNote && <p className="mt-3.5 text-center font-sans text-[13px] text-charcoal/75">{t.responseNote}</p>}
+      {t.responseNote && <p className="mt-3.5 text-center font-sans text-caption text-charcoal/75">{t.responseNote}</p>}
     </form>
   );
 }

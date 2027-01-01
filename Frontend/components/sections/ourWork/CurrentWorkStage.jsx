@@ -108,7 +108,7 @@ export function CurrentWorkStage({ platforms: allPlatforms, programmes: allProgr
             Everything Vyoma runs today, the platforms that make Sanskrit accessible to all, and the programmes
             that carry it into classrooms, homes, and communities.
           </p>
-          <div className="mt-5 flex justify-center gap-5 text-[13px] font-bold">
+          <div className="mt-5 flex justify-center gap-5 text-caption font-bold">
             <span className="inline-flex items-center gap-2 uppercase tracking-[0.08em] text-charcoal">
               <i className="h-3 w-3 rounded-full bg-teal" />
               Platforms
@@ -158,7 +158,7 @@ export function CurrentWorkStage({ platforms: allPlatforms, programmes: allProgr
           ].map(([label, list, kind]) => (
             <div key={label} className="mt-7">
               <div
-                className={`mb-3 font-sans text-[13px] font-extrabold uppercase tracking-[0.12em] ${
+                className={`mb-3 font-sans text-caption font-extrabold uppercase tracking-[0.12em] ${
                   kind === 'prog' ? 'text-amber-gold' : 'text-teal'
                 }`}
               >

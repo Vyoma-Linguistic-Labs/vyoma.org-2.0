@@ -52,7 +52,7 @@ export default async function MediaResourcesPage() {
               maxWidthClass="max-w-[440px]"
             />
             <div className="space-y-3 font-sans text-base leading-relaxed text-charcoal/90 sm:text-lg">
-              <div className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-mini font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
                 <span className="h-2 w-2 rounded-full bg-amber-gold" />
                 <span>Kartavya-Seva · Curated Web Directory</span>
               </div>

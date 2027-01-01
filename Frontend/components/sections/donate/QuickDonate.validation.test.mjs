@@ -69,8 +69,8 @@ test('handleDonate runs validateDonor() before the amount check and before creat
 test('the name and email inputs render an accessible, per-field error with aria-invalid', () => {
   assert.match(source, /aria-invalid=\{!!fieldErrors\.name\}/);
   assert.match(source, /aria-invalid=\{!!fieldErrors\.email\}/);
-  assert.match(source, /\{fieldErrors\.name && <p className="mt-1 font-sans text-\[13px\] text-red-600">\{fieldErrors\.name\}<\/p>\}/);
-  assert.match(source, /\{fieldErrors\.email && <p className="mt-1 font-sans text-\[13px\] text-red-600">\{fieldErrors\.email\}<\/p>\}/);
+  assert.match(source, /\{fieldErrors\.name && <p className="mt-1 font-sans text-caption text-red-600">\{fieldErrors\.name\}<\/p>\}/);
+  assert.match(source, /\{fieldErrors\.email && <p className="mt-1 font-sans text-caption text-red-600">\{fieldErrors\.email\}<\/p>\}/);
 });
 
 test('the existing amount validation is unchanged, and the payload/prefill keep name and email as before', () => {

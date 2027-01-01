@@ -41,7 +41,7 @@ export function DocBlocks({ items }) {
                   ))}
               </div>
             ) : (
-              <span className="font-sans text-[13px] italic text-charcoal/50">Not uploaded yet</span>
+              <span className="font-sans text-caption italic text-charcoal/50">Not uploaded yet</span>
             )}
           </div>
         ))}

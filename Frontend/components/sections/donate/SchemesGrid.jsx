@@ -163,7 +163,7 @@ function SchemeCard({ s, amount }) {
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vyoma-blue-darker/75 via-vyoma-blue-darker/15 to-transparent"
           />
           <div className="absolute inset-x-4 bottom-3 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-vyoma-blue-darker/65 px-2.5 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-sky-mist backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-vyoma-blue-darker/65 px-2.5 py-0.5 font-sans text-mini font-semibold uppercase tracking-wider text-sky-mist backdrop-blur-md">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-donation-gold" />
               {visual.category}
             </span>
@@ -175,7 +175,7 @@ function SchemeCard({ s, amount }) {
             aria-hidden="true"
             className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-sky-accent/20 blur-xl"
           />
-          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-2.5 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wider text-sky-mist backdrop-blur-sm">
+          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-2.5 py-0.5 font-sans text-mini font-semibold uppercase tracking-wider text-sky-mist backdrop-blur-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-donation-gold" />
             {visual.category}
           </span>

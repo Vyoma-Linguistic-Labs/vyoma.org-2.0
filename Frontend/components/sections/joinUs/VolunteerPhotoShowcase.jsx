@@ -44,7 +44,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
           <div className="mx-auto max-w-[1100px]">
             {text.reflectionsEyebrow && (
               <div className="mb-2 flex justify-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>{text.reflectionsEyebrow}</span>
                 </span>
@@ -78,7 +78,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
                     <span className="font-sans text-xs font-semibold text-vyoma-blue-deep">
                       {s.title || `Story ${idx + 1}`}
                     </span>
-                    <span className="font-sans text-[11px] font-semibold text-teal group-hover:text-vyoma-blue">
+                    <span className="font-sans text-mini font-semibold text-teal group-hover:text-vyoma-blue">
                       View story ↗
                     </span>
                   </div>
@@ -94,7 +94,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
           <div className="mx-auto max-w-[1100px]">
             {text.directoryEyebrow && (
               <div className={`${text.directoryHeading ? 'mb-2' : 'mb-6'} flex justify-center`}>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>{text.directoryEyebrow}</span>
                 </span>

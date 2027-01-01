@@ -290,12 +290,12 @@ export function CoreTeamDirectory({
                       : 'border-vyoma-blue/15 bg-sky-tint/80 text-charcoal hover:border-vyoma-blue/35 hover:bg-sky-mist hover:text-vyoma-blue-deep'
                   }`}
                 >
-                  <span className={`text-[10px] font-bold ${isActive ? 'text-sky-accent' : 'text-teal'}`}>
+                  <span className={`text-mini font-bold ${isActive ? 'text-sky-accent' : 'text-teal'}`}>
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <span>{g.heading}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                    className={`rounded-full px-1.5 py-0.5 text-mini font-bold leading-none ${
                       isActive ? 'bg-white/20 text-white' : 'bg-white text-vyoma-blue'
                     }`}
                   >
@@ -360,7 +360,7 @@ export function CoreTeamDirectory({
             </button>
 
             <div className="bg-gradient-to-b from-sky-mist/80 via-sky-tint/50 to-white px-6 pb-4 pt-7 text-center sm:px-8">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-sm">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>{activeMember.dept}</span>
               </span>

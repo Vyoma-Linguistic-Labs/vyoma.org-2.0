@@ -71,12 +71,12 @@ function AwardMediaHeader({ images, title, yearLabel, kindLabel }) {
         />
 
         <div className="relative flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-wide text-sky-mist backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-sans text-mini font-semibold tracking-wide text-sky-mist backdrop-blur-sm">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>{kindLabel}</span>
           </span>
           {yearLabel && (
-            <span className="rounded-full border border-amber-gold/50 bg-amber-gold px-2.5 py-0.5 font-sans text-[11px] font-bold text-donation-ink shadow-sm tabular-nums">
+            <span className="rounded-full border border-amber-gold/50 bg-amber-gold px-2.5 py-0.5 font-sans text-mini font-bold text-donation-ink shadow-sm tabular-nums">
               {yearLabel}
             </span>
           )}
@@ -116,11 +116,11 @@ function AwardMediaHeader({ images, title, yearLabel, kindLabel }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-14 bg-gradient-to-t from-vyoma-blue-darker/40 via-vyoma-blue-darker/10 to-transparent"
       />
-      <span className="absolute left-2.5 top-2.5 z-20 rounded-full bg-vyoma-blue-deep/90 px-2.5 py-0.5 font-sans text-[11px] font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm">
+      <span className="absolute left-2.5 top-2.5 z-20 rounded-full bg-vyoma-blue-deep/90 px-2.5 py-0.5 font-sans text-mini font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm">
         {kindLabel}
       </span>
       {yearLabel && (
-        <span className="absolute right-2.5 top-2.5 z-20 rounded-full bg-amber-gold px-2.5 py-0.5 font-sans text-[11px] font-bold text-donation-ink shadow-sm tabular-nums">
+        <span className="absolute right-2.5 top-2.5 z-20 rounded-full bg-amber-gold px-2.5 py-0.5 font-sans text-mini font-bold text-donation-ink shadow-sm tabular-nums">
           {yearLabel}
         </span>
       )}

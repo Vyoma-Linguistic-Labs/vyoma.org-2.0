@@ -31,7 +31,7 @@ export default async function PressPage() {
 
       <section className="border-b border-[var(--border-subtle)] bg-sky-tint px-4 py-5 sm:px-8 sm:py-6">
         <div className="mx-auto flex max-w-[960px] flex-col items-center gap-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-xs">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>As Featured In</span>
           </div>

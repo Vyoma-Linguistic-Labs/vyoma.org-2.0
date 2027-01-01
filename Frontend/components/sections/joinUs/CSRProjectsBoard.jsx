@@ -344,7 +344,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.name && (
-                  <p id={nameErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={nameErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.name}
                   </p>
                 )}
@@ -362,7 +362,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.email && (
-                  <p id={emailErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={emailErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.email}
                   </p>
                 )}
@@ -379,7 +379,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.organisation && (
-                  <p id={organisationErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={organisationErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.organisation}
                   </p>
                 )}
@@ -398,7 +398,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.mobile && (
-                  <p id={mobileErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={mobileErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.mobile}
                   </p>
                 )}
@@ -424,7 +424,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   ))}
                 </select>
                 {fieldErrors.selected && (
-                  <p id={selectedErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={selectedErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.selected}
                   </p>
                 )}
@@ -446,7 +446,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   {fields.comment.length} / {COMMENT_MAX_LENGTH} characters
                 </p>
                 {fieldErrors.comment && (
-                  <p id={commentErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={commentErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.comment}
                   </p>
                 )}

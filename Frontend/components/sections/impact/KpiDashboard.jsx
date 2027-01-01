@@ -60,7 +60,7 @@ function KpiBars({ heading, bars }) {
         ))}
       </div>
       {/* Tablet/Desktop: vertical bars */}
-      <div className="hidden h-[130px] items-end gap-4 sm:flex">
+      <div className="hidden min-h-[130px] items-end gap-1.5 sm:flex">
         {bars.map((b, i) => (
           <div key={b.slot} className="flex flex-1 flex-col items-center gap-2">
             <div className="font-sans text-xs font-semibold text-charcoal tabular-nums">{b.display}</div>
@@ -68,7 +68,7 @@ function KpiBars({ heading, bars }) {
               className={`w-full max-w-[34px] rounded-t-[5px] ${i % 2 === 0 ? 'bg-vyoma-blue' : 'bg-amber-gold'}`}
               style={{ height: Math.max(6, (b.number / max) * 104) }}
             />
-            <div className="text-center font-sans text-xs text-charcoal/75">{b.label}</div>
+            <div className="text-center font-sans text-mini text-charcoal/75 hyphens-auto [overflow-wrap:normal]">{b.label}</div>
           </div>
         ))}
       </div>
