@@ -117,9 +117,9 @@ export function SchoolsGrid({ schools = [] }) {
   return (
     <section className="bg-white px-4 py-10 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-[1160px]">
-        <div className="mb-8 overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-tint via-white to-sky-mist/80 shadow-card">
+        <div className="mx-auto mb-8 max-w-[720px] overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-tint via-white to-sky-mist/80 shadow-card">
           <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold" />
-          <div className="px-6 py-6 text-center sm:px-10 sm:py-7">
+          <div className="px-5 py-5 text-center sm:px-8 sm:py-6">
             <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-vyoma-blue/15 bg-white text-vyoma-blue shadow-xs">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3 2 8l10 5 10-5-10-5Z" />
