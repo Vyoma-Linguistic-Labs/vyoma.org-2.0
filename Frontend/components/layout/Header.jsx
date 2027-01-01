@@ -11,6 +11,24 @@ import { isRouteActive, getActiveSubmenuHref } from './navActiveLogic.mjs';
 
 const MOBILE_NAV_PANEL_ID = 'mobile-nav-panel';
 
+function BlogIcon({ className = 'h-3.5 w-3.5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" />
+      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5Z" />
+    </svg>
+  );
+}
+
 export function Header() {
   const pathname = usePathname();
   const { openDonate } = useModal();
@@ -114,13 +132,13 @@ export function Header() {
               href="/blog"
               prefetch={false}
               aria-current={isActive('/blog') ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-accent ${
+              className={`group inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-accent ${
                 isActive('/blog')
                   ? 'border-sky-accent bg-vyoma-blue text-white shadow-sm'
                   : 'border-sky-accent/40 bg-white/12 text-white hover:border-sky-accent hover:bg-white/20'
               }`}
             >
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+              <BlogIcon className="h-3.5 w-3.5 shrink-0 text-amber-gold transition-transform duration-[var(--duration-fast)] group-hover:scale-110" />
               <span>Blog</span>
             </Link>
             <span aria-hidden="true" className="h-3 w-px bg-white/20" />
@@ -281,6 +299,7 @@ function MobileNavPanel({ panelId, isActive, activeSubmenuHref, openGroup, setOp
                 isActive('/blog') ? 'font-bold text-white' : 'font-normal text-white/90'
               }`}
             >
+              <BlogIcon className="h-4 w-4 shrink-0 text-amber-gold" />
               <span>Blog</span>
               <span className="inline-flex items-center rounded-full bg-amber-gold/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-gold">
                 Featured
