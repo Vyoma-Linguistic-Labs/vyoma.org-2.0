@@ -1,8 +1,7 @@
 import { getOurWorkContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
 import { SchoolsGrid } from '@/components/sections/ourWork/SchoolsGrid';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 
 // Task 7R.1: deferred to request time so a build-time-unreachable backend
@@ -25,7 +24,7 @@ export async function generateMetadata() {
 }
 
 export default async function OurWorkPage() {
-  const { SCHOOLS } = await getOurWorkContent();
+  const { SCHOOLS, CTA_STRIPS } = await getOurWorkContent();
 
   return (
     <div className="font-sans">
@@ -38,9 +37,7 @@ export default async function OurWorkPage() {
         maxWidth="max-w-[760px]"
       />
       <SchoolsGrid schools={SCHOOLS} />
-      <CtaStrip badge="Institutional & Academic Partners" heading="Interested in collaborating with one of our Schools?">
-        <ContactCta subject="Institutional partnership">Contact our team</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/our-work" stripId="schools" />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { getFaqContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { FaqGroup } from '@/components/sections/faq/FaqGroup';
 import { pageMetadata, faqPageJsonLd, jsonLdScriptProps } from '@/lib/seo';
 import { toActiveContentArray } from '@/lib/contentArrays';
@@ -26,7 +25,7 @@ export async function generateMetadata() {
 }
 
 export default async function FaqPage() {
-  const { FAQ_GROUPS: GROUPS_ALL } = await getFaqContent();
+  const { FAQ_GROUPS: GROUPS_ALL, CTA_STRIPS } = await getFaqContent();
   const FAQ_GROUPS = toActiveContentArray(GROUPS_ALL);
 
   return (
@@ -48,9 +47,7 @@ export default async function FaqPage() {
         </div>
       </section>
 
-      <CtaStrip badge="Still have questions?" heading="We're happy to help.">
-        <ContactCta>Contact us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/faq" stripId="faq" />
     </div>
   );
 }

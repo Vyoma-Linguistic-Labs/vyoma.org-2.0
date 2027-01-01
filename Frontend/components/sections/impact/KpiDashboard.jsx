@@ -41,7 +41,7 @@ function KpiBars({ heading, bars }) {
   const max = Math.max(...bars.map((b) => b.number), 1);
   return (
     <div>
-      <div className="mb-4 font-display text-lg font-semibold text-vyoma-blue-deep sm:mb-7">{heading}</div>
+      {heading && <div className="mb-4 font-display text-lg font-semibold text-vyoma-blue-deep sm:mb-7">{heading}</div>}
       {/* Mobile: horizontal bars so labels never wrap mid-word */}
       <div className="space-y-3 sm:hidden">
         {bars.map((b, i) => (
@@ -92,6 +92,8 @@ function KpiStat({ value, label }) {
 
 export function KpiDashboard({ input, impact, overview }) {
   const metrics = getDashboardMetrics(input, impact, overview);
+  // "Show this overview" switched off in the Impact Overview tab.
+  if (!metrics.visible) return null;
   const bars = metrics.bars.filter((b) => b.ok);
   return (
     <section className="bg-white px-6 pb-4 pt-7 sm:px-8">

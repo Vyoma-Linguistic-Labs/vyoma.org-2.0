@@ -117,10 +117,15 @@ test('the events page and admin form use the shared date logic and CMS categorie
 test('careers pop-up shows the approved message only when a role has no description', async () => {
   const { readFileSync } = await import('node:fs');
   const careers = readFileSync(new URL('../components/sections/joinUs/CareersBoard.jsx', import.meta.url), 'utf8');
-  assert.match(careers, /ROLE_NO_DESCRIPTION_MESSAGE = 'For further information about this position, please contact our recruitment team\.'/);
-  assert.match(careers, /\{viewRole\.desc \? \(/);
+  // Phase 1 CMS: the approved wording is the CAREERS_TEXT default in
+  // lib/joinUsPageText.mjs (editable by Super Admin); CareersBoard re-exports it.
+  const { CAREERS_TEXT_DEFAULTS } = await import('./joinUsPageText.mjs');
+  assert.equal(CAREERS_TEXT_DEFAULTS.noDescriptionText, 'For further information about this position, please contact our recruitment team.');
+  assert.match(careers, /ROLE_NO_DESCRIPTION_MESSAGE = CAREERS_TEXT_DEFAULTS\.noDescriptionText;/);
+  assert.match(careers, /\{viewRole\.desc \? \([\s\S]*?\) : text\.noDescriptionText \? \([\s\S]*?\{text\.noDescriptionText\}[\s\S]*?\) : null\}/, 'shown only when the role has no description');
   assert.match(careers, /\.filter\(\(r\) => r\.active !== false\)/, 'inactive roles are never listed');
-  assert.match(careers, /<ApplyButton role=\{viewRole\} \/>/, 'Apply now is unchanged');
+  assert.match(careers, /<ApplyButton role=\{viewRole\} label=\{text\.applyLabel\} \/>/, 'Apply now is unchanged (label default "Apply now")');
+  assert.equal(CAREERS_TEXT_DEFAULTS.applyLabel, 'Apply now');
 });
 
 test('year boundaries, leap years and ambiguous ranges', () => {

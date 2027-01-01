@@ -85,3 +85,27 @@ export function matchesMediaSearch(item, term) {
   if (!t) return true;
   return [item?.filename, item?.altText].some((v) => typeof v === 'string' && v.toLowerCase().includes(t));
 }
+
+// Optional item fields that a page feature adds to EXISTING list items, which
+// the generic editor would otherwise never offer (it only shows keys a value
+// already has). Keyed by the list's section key; only these lists are
+// affected. CAREER_ROLES: per-role work mode and location note (Join Us,
+// lib/joinUsPageText.mjs) -- HR may set them on any role, including roles
+// saved before the fields existed. A missing field means "page default", so
+// the dedicated control decides when a key is written or removed.
+export const LIST_ITEM_EXTRA_FIELDS = Object.freeze({
+  CAREER_ROLES: Object.freeze(['workMode', 'locationNote']),
+});
+
+export function listItemExtraFields(listKey) {
+  return Object.prototype.hasOwnProperty.call(LIST_ITEM_EXTRA_FIELDS, listKey || '') ? LIST_ITEM_EXTRA_FIELDS[listKey] : [];
+}
+
+// A new list item: the shape of an existing item with empty values, without
+// the list's optional extra fields (a new role follows the page defaults).
+export function newListItem(sample, listKey) {
+  const item = emptyLike(sample);
+  const extra = listItemExtraFields(listKey);
+  if (extra.length && isPlainObject(item)) for (const key of extra) delete item[key];
+  return item;
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { ImageField } from '@/components/admin/ui/ImageField';
+import { NotShownNote } from '@/components/admin/cms/fields/PageTextForm';
 
 const inputClass = 'w-full rounded-md border border-[var(--border-subtle)] px-2.5 py-1.5 font-sans text-sm text-charcoal';
 
@@ -33,6 +34,7 @@ export function SeoForm({ value, onChange }) {
       <div>
         <label className="mb-1 block font-sans text-xs font-bold text-charcoal/60">Canonical URL</label>
         <input type="text" value={v.canonical || '/'} onChange={(e) => onChange({ ...v, canonical: e.target.value })} className={inputClass} />
+        <NotShownNote>Not used by the website: the Home page canonical is always /. Kept so earlier text is not lost.</NotShownNote>
       </div>
       <ImageField label="Social sharing (Open Graph) image" value={v.ogImage} onChange={(ogImage) => onChange({ ...v, ogImage })} />
     </div>

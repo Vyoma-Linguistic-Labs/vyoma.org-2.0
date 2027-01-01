@@ -1,7 +1,6 @@
 import { getAboutContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { Badge } from '@/components/common/Badge';
 import { PatronTierTable } from '@/components/sections/about/PatronTierTable';
 import { PatronTestimonialGrid } from '@/components/sections/about/PatronTestimonialGrid';
@@ -26,6 +25,7 @@ export default async function OurPatronsPage() {
     GOLDEN_WALL: GOLDEN_WALL_ALL,
     PATRON_TESTIMONIAL_GALLERY: GALLERY_ALL,
     PATRON_MATCHING_PARTNERS: PARTNERS_ALL,
+    CTA_STRIPS,
   } = await getAboutContent();
   // Categories an admin created/renamed/reordered and published show up
   // here automatically — no hardcoded tier list. toActiveContentArray()/
@@ -249,10 +249,7 @@ export default async function OurPatronsPage() {
         </div>
       </section>
 
-      <CtaStrip heading="Join our circle of patrons." subtext="Your support keeps Sanskrit free and accessible for the next generation.">
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/about" stripId="patrons" />
     </div>
   );
 }

@@ -3,8 +3,7 @@ import { getPublicSettings } from '@/services/settingsService';
 import { PageHero } from '@/components/sections/PageHero';
 import { SchoolsGrid } from '@/components/sections/ourWork/SchoolsGrid';
 import { CurrentWorkStage } from '@/components/sections/ourWork/CurrentWorkStage';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 
 // PENDING ROUTE: not in the LLD route table (Phase 1 conflict). Preserved per
@@ -22,7 +21,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function OurWorkAllPage() {
-  const [{ SCHOOLS, CW_PLATFORMS, CW_PROGRAMMES }, settings] = await Promise.all([getOurWorkContent(), getPublicSettings()]);
+  const [{ SCHOOLS, CW_PLATFORMS, CW_PROGRAMMES, CTA_STRIPS }, settings] = await Promise.all([getOurWorkContent(), getPublicSettings()]);
 
   return (
     <div className="font-sans">
@@ -36,10 +35,7 @@ export default async function OurWorkAllPage() {
       />
       <SchoolsGrid schools={SCHOOLS} />
       <CurrentWorkStage platforms={CW_PLATFORMS} programmes={CW_PROGRAMMES} socialLinks={settings.socialLinks} headingLevel="h2" />
-      <CtaStrip badge="Support & Partnerships" heading="Want to support this work?">
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/our-work" stripId="support" />
     </div>
   );
 }

@@ -1,8 +1,7 @@
 import { getOurWorkContent } from '@/services/pageService';
 import { getPublicSettings } from '@/services/settingsService';
 import { CurrentWorkStage } from '@/components/sections/ourWork/CurrentWorkStage';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { DonateCta, ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { pageMetadata } from '@/lib/seo';
 
 // PENDING ROUTE: not in the LLD route table (Phase 1 conflict — LLD defines a
@@ -21,15 +20,12 @@ export const metadata = pageMetadata({
 });
 
 export default async function CurrentWorkPage() {
-  const [{ CW_PLATFORMS, CW_PROGRAMMES }, settings] = await Promise.all([getOurWorkContent(), getPublicSettings()]);
+  const [{ CW_PLATFORMS, CW_PROGRAMMES, CTA_STRIPS }, settings] = await Promise.all([getOurWorkContent(), getPublicSettings()]);
 
   return (
     <div className="font-sans">
       <CurrentWorkStage platforms={CW_PLATFORMS} programmes={CW_PROGRAMMES} socialLinks={settings.socialLinks} />
-      <CtaStrip badge="Support & Partnerships" heading="Want to support this work?">
-        <DonateCta />
-        <ContactCta subject="Institutional partnership">Partner with us</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/our-work" stripId="support" />
     </div>
   );
 }

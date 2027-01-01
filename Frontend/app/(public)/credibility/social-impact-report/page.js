@@ -1,7 +1,6 @@
 import { getCredibilityContent } from '@/services/pageService';
 import { PageHero } from '@/components/sections/PageHero';
-import { CtaStrip } from '@/components/sections/CtaStrip';
-import { ContactCta } from '@/components/sections/CtaButtons';
+import { CmsCtaStrip } from '@/components/sections/CmsCtaStrip';
 import { DocBlocks } from '@/components/sections/credibility/DocBlocks';
 import { pageMetadata } from '@/lib/seo';
 
@@ -18,7 +17,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function SocialImpactReportPage() {
-  const { SOCIAL_IMPACT_ITEMS } = await getCredibilityContent();
+  const { SOCIAL_IMPACT_ITEMS, CTA_STRIPS } = await getCredibilityContent();
 
   return (
     <div className="font-sans">
@@ -31,12 +30,7 @@ export default async function SocialImpactReportPage() {
 
       <DocBlocks items={SOCIAL_IMPACT_ITEMS} />
 
-      <CtaStrip
-        heading="Evaluating Vyoma as a partner?"
-        subtext="Our team can walk you through our governance, reports, and registrations, or share anything you need for due diligence."
-      >
-        <ContactCta>Contact our team</ContactCta>
-      </CtaStrip>
+      <CmsCtaStrip strips={CTA_STRIPS} type="pages/credibility" stripId="partner" />
     </div>
   );
 }
