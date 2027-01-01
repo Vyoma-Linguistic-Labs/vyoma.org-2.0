@@ -277,7 +277,7 @@ export default async function HomePage() {
                     <div className="flex flex-1 flex-col justify-between p-6">
                       <div>
                         {card.eyebrow && (
-                          <div className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                          <div className="font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                             {card.eyebrow}
                           </div>
                         )}
@@ -355,7 +355,7 @@ export default async function HomePage() {
               <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <div>
                   {text.testimonialsPill && (
-                    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+                    <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-xs">
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                       <span>{text.testimonialsPill}</span>
                     </div>
@@ -401,7 +401,7 @@ export default async function HomePage() {
                         </svg>
                       </div>
                       {text.testimonialsBadge && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint/80 px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-tint/80 px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                           <span aria-hidden="true" className="h-1 w-1 rounded-full bg-teal" />
                           <span>{text.testimonialsBadge}</span>
                         </span>
@@ -536,7 +536,7 @@ function ActivityCard({ a }) {
             </div>
           )}
           {category && (
-            <span className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+            <span className="font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
               {category}
             </span>
           )}

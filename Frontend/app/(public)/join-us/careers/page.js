@@ -57,8 +57,8 @@ export default async function CareersPage() {
             {showOpenings && (
               <a href="#open-roles" className={SUMMARY_CARD_CLASS}>
                 <div>
-                  {text.openingsEyebrow && <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">{text.openingsEyebrow}</div>}
-                  {text.openingsLabel && <div className="font-sans text-[10px] font-semibold text-charcoal/80">{text.openingsLabel}</div>}
+                  {text.openingsEyebrow && <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">{text.openingsEyebrow}</div>}
+                  {text.openingsLabel && <div className="font-sans text-mini font-semibold text-charcoal/80">{text.openingsLabel}</div>}
                 </div>
                 <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
                   {activeRoles.length}
@@ -69,8 +69,8 @@ export default async function CareersPage() {
             {showTeams && (
               <a href="#open-roles" className={SUMMARY_CARD_CLASS}>
                 <div>
-                  {text.teamsEyebrow && <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">{text.teamsEyebrow}</div>}
-                  {text.teamsLabel && <div className="font-sans text-[10px] font-semibold text-charcoal/80">{text.teamsLabel}</div>}
+                  {text.teamsEyebrow && <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">{text.teamsEyebrow}</div>}
+                  {text.teamsLabel && <div className="font-sans text-mini font-semibold text-charcoal/80">{text.teamsLabel}</div>}
                 </div>
                 <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
                   {deptCount}
@@ -81,8 +81,8 @@ export default async function CareersPage() {
             {showCampus && (
               <div className="flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md">
                 <div>
-                  {text.campusEyebrow && <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">{text.campusEyebrow}</div>}
-                  {text.campusLabel && <div className="font-sans text-[10px] font-semibold text-charcoal/80">{text.campusLabel}</div>}
+                  {text.campusEyebrow && <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">{text.campusEyebrow}</div>}
+                  {text.campusLabel && <div className="font-sans text-mini font-semibold text-charcoal/80">{text.campusLabel}</div>}
                 </div>
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               </div>
@@ -94,9 +94,9 @@ export default async function CareersPage() {
                 className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card"
               >
                 <div>
-                  {text.processEyebrow && <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">{text.processEyebrow}</div>}
+                  {text.processEyebrow && <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-vyoma-blue">{text.processEyebrow}</div>}
                   {text.processLabel && (
-                    <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">{text.processLabel}</div>
+                    <div className="font-sans text-mini font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">{text.processLabel}</div>
                   )}
                 </div>
                 <span aria-hidden="true" className="text-xs font-bold text-vyoma-blue transition-transform group-hover:translate-x-0.5">→</span>
@@ -113,7 +113,7 @@ export default async function CareersPage() {
           {showHiringHeader && (
             <div className="mb-6 text-center">
               {text.hiringEyebrow && (
-                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-xs">
+                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-xs">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>{text.hiringEyebrow}</span>
                 </div>
@@ -145,7 +145,7 @@ export default async function CareersPage() {
                   <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-vyoma-blue font-sans text-sm font-bold text-white shadow-xs">
                     {s.n}
                   </span>
-                  <span className="font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+                  <span className="font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                     Stage {String(s.n).padStart(2, '0')}
                   </span>
                 </div>

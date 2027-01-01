@@ -101,7 +101,7 @@ export default async function ContactPage() {
                 {showFormIntro && (
                   <div className="mb-5">
                     {text.formEyebrow && (
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                         <span>{text.formEyebrow}</span>
                       </div>
@@ -173,7 +173,7 @@ export default async function ContactPage() {
 
                 <div className="relative">
                   {text.channelsEyebrow && (
-                    <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold backdrop-blur-sm">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-amber-gold backdrop-blur-sm">
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                       <span>{text.channelsEyebrow}</span>
                     </div>
@@ -195,7 +195,7 @@ export default async function ContactPage() {
                       </span>
                       <div className="min-w-0">
                         {text.channelEmailLabel && (
-                          <div className="font-sans text-[11px] font-bold uppercase tracking-wider text-sky-mist/80">{text.channelEmailLabel}</div>
+                          <div className="font-sans text-mini font-bold uppercase tracking-wider text-sky-mist/80">{text.channelEmailLabel}</div>
                         )}
                         <div className="mt-0.5 truncate font-sans text-sm font-semibold text-white group-hover:text-amber-gold sm:text-base">
                           {PUBLIC_CONTACT_EMAIL}
@@ -212,7 +212,7 @@ export default async function ContactPage() {
                       </span>
                       <div className="min-w-0">
                         {text.channelPhoneLabel && (
-                          <div className="font-sans text-[11px] font-bold uppercase tracking-wider text-sky-mist/80">{text.channelPhoneLabel}</div>
+                          <div className="font-sans text-mini font-bold uppercase tracking-wider text-sky-mist/80">{text.channelPhoneLabel}</div>
                         )}
                         <div className="mt-0.5 font-sans text-base font-semibold text-white group-hover:text-amber-gold">
                           {PHONE}

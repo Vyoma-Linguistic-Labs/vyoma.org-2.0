@@ -56,8 +56,8 @@ export default async function OurPatronsPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Patrons</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Honour Roll</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Patrons</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Honour Roll</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {totalPatrons.toLocaleString()}
@@ -69,8 +69,8 @@ export default async function OurPatronsPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Circles</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Patron Tiers</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Circles</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Patron Tiers</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {PATRON_CATEGORIES.length}
@@ -82,8 +82,8 @@ export default async function OurPatronsPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-white/85 bg-white/85 px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/30 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-teal">Golden Wall</div>
-              <div className="font-sans text-[10px] font-semibold text-charcoal/80">Paripālakāḥ</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">Golden Wall</div>
+              <div className="font-sans text-mini font-semibold text-charcoal/80">Paripālakāḥ</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {GOLDEN_WALL.length}
@@ -95,8 +95,8 @@ export default async function OurPatronsPage() {
             className="group flex items-center justify-between gap-1.5 rounded-lg border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-2.5 py-1 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-vyoma-blue/35 hover:shadow-card"
           >
             <div>
-              <div className="font-sans text-[8px] font-bold uppercase tracking-eyebrow text-vyoma-blue">Matching</div>
-              <div className="font-sans text-[10px] font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Partners</div>
+              <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-vyoma-blue">Matching</div>
+              <div className="font-sans text-mini font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">Partners</div>
             </div>
             <div className="font-display text-sm font-semibold text-vyoma-blue-deep group-hover:text-vyoma-blue">
               {PATRON_MATCHING_PARTNERS.length}
@@ -108,7 +108,7 @@ export default async function OurPatronsPage() {
       <section id="patron-tiers" style={{ scrollMarginTop: '125px' }} className="bg-white px-6 py-12 sm:px-8">
         <div className="mx-auto max-w-[1100px]">
           <div className="mb-2 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Circles of Support</span>
             </span>
@@ -186,7 +186,7 @@ export default async function OurPatronsPage() {
                 key={i}
                 className="flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-gold/30 border-t-[3px] border-t-amber-gold bg-gradient-to-b from-sky-mist/25 to-white px-5 py-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-hover"
               >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-gold/15 font-sans text-[11px] font-bold text-charcoal">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-gold/15 font-sans text-mini font-bold text-charcoal">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div className="max-w-full font-sans text-[15px] font-semibold leading-snug text-vyoma-blue-deep [overflow-wrap:anywhere]">{p}</div>
@@ -197,7 +197,7 @@ export default async function OurPatronsPage() {
           <div className="mx-auto mt-7 max-w-[540px] overflow-hidden rounded-2xl border border-vyoma-blue/20 bg-gradient-to-b from-sky-tint to-white shadow-card">
             <div aria-hidden="true" className="h-1.5 w-full bg-gradient-to-r from-vyoma-blue via-amber-gold to-teal" />
             <div className="px-6 py-5">
-              <div className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">Eternal Foundations</div>
+              <div className="font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">Eternal Foundations</div>
               <div className="mt-1 font-display text-xl font-semibold text-vyoma-blue-deep">
                 Our Parents, Gurus and Ācāryas
               </div>
@@ -209,7 +209,7 @@ export default async function OurPatronsPage() {
       <section id="matching-partners" style={{ scrollMarginTop: '125px' }} className="bg-sky-mist px-6 py-12 text-center sm:px-8">
         <div className="mx-auto max-w-[1100px]">
           <div className="mb-2 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Corporate Giving</span>
             </span>
@@ -236,7 +236,7 @@ export default async function OurPatronsPage() {
       <section className="bg-white px-6 py-12 sm:px-8">
         <div className="mx-auto max-w-[1100px]">
           <div className="mb-2 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>Voices of Gratitude</span>
             </span>

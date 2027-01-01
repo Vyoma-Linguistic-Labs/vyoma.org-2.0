@@ -185,11 +185,11 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
             <div className={`grid gap-6 p-6 sm:p-7 ${flagship.image?.url ? 'md:grid-cols-[1.35fr_1fr] md:items-center' : ''}`}>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-vyoma-blue-deep px-3 py-1 font-sans text-[11px] font-bold uppercase tracking-wide text-white">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-vyoma-blue-deep px-3 py-1 font-sans text-mini font-bold uppercase tracking-wide text-white">
                     MP - 01 · Mission Project
                   </span>
                   {flagship.category && (
-                    <span className="inline-flex items-center rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-[11px] font-bold text-teal">
+                    <span className="inline-flex items-center rounded-full border border-vyoma-blue/15 bg-white px-3 py-1 font-sans text-mini font-bold text-teal">
                       {flagship.category}
                     </span>
                   )}
@@ -317,7 +317,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                 <div className="h-1 w-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold" />
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-vyoma-blue/12 bg-sky-mist/60 font-sans text-[11px] font-bold uppercase tracking-wider text-vyoma-blue-deep">
+                    <tr className="border-b border-vyoma-blue/12 bg-sky-mist/60 font-sans text-mini font-bold uppercase tracking-wider text-vyoma-blue-deep">
                       <th className="w-[116px] px-4 py-3.5">Project ID</th>
                       <th className="px-4 py-3.5">CSR Initiative &amp; Scope</th>
                       <th className="w-[156px] px-4 py-3.5">Category</th>
@@ -334,7 +334,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                         }`}
                       >
                         <td className="px-4 py-4">
-                          <span className="inline-flex whitespace-nowrap rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-1 font-sans text-[11px] font-bold text-vyoma-blue-deep">
+                          <span className="inline-flex whitespace-nowrap rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-1 font-sans text-mini font-bold text-vyoma-blue-deep">
                             {p.code}
                           </span>
                         </td>
@@ -353,11 +353,11 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                           )}
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-flex items-center rounded-full border border-teal/20 bg-sky-mist/60 px-2.5 py-1 font-sans text-[11px] font-semibold text-teal">
+                          <span className="inline-flex items-center rounded-full border border-teal/20 bg-sky-mist/60 px-2.5 py-1 font-sans text-mini font-semibold text-teal">
                             {p.category}
                           </span>
                         </td>
-                        <td className="px-4 py-4 font-sans text-[13px] font-medium leading-relaxed text-charcoal">
+                        <td className="px-4 py-4 font-sans text-caption font-medium leading-relaxed text-charcoal">
                           {p.cost}
                         </td>
                         <td className="px-4 py-4 text-right">
@@ -386,10 +386,10 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold text-vyoma-blue-deep">
+                      <span className="inline-flex rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold text-vyoma-blue-deep">
                         {p.code}
                       </span>
-                      <span className="inline-flex rounded-full border border-teal/20 bg-sky-mist/60 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-teal">
+                      <span className="inline-flex rounded-full border border-teal/20 bg-sky-mist/60 px-2.5 py-0.5 font-sans text-mini font-semibold text-teal">
                         {p.category}
                       </span>
                     </div>
@@ -462,7 +462,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.name && (
-                  <p id={nameErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={nameErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.name}
                   </p>
                 )}
@@ -480,7 +480,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.email && (
-                  <p id={emailErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={emailErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.email}
                   </p>
                 )}
@@ -497,7 +497,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.organisation && (
-                  <p id={organisationErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={organisationErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.organisation}
                   </p>
                 )}
@@ -516,7 +516,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   className="w-full rounded-sm border border-[var(--border-subtle)] px-3.5 py-3 font-sans text-[15px]"
                 />
                 {fieldErrors.mobile && (
-                  <p id={mobileErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={mobileErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.mobile}
                   </p>
                 )}
@@ -542,7 +542,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   ))}
                 </select>
                 {fieldErrors.selected && (
-                  <p id={selectedErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={selectedErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.selected}
                   </p>
                 )}
@@ -564,7 +564,7 @@ export function CSRProjectsBoard({ projects: projectsInput, flagship = DEFAULT_F
                   {fields.comment.length} / {COMMENT_MAX_LENGTH} characters
                 </p>
                 {fieldErrors.comment && (
-                  <p id={commentErrorId} role="alert" className="mt-1 font-sans text-[13px] text-red-600">
+                  <p id={commentErrorId} role="alert" className="mt-1 font-sans text-caption text-red-600">
                     {fieldErrors.comment}
                   </p>
                 )}

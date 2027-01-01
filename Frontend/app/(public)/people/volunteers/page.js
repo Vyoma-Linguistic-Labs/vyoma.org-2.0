@@ -19,8 +19,8 @@ function SummaryCard({ href, eyebrow, label, count }) {
   return (
     <a href={href} className={SUMMARY_LINK_CLASS}>
       <div className="min-w-0">
-        {eyebrow && <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-teal">{eyebrow}</div>}
-        {label && <div className="truncate font-sans text-[11px] font-semibold text-charcoal/85">{label}</div>}
+        {eyebrow && <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-teal">{eyebrow}</div>}
+        {label && <div className="truncate font-sans text-mini font-semibold text-charcoal/85">{label}</div>}
       </div>
       <div className="shrink-0 font-display text-base font-bold text-vyoma-blue-deep group-hover:text-vyoma-blue">{count}</div>
     </a>
@@ -97,8 +97,8 @@ export default async function VolunteerPage() {
             {cards[3] && (
               <div className="flex items-center justify-between gap-2 rounded-xl border border-vyoma-blue/15 bg-gradient-to-br from-sky-mist/90 to-white px-3 py-2 shadow-sm backdrop-blur-md">
                 <div className="min-w-0">
-                  {text.formatEyebrow && <div className="font-sans text-[9px] font-bold uppercase tracking-eyebrow text-vyoma-blue">{text.formatEyebrow}</div>}
-                  {text.formatLabel && <div className="truncate font-sans text-[11px] font-semibold text-vyoma-blue-deep">{text.formatLabel}</div>}
+                  {text.formatEyebrow && <div className="font-sans text-tiny font-bold uppercase tracking-eyebrow text-vyoma-blue">{text.formatEyebrow}</div>}
+                  {text.formatLabel && <div className="truncate font-sans text-mini font-semibold text-vyoma-blue-deep">{text.formatLabel}</div>}
                 </div>
                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-gold" />
               </div>
@@ -112,7 +112,7 @@ export default async function VolunteerPage() {
         <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 rounded-xl border border-vyoma-blue/15 border-l-4 border-l-amber-gold bg-white px-4 py-3 shadow-xs sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
             {text.sevaCallBadge && (
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-[10px] font-bold uppercase tracking-eyebrow text-teal">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>{text.sevaCallBadge}</span>
               </span>
@@ -146,7 +146,7 @@ export default async function VolunteerPage() {
           <div className="mx-auto max-w-[1100px]">
             {text.requirementsEyebrow && (
               <div className="mb-1.5 flex justify-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>{text.requirementsEyebrow}</span>
                 </span>
@@ -178,18 +178,18 @@ export default async function VolunteerPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           {req.code && (
-                            <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wide text-teal">
+                            <span className="rounded-full bg-sky-tint px-2.5 py-0.5 font-sans text-mini font-bold uppercase tracking-wide text-teal">
                               {req.code}
                             </span>
                           )}
                           {req.effortHours && (
-                            <span className="rounded-full bg-amber-gold/20 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-charcoal">
+                            <span className="rounded-full bg-amber-gold/20 px-2.5 py-0.5 font-sans text-mini font-semibold text-charcoal">
                               {labelled(text.requirementEffortLabel, req.effortHours)}
                             </span>
                           )}
                         </div>
                         {req.sanskritRequired && (
-                          <span className="rounded-full border border-vyoma-blue/12 bg-sky-mist/60 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep">
+                          <span className="rounded-full border border-vyoma-blue/12 bg-sky-mist/60 px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue-deep">
                             {labelled(text.requirementSanskritLabel, req.sanskritRequired)}
                           </span>
                         )}
@@ -303,7 +303,7 @@ export default async function VolunteerPage() {
         <div className="mx-auto max-w-[1100px]">
           {text.areasEyebrow && (
             <div className="mb-1.5 flex justify-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>{text.areasEyebrow}</span>
               </span>
@@ -367,7 +367,7 @@ export default async function VolunteerPage() {
         <div className="mx-auto max-w-[1100px]">
           {text.featuredEyebrow && (
             <div className={`${text.featuredHeading ? 'mb-2' : 'mb-8'} flex justify-center`}>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white/90 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>{text.featuredEyebrow}</span>
               </span>

@@ -86,7 +86,7 @@ function KpiBars({ heading, bars, progress }) {
         ))}
       </div>
       {/* Tablet/Desktop: vertical animated bars */}
-      <div className="hidden h-[132px] items-end gap-2.5 sm:flex sm:gap-3">
+      <div className="hidden min-h-[132px] items-end gap-2.5 sm:flex sm:gap-3">
         {bars.map((b, i) => {
           const barHeight = Math.max(6, Math.round((b.number / max) * 104 * progress));
           return (
@@ -100,7 +100,7 @@ function KpiBars({ heading, bars, progress }) {
                 }`}
                 style={{ height: barHeight }}
               />
-              <div className="whitespace-nowrap text-center font-sans text-[11.5px] font-medium text-charcoal/80">
+              <div className="whitespace-nowrap text-center font-sans text-mini font-medium text-charcoal/80">
                 {b.label}
               </div>
             </div>

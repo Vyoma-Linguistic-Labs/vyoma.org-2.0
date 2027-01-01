@@ -239,11 +239,11 @@ export function BlogSearchBox({
         >
           {/* Header status strip */}
           <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-            <span className="inline-flex items-center gap-1.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+            <span className="inline-flex items-center gap-1.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
               <span>AI Smart Blog Search</span>
             </span>
-            <span className="font-sans text-[11px] font-medium text-charcoal/55">
+            <span className="font-sans text-mini font-medium text-charcoal/55">
               {trimmed
                 ? `${suggest.total} ${suggest.total === 1 ? 'match' : 'matches'}`
                 : 'Typo-tolerant'}
@@ -290,7 +290,7 @@ export function BlogSearchBox({
           {/* Predictive "what user is about to search" completions / AI starter topics */}
           {suggest.predictions?.length > 0 && (
             <div className="mb-3">
-              <div className="mb-1.5 font-sans text-[11px] font-bold uppercase tracking-wider text-charcoal/55">
+              <div className="mb-1.5 font-sans text-mini font-bold uppercase tracking-wider text-charcoal/55">
                 {trimmed ? 'Predicted Searches' : 'AI Suggested Topics'}
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -316,7 +316,7 @@ export function BlogSearchBox({
                       }`}
                     >
                       {isFix && (
-                        <span className={`text-[10px] font-bold uppercase ${isHighlighted ? 'text-white/90' : 'text-teal'}`}>
+                        <span className={`text-mini font-bold uppercase ${isHighlighted ? 'text-white/90' : 'text-teal'}`}>
                           Fix:
                         </span>
                       )}
@@ -333,7 +333,7 @@ export function BlogSearchBox({
           {/* Instant matching articles OR AI recommended articles */}
           {hasArticles && (
             <div>
-              <div className="mb-1.5 font-sans text-[11px] font-bold uppercase tracking-wider text-charcoal/55">
+              <div className="mb-1.5 font-sans text-mini font-bold uppercase tracking-wider text-charcoal/55">
                 {trimmed ? 'Top Matching Articles' : 'AI Recommended Reads'}
               </div>
               <ul className="flex max-h-[250px] flex-col gap-1 overflow-y-auto">
@@ -352,15 +352,15 @@ export function BlogSearchBox({
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="line-clamp-1 font-sans text-[13px] font-semibold text-vyoma-blue-deep">
+                          <span className="line-clamp-1 font-sans text-caption font-semibold text-vyoma-blue-deep">
                             <HighlightMatch text={article.title} query={suggest.correctedTo || trimmed} />
                           </span>
-                          <span className="shrink-0 rounded-full bg-sky-mist px-2 py-0.5 font-sans text-[10px] font-bold text-vyoma-blue-deep">
+                          <span className="shrink-0 rounded-full bg-sky-mist px-2 py-0.5 font-sans text-mini font-bold text-vyoma-blue-deep">
                             {article.reason}
                           </span>
                         </div>
                         {article.category && (
-                          <span className="mt-0.5 font-sans text-[11px] font-medium text-teal">
+                          <span className="mt-0.5 font-sans text-mini font-medium text-teal">
                             {article.category}
                           </span>
                         )}
@@ -391,7 +391,7 @@ export function BlogSearchBox({
               )}
               {fallbackRecs.length > 0 && (
                 <div className="mt-2.5">
-                  <div className="mb-1 font-sans text-[11px] font-bold uppercase tracking-wider text-teal">
+                  <div className="mb-1 font-sans text-mini font-bold uppercase tracking-wider text-teal">
                     AI Recommended Instead
                   </div>
                   <ul className="flex flex-col gap-1">
@@ -403,7 +403,7 @@ export function BlogSearchBox({
                           className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 text-left font-sans text-xs font-semibold text-vyoma-blue-deep shadow-sm hover:bg-sky-mist"
                         >
                           <span className="line-clamp-1">{rec.title}</span>
-                          <span className="shrink-0 text-[10px] font-bold text-teal">{rec.reason}</span>
+                          <span className="shrink-0 text-mini font-bold text-teal">{rec.reason}</span>
                         </button>
                       </li>
                     ))}
@@ -431,7 +431,7 @@ export function BlogSearchBox({
 
       {!open && !value && (
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5 px-1">
-          <span className="font-sans text-[11px] font-semibold text-charcoal/55">Trending:</span>
+          <span className="font-sans text-mini font-semibold text-charcoal/55">Trending:</span>
           {['Sanskrit', 'Festivals', 'IKS', 'Yoga'].map((topic) => (
             <button
               key={topic}
@@ -440,7 +440,7 @@ export function BlogSearchBox({
                 setValue(topic);
                 runSearchQuery(topic);
               }}
-              className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-[11px] font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist"
+              className="cursor-pointer rounded-full border border-vyoma-blue/15 bg-white px-2.5 py-0.5 font-sans text-mini font-medium text-vyoma-blue-deep transition-colors hover:border-vyoma-blue/40 hover:bg-sky-mist"
             >
               {topic}
             </button>

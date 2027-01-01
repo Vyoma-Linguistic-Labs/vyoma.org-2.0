@@ -77,7 +77,7 @@ export function WhatSanskritTabs({
             >
               <span>{c}</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                className={`rounded-full px-1.5 py-0.5 text-mini font-bold tabular-nums ${
                   active ? 'bg-white/20 text-white' : 'bg-white text-vyoma-blue'
                 }`}
               >
@@ -150,7 +150,7 @@ export function WhatSanskritTabs({
                             <span className="font-medium text-charcoal">{r.title}</span>
                           )}
                           {r.badge && (
-                            <span className="rounded-full bg-amber-gold/20 px-2 py-0.5 text-[11px] font-bold text-vyoma-blue-deep">
+                            <span className="rounded-full bg-amber-gold/20 px-2 py-0.5 text-mini font-bold text-vyoma-blue-deep">
                               {r.badge}
                             </span>
                           )}

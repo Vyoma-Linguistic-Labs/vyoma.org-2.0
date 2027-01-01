@@ -91,7 +91,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
           <div className="mx-auto max-w-[1100px]">
             {text.reflectionsEyebrow && (
               <div className="mb-2 flex justify-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>{text.reflectionsEyebrow}</span>
                 </span>
@@ -136,7 +136,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
                     <span className="font-sans text-xs font-semibold text-vyoma-blue-deep">
                       {s.title || `Reflection ${idx + 1}`}
                     </span>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-teal shadow-2xs ring-1 ring-vyoma-blue/10 group-hover:bg-vyoma-blue group-hover:!text-white">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-teal shadow-2xs ring-1 ring-vyoma-blue/10 group-hover:bg-vyoma-blue group-hover:!text-white">
                       Read story ↗
                     </span>
                   </div>
@@ -153,7 +153,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-vyoma-blue bg-white px-5 py-2 font-sans text-xs font-bold text-vyoma-blue shadow-xs transition-all hover:bg-vyoma-blue hover:!text-white"
                   >
                     <span>Load more stories</span>
-                    <span className="rounded-full bg-sky-tint px-2 py-0.5 text-[11px] font-bold text-teal">
+                    <span className="rounded-full bg-sky-tint px-2 py-0.5 text-mini font-bold text-teal">
                       +{Math.min(STORIES_PAGE_SIZE, remainingStories)} ({remainingStories} left)
                     </span>
                   </button>
@@ -178,8 +178,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
           <div className="mx-auto max-w-[1100px]">
             {text.directoryEyebrow && (
               <div className={`${text.directoryHeading ? 'mb-2' : 'mb-6'} flex justify-center`}>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-2xs">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-2xs">
                   <span>{text.directoryEyebrow}</span>
                 </span>
               </div>
@@ -214,7 +213,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
                   >
                     <span>{tab === 'All' ? text.directoryAllTab : tab}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      className={`rounded-full px-1.5 py-0.5 text-tiny font-bold tabular-nums ${
                         active ? 'bg-white/25 !text-white' : 'bg-sky-tint text-teal'
                       }`}
                     >
@@ -273,7 +272,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
                                 {displayName}
                               </p>
                               {streamLabel && (
-                                <span className="mt-1.5 inline-block rounded-full border border-vyoma-blue/10 bg-sky-tint/75 px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase tracking-wider text-teal">
+                                <span className="mt-1.5 inline-block rounded-full border border-vyoma-blue/10 bg-sky-tint/75 px-2.5 py-0.5 font-sans text-tiny font-semibold uppercase tracking-wider text-teal">
                                   {streamLabel}
                                 </span>
                               )}
@@ -296,7 +295,7 @@ export function VolunteerPhotoShowcase({ stories = [], directory = [], text = VO
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-vyoma-blue bg-white px-5 py-2.5 font-sans text-xs font-bold text-vyoma-blue shadow-xs transition-all hover:bg-vyoma-blue hover:!text-white"
                   >
                     <span>Load more volunteers</span>
-                    <span className="rounded-full bg-sky-tint px-2 py-0.5 text-[11px] font-bold text-teal">
+                    <span className="rounded-full bg-sky-tint px-2 py-0.5 text-mini font-bold text-teal">
                       +{Math.min(VOLUNTEERS_PAGE_SIZE, remainingMembers)} ({remainingMembers} left)
                     </span>
                   </button>

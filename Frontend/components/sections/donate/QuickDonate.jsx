@@ -71,7 +71,7 @@ function QuickDonateDanamojo({ schemeSlug = null }) {
         >
           Donate Now
         </a>
-        <Link href="/donate#bank-transfer" className="mt-3 inline-block font-sans text-[13px] text-vyoma-blue underline">
+        <Link href="/donate#bank-transfer" className="mt-3 inline-block font-sans text-caption text-vyoma-blue underline">
           Prefer a bank transfer? View bank details
         </Link>
       </div>
@@ -90,7 +90,7 @@ function QuickDonatePaymentPages() {
     <section className="bg-white px-4 py-10 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-[1000px]">
         <div className="mb-2 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+          <span className="inline-flex items-center gap-2 rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
             <span>Direct General Gift</span>
           </span>
@@ -138,7 +138,7 @@ function QuickDonatePaymentPages() {
             Donate Now
           </Button>
 
-          <div className="mt-3 font-sans text-[13px] text-charcoal">
+          <div className="mt-3 font-sans text-caption text-charcoal">
             {isIndia ? (
               <>
                 <strong>80G tax benefit</strong> on eligible donations
@@ -149,7 +149,7 @@ function QuickDonatePaymentPages() {
               </>
             )}
           </div>
-          <Link href="/donate#bank-transfer" prefetch={false} className="mt-2 inline-block font-sans text-[13px] text-vyoma-blue underline">
+          <Link href="/donate#bank-transfer" prefetch={false} className="mt-2 inline-block font-sans text-caption text-vyoma-blue underline">
             Prefer a bank transfer? View bank details
           </Link>
         </div>
@@ -463,7 +463,7 @@ function QuickDonateCheckout({ schemeSlug = null, initialAmount = null }) {
                   aria-invalid={!!fieldErrors.name}
                   className="w-full rounded-md border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans text-sm text-charcoal"
                 />
-                {fieldErrors.name && <p className="mt-1 font-sans text-[13px] text-red-600">{fieldErrors.name}</p>}
+                {fieldErrors.name && <p className="mt-1 font-sans text-caption text-red-600">{fieldErrors.name}</p>}
               </div>
               <div>
                 <input
@@ -475,7 +475,7 @@ function QuickDonateCheckout({ schemeSlug = null, initialAmount = null }) {
                   aria-invalid={!!fieldErrors.email}
                   className="w-full rounded-md border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans text-sm text-charcoal"
                 />
-                {fieldErrors.email && <p className="mt-1 font-sans text-[13px] text-red-600">{fieldErrors.email}</p>}
+                {fieldErrors.email && <p className="mt-1 font-sans text-caption text-red-600">{fieldErrors.email}</p>}
               </div>
               <div>
                 <input
@@ -489,7 +489,7 @@ function QuickDonateCheckout({ schemeSlug = null, initialAmount = null }) {
                   aria-invalid={!!fieldErrors.phone}
                   className="w-full rounded-md border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans text-sm text-charcoal"
                 />
-                {fieldErrors.phone && <p className="mt-1 font-sans text-[13px] text-red-600">{fieldErrors.phone}</p>}
+                {fieldErrors.phone && <p className="mt-1 font-sans text-caption text-red-600">{fieldErrors.phone}</p>}
               </div>
               <div>
                 <input
@@ -502,7 +502,7 @@ function QuickDonateCheckout({ schemeSlug = null, initialAmount = null }) {
                   aria-invalid={!!fieldErrors.pan}
                   className="w-full rounded-md border border-[var(--border-subtle)] bg-white px-3.5 py-2.5 font-sans text-sm uppercase text-charcoal"
                 />
-                {fieldErrors.pan && <p className="mt-1 font-sans text-[13px] text-red-600">{fieldErrors.pan}</p>}
+                {fieldErrors.pan && <p className="mt-1 font-sans text-caption text-red-600">{fieldErrors.pan}</p>}
               </div>
             </div>
           )}
@@ -512,14 +512,14 @@ function QuickDonateCheckout({ schemeSlug = null, initialAmount = null }) {
               simply vanishing when switching tabs read as broken; this
               makes the (intentional) behavior legible instead. */}
           {schemeSlug && path === 'foreign' && (
-            <div className="mb-[18px] rounded-md bg-white px-3.5 py-3 font-sans text-[13px] text-charcoal">
+            <div className="mb-[18px] rounded-md bg-white px-3.5 py-3 font-sans text-caption text-charcoal">
               Online payment isn&apos;t available for Foreign/NRI donations — they&apos;re processed via bank transfer instead.
               &quot;View Bank Transfer Details&quot; below takes you to our account details; no payment is started here.
             </div>
           )}
 
-          {error && <p className="mb-3 font-sans text-[13px] text-red-600">{error}</p>}
-          {stage === 'cancelled' && <p className="mb-3 font-sans text-[13px] text-charcoal/70">Payment was not completed. You can try again.</p>}
+          {error && <p className="mb-3 font-sans text-caption text-red-600">{error}</p>}
+          {stage === 'cancelled' && <p className="mb-3 font-sans text-caption text-charcoal/70">Payment was not completed. You can try again.</p>}
 
           {/* UI-10A: variant only (solid -> donation, the approved gold
               treatment) -- handleDonate, the busy/stage state machine, and
@@ -534,12 +534,12 @@ function QuickDonateCheckout({ schemeSlug = null, initialAmount = null }) {
           </Button>
 
           {path === 'india' && (
-            <div className="mt-3 text-center font-sans text-[13px] text-charcoal">
+            <div className="mt-3 text-center font-sans text-caption text-charcoal">
               <strong>80G tax benefit</strong> on eligible donations
             </div>
           )}
           {path === 'foreign' && (
-            <div className="mt-3 text-center font-sans text-[13px] text-charcoal">
+            <div className="mt-3 text-center font-sans text-caption text-charcoal">
               Processed via our <strong>FCRA-registered</strong> account
             </div>
           )}

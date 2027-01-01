@@ -136,7 +136,7 @@ test('handleKeyDown ignores every other key', () => {
 // --- Structural assertions on the JSX wiring (NOT browser/render verification) --
 
 test('items without children render as a plain NavLink, unchanged', () => {
-  assert.match(source, /if \(!hasChildren\) \{\s*\n\s*return \(\s*\n\s*<NavLink href=\{item\.href\} active=\{active\}>/);
+  assert.match(source, /if \(!hasChildren\) \{\s*\n\s*return \(\s*\n\s*<NavLink href=\{item\.href\} active=\{active\} onMouseEnter=\{onHoverPlainLink\}>/);
 });
 
 test('the dropdown trigger is one single, semantic <button type="button">, not two separate controls, and contains no nested button', () => {
@@ -151,7 +151,7 @@ test('clicking the trigger toggles the same shared openItem state the chevron us
 });
 
 test('hovering the trigger area opens it via the same shared openItem state (no independent per-item state)', () => {
-  assert.match(source, /onMouseEnter=\{\(\) => setOpenItem\(item\.label\)\}/);
+  assert.match(source, /onMouseEnter=\{\(\) => onHoverOpen\(item\.label\)\} onMouseLeave=\{onHoverLeave\}/);
 });
 
 test('the independent CSS group-hover visibility mechanism has been removed -- visibility is driven only by isOpen', () => {
@@ -177,7 +177,7 @@ test('every dropdown child link, and the Overview link, closes the dropdown on s
 });
 
 test('Header() attaches navRowRef to the desktop nav row, scoping the outside-click check to exactly that element', () => {
-  assert.match(source, /<div ref=\{navRowRef\} className="hidden (?:shrink-0 )?md:flex/);
+  assert.match(source, /<div ref=\{navRowRef\} className="hidden (?:shrink-0 )?xl:flex/);
 });
 
 test('the outside-click/Escape effect is scoped to openItem only, and cleans up its listeners', () => {
@@ -222,4 +222,12 @@ test('SearchBox and its mobile-menu-closing onNavigate wiring (Stage 5 fix) are 
   assert.match(source, /function SearchBox\(\{ onNavigate, tone = 'light' \} = \{\}\) \{/);
   assert.match(source, /<SearchBox tone="dark" onNavigate=\{onNavigate\} \/>/);
   assert.match(source, /<SearchBox tone="light" \/>/);
+});
+
+test('Bug 4: dropdowns close when the pointer leaves trigger+panel (short shared grace period) and on hovering any other item', () => {
+  assert.match(source, /export const NAV_HOVER_CLOSE_DELAY_MS = 200;/);
+  assert.match(source, /hoverCloseTimer\.current = setTimeout\(\(\) => \{\n\s*hoverCloseTimer\.current = null;\n\s*setOpenItem\(null\);\n\s*\}, NAV_HOVER_CLOSE_DELAY_MS\);/);
+  assert.match(source, /<NavLink href=\{item\.href\} active=\{active\} onMouseEnter=\{onHoverPlainLink\}>/, 'plain top-level links close any open dropdown on hover');
+  assert.match(source, /<NavLink href=\{CONTACT_LINK\.href\} active=\{isActive\(CONTACT_LINK\.href\)\} onMouseEnter=\{hoverPlainLink\}>/);
+  assert.match(source, /useEffect\(\(\) => \(\) => cancelHoverClose\(\), \[\]\);/, 'pending close timer is cleared on unmount');
 });

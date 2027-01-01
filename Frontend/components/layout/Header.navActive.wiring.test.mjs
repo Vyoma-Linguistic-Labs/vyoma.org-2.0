@@ -84,7 +84,7 @@ test('the top-level group-bolding check (About/Our Work/etc. staying bold on its
 });
 
 test('Home and Impact (no children, plain NavLink) are untouched -- still use isActive(), never activeSubmenuHref', () => {
-  assert.match(source, /<NavLink href=\{item\.href\} active=\{active\}>/);
+  assert.match(source, /<NavLink href=\{item\.href\} active=\{active\} onMouseEnter=\{onHoverPlainLink\}>/);
 });
 
 test('previous fixes remain intact: the desktop dropdown chevron stays removed, and the mobile accordion chevron stays present', () => {

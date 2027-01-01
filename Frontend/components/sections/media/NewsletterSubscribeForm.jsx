@@ -109,7 +109,7 @@ export function NewsletterSubscribeForm({ variant = 'inline' }) {
         )}
       </div>
       {error && (
-        <p className={`mt-2 font-sans text-[12px] ${isDarkSurface ? 'text-amber-gold' : 'text-[13px] text-red-600'}`}>
+        <p className={`mt-2 font-sans text-xs ${isDarkSurface ? 'text-amber-gold' : 'text-caption text-red-600'}`}>
           {error}
         </p>
       )}

@@ -128,7 +128,7 @@ export function SchoolsGrid({ schools = [] }) {
               </svg>
             </div>
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal shadow-2xs">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>Our Work · 7 Schools of Vyoma</span>
               </span>
@@ -159,7 +159,7 @@ export function SchoolsGrid({ schools = [] }) {
                       <SchoolIcon school={s} />
                     </span>
                     {s.tag && (
-                      <span className="inline-flex items-center rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-teal">
+                      <span className="inline-flex items-center rounded-full border border-vyoma-blue/15 bg-sky-tint px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-teal">
                         {s.tag}
                       </span>
                     )}

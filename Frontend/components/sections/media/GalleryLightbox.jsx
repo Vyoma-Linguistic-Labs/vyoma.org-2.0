@@ -167,11 +167,11 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
                       the actual source of the reported grey/blurred side
                       and top/bottom extensions. */}
                   <SmartImage src={images[0].url} alt={images[0].alt || album.title} fit="flat" backdropColor="#ffffff" />
-                  <span className="absolute left-3 top-3 z-10 rounded-full bg-vyoma-blue-deep/90 px-2.5 py-0.5 font-sans text-[11px] font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 z-10 rounded-full bg-vyoma-blue-deep/90 px-2.5 py-0.5 font-sans text-mini font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm">
                     {tag}
                   </span>
                   {count ? (
-                    <span className="absolute right-3 top-3 z-10 rounded-full bg-amber-gold px-2.5 py-0.5 font-sans text-[11px] font-bold text-donation-ink shadow-sm tabular-nums">
+                    <span className="absolute right-3 top-3 z-10 rounded-full bg-amber-gold px-2.5 py-0.5 font-sans text-mini font-bold text-donation-ink shadow-sm tabular-nums">
                       {count} photos
                     </span>
                   ) : null}
@@ -188,11 +188,11 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
                   />
 
                   <div className="relative flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-wide text-sky-mist backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-sans text-mini font-semibold tracking-wide text-sky-mist backdrop-blur-sm">
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                       <span>{tag}</span>
                     </span>
-                    <span className="rounded-full border border-amber-gold/50 bg-amber-gold px-2.5 py-0.5 font-sans text-[11px] font-bold text-donation-ink shadow-sm tabular-nums">
+                    <span className="rounded-full border border-amber-gold/50 bg-amber-gold px-2.5 py-0.5 font-sans text-mini font-bold text-donation-ink shadow-sm tabular-nums">
                       {count ? `${count} Photos` : 'Curated Set'}
                     </span>
                   </div>
@@ -255,7 +255,7 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
                 ) : (
                   <ImagePlaceholder shape="rect" caption="Video" />
                 )}
-                <span className="absolute left-3 top-3 z-10 rounded-full bg-vyoma-blue-deep/90 px-2.5 py-0.5 font-sans text-[11px] font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm">
+                <span className="absolute left-3 top-3 z-10 rounded-full bg-vyoma-blue-deep/90 px-2.5 py-0.5 font-sans text-mini font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-sm">
                   Video Highlight
                 </span>
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -336,7 +336,7 @@ export function GalleryLightbox({ albums = [], videos = [] }) {
                         white card backdrop, which would be a jarring
                         mismatch against this dark lightbox. */}
                     <SmartImage src={img.url} alt={img.alt || openAlbum.title} fit="flat" backdropColor="#0b1420" />
-                    <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-0.5 font-sans text-[10px] font-semibold text-white opacity-85 transition-opacity group-hover/photo:opacity-100">
+                    <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-0.5 font-sans text-mini font-semibold text-white opacity-85 transition-opacity group-hover/photo:opacity-100">
                       + Zoom
                     </span>
                   </div>

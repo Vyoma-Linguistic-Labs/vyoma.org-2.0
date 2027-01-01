@@ -51,7 +51,7 @@ export function PatronTestimonialGrid({ items = [] }) {
             <div className="h-full w-full overflow-hidden rounded-xl">
               <SmartImage src={item.image.url} alt={item.image.alt || `Patron testimonial ${idx + 1}`} />
             </div>
-            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-vyoma-blue/15 bg-white/90 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-vyoma-blue/15 bg-white/90 px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue-deep opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
               Expand ↗
             </span>
           </button>

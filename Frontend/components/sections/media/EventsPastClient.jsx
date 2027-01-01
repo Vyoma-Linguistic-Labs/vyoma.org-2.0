@@ -44,7 +44,7 @@ export function EventsPastClient({ events, categories }) {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setActive(c)}
-                  className={`inline-flex cursor-pointer items-center rounded-full px-3.5 py-1.5 font-sans text-[13px] font-semibold transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vyoma-blue ${
+                  className={`inline-flex cursor-pointer items-center rounded-full px-3.5 py-1.5 font-sans text-caption font-semibold transition-all duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vyoma-blue ${
                     isSelected
                       ? 'border border-vyoma-blue bg-vyoma-blue !text-white shadow-xs'
                       : 'border border-[var(--border-subtle)] bg-sky-tint/45 text-charcoal hover:border-vyoma-blue/35 hover:bg-sky-mist hover:text-vyoma-blue-deep'

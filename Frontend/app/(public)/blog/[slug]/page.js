@@ -222,7 +222,7 @@ export default async function BlogPostPage({ params }) {
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                   <span>Explore Related Courses</span>
                 </div>
-                <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep">
+                <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue-deep">
                   Sanskrit From Home
                 </span>
               </div>
@@ -261,7 +261,7 @@ export default async function BlogPostPage({ params }) {
                   <span>{authorSectionTitle}</span>
                 </div>
                 {hasPortraitAuthor && authors.length > 1 && (
-                  <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[11px] font-semibold text-vyoma-blue-deep shadow-xs">
+                  <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-mini font-semibold text-vyoma-blue-deep shadow-xs">
                     {authors.length} Contributors
                   </span>
                 )}
@@ -340,7 +340,7 @@ export default async function BlogPostPage({ params }) {
                   prefetch={false}
                   className="group flex min-w-0 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-sky-tint/45 p-4 transition-colors hover:border-vyoma-blue/35 hover:bg-sky-tint"
                 >
-                  <span className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-charcoal/60">
+                  <span className="font-sans text-mini font-bold uppercase tracking-eyebrow text-charcoal/60">
                     ← Previous Article
                   </span>
                   <span className="mt-1.5 font-display text-base font-semibold leading-snug text-vyoma-blue-deep [overflow-wrap:anywhere] group-hover:text-vyoma-blue">
@@ -356,7 +356,7 @@ export default async function BlogPostPage({ params }) {
                   prefetch={false}
                   className="group flex min-w-0 flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-sky-tint/45 p-4 text-left transition-colors hover:border-vyoma-blue/35 hover:bg-sky-tint sm:text-right"
                 >
-                  <span className="font-sans text-[11px] font-bold uppercase tracking-eyebrow text-charcoal/60">
+                  <span className="font-sans text-mini font-bold uppercase tracking-eyebrow text-charcoal/60">
                     Next Article →
                   </span>
                   <span className="mt-1.5 font-display text-base font-semibold leading-snug text-vyoma-blue-deep [overflow-wrap:anywhere] group-hover:text-vyoma-blue">
@@ -417,7 +417,7 @@ export default async function BlogPostPage({ params }) {
         <div className="relative mx-auto mt-10 max-w-[1140px] overflow-hidden rounded-2xl border border-vyoma-blue-deep/20 bg-gradient-to-r from-vyoma-blue-darker via-vyoma-blue-deep to-vyoma-blue p-5 text-white shadow-card sm:p-7">
           <div className="relative grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:items-center">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-[11px] font-bold uppercase tracking-eyebrow text-amber-gold">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-0.5 font-sans text-mini font-bold uppercase tracking-eyebrow text-amber-gold">
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-gold" />
                 <span>Stay Connected</span>
               </div>

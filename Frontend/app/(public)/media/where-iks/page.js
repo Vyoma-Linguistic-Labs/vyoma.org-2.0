@@ -44,7 +44,7 @@ export default async function WhereIksPage() {
           <div className="overflow-hidden rounded-2xl border border-vyoma-blue/15 bg-white shadow-[0_8px_28px_-10px_rgba(15,47,87,0.14)]">
             <div aria-hidden="true" className="h-1 w-full bg-gradient-to-r from-vyoma-blue via-teal to-amber-gold" />
             <div className="bg-gradient-to-br from-sky-mist/45 via-white to-sky-tint/40 px-5 py-6 text-center sm:px-10 sm:py-7">
-              <div className="mb-3 inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
+              <div className="mb-3 inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-vyoma-blue/15 bg-white px-3.5 py-1 font-sans text-mini font-bold uppercase tracking-wider text-vyoma-blue-deep shadow-xs">
                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-gold" />
                 <span>700+ Curated IKS Links · Links are Reviewed and Updated as of Q 1, 2026</span>
               </div>
